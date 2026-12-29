@@ -1,0 +1,29 @@
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { shirtQuery } from "../../lib/shirts";
+
+export const Route = createFileRoute("/shirts/$slug")({
+  loader: ({ context, params }) =>
+    context.queryClient.ensureQueryData(shirtQuery(params.slug)),
+  pendingComponent: () => <p>Loading shirt…</p>,
+  notFoundComponent: () => <p>We could not find that shirt.</p>,
+  component: Shirt,
+});
+
+function Shirt() {
+  const { slug } = Route.useParams();
+  const { data: shirt } = useSuspenseQuery(shirtQuery(slug));
+
+  return (
+    <>
+      <Link to="/shirts" className="text-neutral-400 hover:text-white">
+        All shirts
+      </Link>
+      <h1 className="mt-4 text-3xl font-black">{shirt.name}</h1>
+      <p className="mt-2 text-xl">{shirt.priceEtb} ETB</p>
+      <p className="mt-4 text-neutral-400">{shirt.description}</p>
+      <p className="mt-4">Colors: {shirt.colors.join(", ")}</p>
+      <p className="mt-1">Sizes: {shirt.sizes.join(", ")}</p>
+    </>
+  );
+}

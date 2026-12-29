@@ -1,0 +1,6 @@
+packages:
+  - apps/*
+
+# Packages allowed to run an install script.
+allowBuilds:
+  esbuild: true
