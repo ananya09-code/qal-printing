@@ -10,8 +10,6 @@
     "dev": "pnpm -r --parallel run dev",
     "build": "pnpm -r run build",
     "typecheck": "pnpm -r run typecheck",
-    "db:up": "docker compose up -d --wait",
-    "db:down": "docker compose down",
     "db:generate": "pnpm --filter @qal/api run db:generate",
     "db:migrate": "pnpm --filter @qal/api run db:migrate",
     "db:seed": "pnpm --filter @qal/api run db:seed",

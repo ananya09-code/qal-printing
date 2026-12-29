@@ -1,27 +1,31 @@
 # Qal Custom Printing
 
 Custom t-shirt ordering site. TypeScript throughout: React + Vite, TanStack
-Router and TanStack Query, Tailwind, Hono on Node, PostgreSQL with Drizzle.
+Router and TanStack Query, Tailwind, Hono on Node, PostgreSQL on Neon with
+Drizzle.
 
 ## First run
 
-You need Node 22.18 or newer, pnpm, and Docker for the local database.
+You need Node 22.18 or newer, pnpm, and a free [Neon](https://neon.com) account
+for the database.
+
+1. Run `pnpm install`. If it lists TanStack "skills" awaiting approval, you can
+   ignore them.
+2. Create a project in Neon and click **Connect**. Turn **Connection pooling**
+   off and copy the connection string. The API keeps its own connection pool, and
+   migrations need a direct connection.
+3. Copy `apps/api/.env.example` to `apps/api/.env` and paste the string as
+   `DATABASE_URL`. It contains your password, so keep it only in `.env`, which
+   Git ignores.
+4. Create the tables, add two sample shirts and start everything:
 
 ```sh
-pnpm install
-pnpm db:up        # start PostgreSQL in Docker
-pnpm db:migrate   # create the tables
-pnpm db:seed      # add two sample shirts
-pnpm dev          # start the site and the API
+pnpm db:migrate
+pnpm db:seed
+pnpm dev
 ```
 
 Open http://localhost:5173. The API runs on http://localhost:3000.
-
-`pnpm install` may list TanStack "skills" awaiting approval. They are optional
-and you can ignore them.
-
-No Docker? Copy `apps/api/.env.example` to `apps/api/.env` and set
-`DATABASE_URL` to any PostgreSQL database, then skip `pnpm db:up`.
 
 ## Where things are
 

@@ -43,10 +43,12 @@ function Shirts() {
 function ShirtsError({ error }: ErrorComponentProps) {
   return (
     <>
-      <h1 className="text-3xl font-black">{error instanceof Error ? error.message : "Unknown error"}</h1>
+      <h1 className="text-3xl font-black">
+        {error instanceof Error ? error.message : "Unknown error"}
+      </h1>
       {import.meta.env.DEV && (
         <p className="mt-4 text-neutral-400">
-          Is the database running? Try pnpm db:up, pnpm db:migrate and pnpm
+          Check DATABASE_URL in apps/api/.env, run pnpm db:migrate and pnpm
           db:seed, then reload.
         </p>
       )}
