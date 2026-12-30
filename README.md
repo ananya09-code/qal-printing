@@ -27,6 +27,19 @@ pnpm dev
 
 Open http://localhost:5173. The API runs on http://localhost:3000.
 
+## The owner's login
+
+Run this once, and type the owner's email and a new password of at least 12
+characters:
+
+```sh
+pnpm db:create-admin
+```
+
+The owner then signs in at http://localhost:5173/admin. Only a hash of the
+password is saved. If the password is forgotten, run the command again with the
+same email. That sets a new one and signs out every browser.
+
 ## Where things are
 
 | Path | What it is |
@@ -35,6 +48,8 @@ Open http://localhost:5173. The API runs on http://localhost:3000.
 | `apps/web/src/components` | One folder per page, plus `layout` for the header and footer |
 | `apps/web/src/lib` | Typed API client and TanStack Query options |
 | `apps/api/src/routes` | Hono endpoints |
+| `apps/api/src/routes/admin` | Endpoints that only the owner can use |
+| `apps/api/src/auth` | Passwords, sessions and the check that protects admin endpoints |
 | `apps/api/src/db/schema.ts` | Database tables |
 | `apps/api/drizzle` | Generated migrations. Commit them. |
 

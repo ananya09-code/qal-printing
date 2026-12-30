@@ -3,6 +3,7 @@ import {
   createRootRouteWithContext,
   type ErrorComponentProps,
   Outlet,
+  useMatchRoute,
 } from "@tanstack/react-router";
 import { Footer } from "../components/layout/Footer";
 import { Header } from "../components/layout/Header";
@@ -16,6 +17,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 );
 
 function RootLayout() {
+  // The owner's pages have their own menu.
+  const matchRoute = useMatchRoute();
+  if (matchRoute({ to: "/admin", fuzzy: true })) return <Outlet />;
+
   return (
     <>
       <Header />

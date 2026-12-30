@@ -15,6 +15,13 @@
       "when": 1798643652950,
       "tag": "0001_shop_database",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798645102232,
+      "tag": "0002_admin_sessions",
+      "breakpoints": true
     }
   ]
 }

@@ -169,3 +169,13 @@ export const admins = pgTable("admins", {
   passwordHash: text("password_hash").notNull(),
   createdAt,
 });
+
+// Each signed-in browser. Deleting a row signs that browser out.
+export const adminSessions = pgTable("admin_sessions", {
+  // The browser holds the token. Only its hash is saved here.
+  tokenHash: text("token_hash").primaryKey(),
+  adminId: uuid("admin_id")
+    .notNull()
+    .references(() => admins.id, { onDelete: "cascade" }),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+});

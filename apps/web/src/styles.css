@@ -18,6 +18,8 @@
   --color-paper: #f5f3ee;
   --color-muted: #a9acb4;
   --color-line: #30343d;
+  --color-field: #757b88;
+  --color-error: #ff8f80;
 
   --animate-pop-in: pop-in 0.5s cubic-bezier(0.2, 1.3, 0.4, 1);
   --animate-flip-in: flip-in 0.45s cubic-bezier(0.2, 0.9, 0.3, 1);

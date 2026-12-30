@@ -10,6 +10,9 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminRouteRouteImport } from './routes/admin/route'
+import { Route as AdminSignInRouteImport } from './routes/admin-sign-in'
+import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as ShirtsIndexRouteImport } from './routes/shirts/index'
 import { Route as ShirtsSlugRouteImport } from './routes/shirts/$slug'
 
@@ -17,6 +20,21 @@ const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRouteRoute = AdminRouteRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminSignInRoute = AdminSignInRouteImport.update({
+  id: '/admin-sign-in',
+  path: '/admin-sign-in',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminRouteRoute,
 } as any)
 const ShirtsIndexRoute = ShirtsIndexRouteImport.update({
   id: '/shirts/',
@@ -31,30 +49,48 @@ const ShirtsSlugRoute = ShirtsSlugRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteRouteWithChildren
+  '/admin-sign-in': typeof AdminSignInRoute
   '/shirts/$slug': typeof ShirtsSlugRoute
+  '/admin/': typeof AdminIndexRoute
   '/shirts/': typeof ShirtsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/admin-sign-in': typeof AdminSignInRoute
   '/shirts/$slug': typeof ShirtsSlugRoute
+  '/admin': typeof AdminIndexRoute
   '/shirts': typeof ShirtsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteRouteWithChildren
+  '/admin-sign-in': typeof AdminSignInRoute
   '/shirts/$slug': typeof ShirtsSlugRoute
+  '/admin/': typeof AdminIndexRoute
   '/shirts/': typeof ShirtsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/shirts/$slug' | '/shirts/'
+  fullPaths:
+    '/' | '/admin' | '/admin-sign-in' | '/shirts/$slug' | '/admin/' | '/shirts/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/shirts/$slug' | '/shirts'
-  id: '__root__' | '/' | '/shirts/$slug' | '/shirts/'
+  to: '/' | '/admin-sign-in' | '/shirts/$slug' | '/admin' | '/shirts'
+  id:
+    | '__root__'
+    | '/'
+    | '/admin'
+    | '/admin-sign-in'
+    | '/shirts/$slug'
+    | '/admin/'
+    | '/shirts/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRouteRoute: typeof AdminRouteRouteWithChildren
+  AdminSignInRoute: typeof AdminSignInRoute
   ShirtsSlugRoute: typeof ShirtsSlugRoute
   ShirtsIndexRoute: typeof ShirtsIndexRoute
 }
@@ -67,6 +103,27 @@ declare module '@tanstack/react-router' {
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin-sign-in': {
+      id: '/admin-sign-in'
+      path: '/admin-sign-in'
+      fullPath: '/admin-sign-in'
+      preLoaderRoute: typeof AdminSignInRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/': {
+      id: '/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRouteRoute
     }
     '/shirts/': {
       id: '/shirts/'
@@ -85,8 +142,22 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AdminRouteRouteChildren {
+  AdminIndexRoute: typeof AdminIndexRoute
+}
+
+const AdminRouteRouteChildren: AdminRouteRouteChildren = {
+  AdminIndexRoute: AdminIndexRoute,
+}
+
+const AdminRouteRouteWithChildren = AdminRouteRoute._addFileChildren(
+  AdminRouteRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRouteRoute: AdminRouteRouteWithChildren,
+  AdminSignInRoute: AdminSignInRoute,
   ShirtsSlugRoute: ShirtsSlugRoute,
   ShirtsIndexRoute: ShirtsIndexRoute,
 }
