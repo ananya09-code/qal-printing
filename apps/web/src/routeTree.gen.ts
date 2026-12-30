@@ -10,7 +10,6 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as ShirtsRouteRouteImport } from './routes/shirts/route'
 import { Route as ShirtsIndexRouteImport } from './routes/shirts/index'
 import { Route as ShirtsSlugRouteImport } from './routes/shirts/$slug'
 
@@ -19,25 +18,19 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ShirtsRouteRoute = ShirtsRouteRouteImport.update({
-  id: '/shirts',
-  path: '/shirts',
+const ShirtsIndexRoute = ShirtsIndexRouteImport.update({
+  id: '/shirts/',
+  path: '/shirts/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ShirtsIndexRoute = ShirtsIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => ShirtsRouteRoute,
-} as any)
 const ShirtsSlugRoute = ShirtsSlugRouteImport.update({
-  id: '/$slug',
-  path: '/$slug',
-  getParentRoute: () => ShirtsRouteRoute,
+  id: '/shirts/$slug',
+  path: '/shirts/$slug',
+  getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/shirts': typeof ShirtsRouteRouteWithChildren
   '/shirts/$slug': typeof ShirtsSlugRoute
   '/shirts/': typeof ShirtsIndexRoute
 }
@@ -49,21 +42,21 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/shirts': typeof ShirtsRouteRouteWithChildren
   '/shirts/$slug': typeof ShirtsSlugRoute
   '/shirts/': typeof ShirtsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/shirts' | '/shirts/$slug' | '/shirts/'
+  fullPaths: '/' | '/shirts/$slug' | '/shirts/'
   fileRoutesByTo: FileRoutesByTo
   to: '/' | '/shirts/$slug' | '/shirts'
-  id: '__root__' | '/' | '/shirts' | '/shirts/$slug' | '/shirts/'
+  id: '__root__' | '/' | '/shirts/$slug' | '/shirts/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  ShirtsRouteRoute: typeof ShirtsRouteRouteWithChildren
+  ShirtsSlugRoute: typeof ShirtsSlugRoute
+  ShirtsIndexRoute: typeof ShirtsIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -75,47 +68,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/shirts': {
-      id: '/shirts'
-      path: '/shirts'
-      fullPath: '/shirts'
-      preLoaderRoute: typeof ShirtsRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/shirts/': {
       id: '/shirts/'
-      path: '/'
+      path: '/shirts'
       fullPath: '/shirts/'
       preLoaderRoute: typeof ShirtsIndexRouteImport
-      parentRoute: typeof ShirtsRouteRoute
+      parentRoute: typeof rootRouteImport
     }
     '/shirts/$slug': {
       id: '/shirts/$slug'
-      path: '/$slug'
+      path: '/shirts/$slug'
       fullPath: '/shirts/$slug'
       preLoaderRoute: typeof ShirtsSlugRouteImport
-      parentRoute: typeof ShirtsRouteRoute
+      parentRoute: typeof rootRouteImport
     }
   }
 }
 
-interface ShirtsRouteRouteChildren {
-  ShirtsSlugRoute: typeof ShirtsSlugRoute
-  ShirtsIndexRoute: typeof ShirtsIndexRoute
-}
-
-const ShirtsRouteRouteChildren: ShirtsRouteRouteChildren = {
-  ShirtsSlugRoute: ShirtsSlugRoute,
-  ShirtsIndexRoute: ShirtsIndexRoute,
-}
-
-const ShirtsRouteRouteWithChildren = ShirtsRouteRoute._addFileChildren(
-  ShirtsRouteRouteChildren,
-)
-
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  ShirtsRouteRoute: ShirtsRouteRouteWithChildren,
+  ShirtsSlugRoute: ShirtsSlugRoute,
+  ShirtsIndexRoute: ShirtsIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

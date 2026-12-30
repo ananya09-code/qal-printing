@@ -1,5 +1,5 @@
 import { useState } from "react";
-import goldWall from "../../../assets/landing-page/gold-wall.webp";
+import goldWall from "../../../assets/gold-wall.webp";
 import { useSwipe } from "../../../hooks/useSwipe";
 import { SectionHeading } from "../SectionHeading";
 import { StoryDetails } from "./StoryDetails";
