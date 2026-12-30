@@ -1,5 +1,49 @@
-import { integer, pgTable, text, uuid } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
+import {
+  boolean,
+  check,
+  integer,
+  pgEnum,
+  pgTable,
+  primaryKey,
+  real,
+  text,
+  timestamp,
+  unique,
+  uuid,
+} from "drizzle-orm/pg-core";
 
+export const shirtSide = pgEnum("shirt_side", ["front", "back"]);
+
+export const orderStatus = pgEnum("order_status", [
+  "placed",
+  "confirmed",
+  "printing",
+  "ready",
+  "on_the_way",
+  "delivered",
+  "cancelled",
+]);
+
+const createdAt = timestamp("created_at", { withTimezone: true })
+  .notNull()
+  .defaultNow();
+
+// Facts about each picture. The file itself lives in file storage.
+// To change a picture, add a new row, so old orders keep the one they used.
+export const pictures = pgTable("pictures", {
+  id: uuid().primaryKey().defaultRandom(),
+  // The file's name in storage, not a web address
+  fileKey: text("file_key").notNull().unique(),
+  // Such as "image/png"
+  fileType: text("file_type").notNull(),
+  sizeBytes: integer("size_bytes").notNull(),
+  widthPx: integer("width_px").notNull(),
+  heightPx: integer("height_px").notNull(),
+  createdAt,
+});
+
+// Shirts the owner sells. One with no shirt_prints is blank, for custom designs.
 export const shirts = pgTable("shirts", {
   id: uuid().primaryKey().defaultRandom(),
   slug: text().notNull().unique(),
@@ -9,4 +53,119 @@ export const shirts = pgTable("shirts", {
   priceEtb: integer("price_etb").notNull(),
   colors: text().array().notNull(),
   sizes: text().array().notNull(),
+  // The photo customers see in the shop
+  photoId: uuid("photo_id").references(() => pictures.id),
+  isVisible: boolean("is_visible").notNull().default(true),
+  isInStock: boolean("is_in_stock").notNull().default(true),
+  createdAt,
+});
+
+// Where a picture sits on a shirt, as percentages of the printable area
+const placement = {
+  pictureId: uuid("picture_id")
+    .notNull()
+    .references(() => pictures.id),
+  side: shirtSide().notNull(),
+  // The middle of the picture, measured from the area's top left corner
+  centerXPercent: real("center_x_percent").notNull(),
+  centerYPercent: real("center_y_percent").notNull(),
+  // The height follows from the picture's own shape
+  widthPercent: real("width_percent").notNull(),
+  rotationDegrees: real("rotation_degrees").notNull().default(0),
+  // When pictures overlap, the higher layer is on top
+  layer: integer().notNull().default(0),
+};
+
+// The pictures on a ready-made shirt
+export const shirtPrints = pgTable(
+  "shirt_prints",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    shirtId: uuid("shirt_id")
+      .notNull()
+      .references(() => shirts.id, { onDelete: "cascade" }),
+    ...placement,
+  },
+  (table) => [unique().on(table.shirtId, table.side, table.layer)],
+);
+
+// The largest area the owner can print on each side of each shirt size
+export const printAreas = pgTable(
+  "print_areas",
+  {
+    side: shirtSide().notNull(),
+    shirtSize: text("shirt_size").notNull(),
+    widthCm: real("width_cm").notNull(),
+    heightCm: real("height_cm").notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.side, table.shirtSize] })],
+);
+
+export const orders = pgTable("orders", {
+  id: uuid().primaryKey().defaultRandom(),
+  // Counts up by itself. The site shows it as QAL-1001.
+  orderNumber: integer("order_number")
+    .notNull()
+    .unique()
+    .generatedAlwaysAsIdentity({ startWith: 1001 }),
+  status: orderStatus().notNull().default("placed"),
+  customerName: text("customer_name").notNull(),
+  // Always saved as +251…, so order tracking can match it
+  phone: text().notNull(),
+  subCity: text("sub_city").notNull(),
+  landmark: text().notNull(),
+  note: text(),
+  // Empty until the owner agrees it with the customer by phone
+  deliveryFeeEtb: integer("delivery_fee_etb"),
+  createdAt,
+});
+
+// One line of an order. The shirt's details are copied here, so editing or
+// deleting the shirt later never changes an old order.
+export const orderItems = pgTable(
+  "order_items",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    orderId: uuid("order_id")
+      .notNull()
+      .references(() => orders.id, { onDelete: "cascade" }),
+    shirtId: uuid("shirt_id").references(() => shirts.id, {
+      onDelete: "set null",
+    }),
+    shirtName: text("shirt_name").notNull(),
+    color: text().notNull(),
+    size: text().notNull(),
+    quantity: integer().notNull(),
+    // The price of one shirt when the order was placed
+    unitPriceEtb: integer("unit_price_etb").notNull(),
+    // The finished shirt, as the customer saw it
+    previewId: uuid("preview_id")
+      .notNull()
+      .references(() => pictures.id),
+  },
+  (table) => [check("quantity_is_positive", sql`${table.quantity} > 0`)],
+);
+
+// The pictures to print for one order line, ready-made or custom
+export const orderItemPrints = pgTable(
+  "order_item_prints",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    orderItemId: uuid("order_item_id")
+      .notNull()
+      .references(() => orderItems.id, { onDelete: "cascade" }),
+    ...placement,
+    // Copied from print_areas, so the size in cm never changes later
+    areaWidthCm: real("area_width_cm").notNull(),
+    areaHeightCm: real("area_height_cm").notNull(),
+  },
+  (table) => [unique().on(table.orderItemId, table.side, table.layer)],
+);
+
+export const admins = pgTable("admins", {
+  id: uuid().primaryKey().defaultRandom(),
+  email: text().notNull().unique(),
+  // Never the password itself
+  passwordHash: text("password_hash").notNull(),
+  createdAt,
 });
