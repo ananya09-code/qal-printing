@@ -17,3 +17,6 @@ const routes = app
   .route("/api/shirts", shirtRoutes);
 
 export type AppType = typeof routes;
+
+// Vercel runs the app from this export. Locally, index.ts starts it.
+export default app;
