@@ -1,0 +1,50 @@
+import { Link } from "@tanstack/react-router";
+import goldWall from "../../../assets/gold-wall.webp";
+import { prints } from "../../../lib/prints";
+import { buttonStyles } from "../../buttonStyles";
+
+const buttonSize = "min-h-12.5 px-5.5";
+
+export function ShopHero() {
+  return (
+    <section
+      className="bg-size-[auto_100%] bg-center bg-no-repeat pt-[31cqw] pb-[40cqw] text-ink md:bg-size-[100%_100%] md:pt-32.5 md:pb-41"
+      style={{ backgroundImage: `url(${goldWall})` }}
+    >
+      <div className="page-width grid gap-3 md:grid-cols-[1.1fr_1fr] md:items-center md:gap-5">
+        <div className="space-y-4.5">
+          <h1 className="text-[11cqw] leading-[0.95] font-black font-stretch-expanded tracking-[-0.03em] whitespace-nowrap uppercase md:text-[min(6cqw,84px)]">
+            One shirt.
+            <br />
+            Any word.
+          </h1>
+          <p className="text-[19px] font-semibold text-pretty">
+            Heavy oversized tee, black or white. 1,200 ETB with your print.
+          </p>
+          <div className="flex flex-wrap gap-3">
+            <Link
+              to="/shirts/$slug"
+              params={{ slug: "oversized-tee" }}
+              className={`${buttonStyles.ink} ${buttonSize}`}
+            >
+              See the shirt
+            </Link>
+            <a
+              href="/create"
+              className={`${buttonStyles.inkOutline} ${buttonSize}`}
+            >
+              Start from blank
+            </a>
+          </div>
+        </div>
+
+        {/* The turning 3D shirt goes here once the studio is built. */}
+        <img
+          src={prints.lion.image}
+          alt="Black oversized tee with the Lion of Judah print"
+          className="mx-auto aspect-5/6 w-[86cqw] max-w-125 md:w-full"
+        />
+      </div>
+    </section>
+  );
+}

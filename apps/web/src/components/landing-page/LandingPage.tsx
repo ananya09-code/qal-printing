@@ -1,9 +1,9 @@
 import { useState } from "react";
+import { TibebStrip } from "../TibebStrip";
 import { DeliverySection } from "./delivery/DeliverySection";
 import { GraffitiBackground } from "./graffiti/GraffitiBackground";
 import { HeroSection } from "./hero/HeroSection";
 import { StorySection } from "./story/StorySection";
-import { TibebStrip } from "./TibebStrip";
 import { WordSection } from "./word/WordSection";
 
 export function LandingPage() {
@@ -18,7 +18,7 @@ export function LandingPage() {
         onToggleMoving={() => setIsMoving(!isMoving)}
       />
       <WordSection isMoving={isMoving} />
-      <TibebStrip />
+      <TibebStrip height="h-11 md:h-15" />
       <DeliverySection />
       <StorySection />
     </main>
