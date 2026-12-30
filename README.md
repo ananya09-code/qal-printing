@@ -51,6 +51,23 @@ Open http://localhost:5173. The API runs on http://localhost:3000.
 - **Build the site:** `pnpm build`
 - **Browse the database:** `pnpm db:studio`
 
+## Deployment
+
+Vercel hosts the site and the API together, set up in `vercel.json`. Every pull
+request gets its own preview link, and merging to `main` updates the live site.
+
+- **Database:** Neon's Vercel integration gives each preview its own database
+  branch, copied from the live one, so testing a PR can't change live data.
+- **Migrations:** every deployment runs `pnpm db:migrate` on its own database
+  before going live. Commit the files from `pnpm db:generate` with your schema
+  change. If a migration fails, the deployment stops.
+- **Merging runs migrations on the live database**, so check any that delete or
+  rename something in the PR's preview first.
+- **New environment variables:** add them in Vercel under **Settings >
+  Environment Variables**, for both Production and Preview.
+- **pnpm version:** Vercel needs `ENABLE_EXPERIMENTAL_COREPACK=1` to use the
+  version in `package.json`. Its default can't read our lockfile.
+
 ## Keeping TanStack Start possible
 
 Keep the API separate from the React app, and on public pages use `window` and

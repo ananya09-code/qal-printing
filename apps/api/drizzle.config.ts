@@ -5,5 +5,6 @@ export default defineConfig({
   dialect: "postgresql",
   schema: "./src/db/schema.ts",
   out: "./drizzle",
-  dbCredentials: { url: env.DATABASE_URL },
+  // Migrations need a direct connection. On Vercel, DATABASE_URL is the pooled one.
+  dbCredentials: { url: process.env.DATABASE_URL_UNPOOLED ?? env.DATABASE_URL },
 });
