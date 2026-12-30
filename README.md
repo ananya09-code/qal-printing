@@ -32,6 +32,7 @@ Open http://localhost:5173. The API runs on http://localhost:3000.
 | Path | What it is |
 | --- | --- |
 | `apps/web/src/routes` | Pages. The file name is the URL. |
+| `apps/web/src/components` | One folder per page, plus `layout` for the header and footer |
 | `apps/web/src/lib` | Typed API client and TanStack Query options |
 | `apps/api/src/routes` | Hono endpoints |
 | `apps/api/src/db/schema.ts` | Database tables |

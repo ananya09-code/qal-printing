@@ -1,0 +1,58 @@
+import { SectionHeading } from "../SectionHeading";
+import { DeliveryRoad } from "./DeliveryRoad";
+import { DeliveryStep } from "./DeliveryStep";
+import { MakeItPicture } from "./MakeItPicture";
+import { OrderItPicture } from "./OrderItPicture";
+import { PrintItPicture } from "./PrintItPicture";
+import { useDeliveryProgress } from "./useDeliveryProgress";
+import { WearItPicture } from "./WearItPicture";
+
+const steps = [
+  {
+    title: "Make it",
+    text: "Pick a print, type a word or upload your art.",
+    picture: <MakeItPicture />,
+  },
+  {
+    title: "Order it",
+    text: "Choose your size. Pay now, or in cash at the door.",
+    picture: <OrderItPicture />,
+  },
+  {
+    title: "We print it",
+    text: "We call you first, then press it in Addis Ababa.",
+    picture: <PrintItPicture />,
+  },
+  {
+    title: "Wear it",
+    text: "It comes to your door, ready to go out.",
+    picture: <WearItPicture />,
+  },
+];
+
+export function DeliverySection() {
+  const { tripRef, stepsReached } = useDeliveryProgress(steps.length);
+
+  return (
+    <section className="relative isolate py-18 md:py-30">
+      <div className="page-width space-y-11">
+        <SectionHeading>From your phone to your door</SectionHeading>
+
+        {/* The minibus drives down the side on phones and across on desktop. */}
+        <div
+          ref={tripRef}
+          className="relative grid gap-5 pl-11 [--progress:0.96] md:grid-cols-4 md:gap-x-5.5 md:gap-y-8.5 md:pl-0"
+        >
+          <DeliveryRoad />
+          {steps.map((step, index) => (
+            <DeliveryStep
+              key={step.title}
+              {...step}
+              isReached={index < stepsReached}
+            />
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}

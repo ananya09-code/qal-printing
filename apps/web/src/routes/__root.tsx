@@ -2,14 +2,15 @@ import type { QueryClient } from "@tanstack/react-query";
 import {
   createRootRouteWithContext,
   type ErrorComponentProps,
-  Link,
   Outlet,
 } from "@tanstack/react-router";
+import { Footer } from "../components/layout/Footer";
+import { Header } from "../components/layout/Header";
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   {
     component: RootLayout,
-    notFoundComponent: () => <p>We could not find that page.</p>,
+    notFoundComponent: PageNotFound,
     errorComponent: RootError,
   },
 );
@@ -17,20 +18,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 function RootLayout() {
   return (
     <>
-      <header className="border-b border-neutral-800">
-        <nav className="mx-auto flex max-w-5xl items-center gap-6 p-4">
-          <Link to="/" className="text-xl font-black tracking-tight">
-            QAL
-          </Link>
-          <Link to="/shirts" activeProps={{ className: "underline" }}>
-            Shirts
-          </Link>
-        </nav>
-      </header>
-      <main className="mx-auto max-w-5xl p-4 py-10">
-        <Outlet />
-      </main>
+      <Header />
+      <Outlet />
+      <Footer />
     </>
+  );
+}
+
+function PageNotFound() {
+  return (
+    <main className="mx-auto max-w-5xl p-4 py-10">
+      <p>We could not find that page.</p>
+    </main>
   );
 }
 
