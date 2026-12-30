@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import { requireAdmin } from "../../auth/requireAdmin.ts";
 import { accountRoutes } from "./account.ts";
+import { adminShirtRoutes } from "./shirts.ts";
 import { signInRoutes } from "./signIn.ts";
 
 // Everything below requireAdmin needs a signed-in admin.
@@ -8,4 +9,5 @@ import { signInRoutes } from "./signIn.ts";
 export const adminRoutes = new Hono()
   .route("/sign-in", signInRoutes)
   .use(requireAdmin)
-  .route("/account", accountRoutes);
+  .route("/account", accountRoutes)
+  .route("/shirts", adminShirtRoutes);

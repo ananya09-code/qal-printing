@@ -1,5 +1,6 @@
 import { Link, Outlet } from "@tanstack/react-router";
 import { Logo } from "../../layout/Logo";
+import { AdminNav } from "./AdminNav";
 import { SignOutButton } from "./SignOutButton";
 
 // A top bar on phones and a side bar on wider screens.
@@ -10,6 +11,7 @@ export function AdminLayout() {
         <div className="shrink-0 md:ml-6">
           <Logo height="h-5.5 md:h-7" />
         </div>
+        <AdminNav />
 
         <div className="ml-auto flex min-h-14 items-center md:mt-auto md:ml-6 md:flex-col md:items-start">
           <SignOutButton />

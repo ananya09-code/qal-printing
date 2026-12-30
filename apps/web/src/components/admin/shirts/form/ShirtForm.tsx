@@ -1,0 +1,120 @@
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useNavigate } from "@tanstack/react-router";
+import { type FormEvent, useState } from "react";
+import {
+  addShirt,
+  type AdminShirt,
+  adminShirtsQuery,
+  type ShirtDetails,
+  updateShirt,
+} from "../../../../lib/adminShirts";
+import { buttonStyles } from "../../../buttonStyles";
+import { TextField } from "../../TextField";
+import { CheckboxField } from "./CheckboxField";
+import { ChoiceChips } from "./ChoiceChips";
+import { ShirtPreview } from "./ShirtPreview";
+
+const newShirt: ShirtDetails = {
+  name: "",
+  description: "",
+  priceEtb: 1200,
+  colors: ["black"],
+  sizes: ["S", "M", "L", "XL", "XXL"],
+  isVisible: true,
+  isInStock: true,
+};
+
+export function ShirtForm({ shirt }: { shirt?: AdminShirt }) {
+  const [details, setDetails] = useState<ShirtDetails>(shirt ?? newShirt);
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
+
+  const change = (changes: Partial<ShirtDetails>) =>
+    setDetails({ ...details, ...changes });
+
+  const saveMutation = useMutation({
+    mutationFn: () =>
+      shirt ? updateShirt(shirt.slug, details) : addShirt(details),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries(adminShirtsQuery);
+      await navigate({ to: "/admin/shirts" });
+    },
+  });
+
+  function handleSubmit(event: FormEvent) {
+    event.preventDefault();
+    saveMutation.mutate();
+  }
+
+  return (
+    <form
+      onSubmit={handleSubmit}
+      className="grid items-start gap-9 md:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-16"
+    >
+      <div className="space-y-5">
+        <TextField
+          label="Name"
+          required
+          value={details.name}
+          onChange={(event) => change({ name: event.target.value })}
+        />
+        <TextField
+          label="Description"
+          value={details.description}
+          onChange={(event) => change({ description: event.target.value })}
+        />
+        <TextField
+          label="Price, ETB"
+          inputMode="numeric"
+          required
+          value={details.priceEtb || ""}
+          onChange={(event) =>
+            change({ priceEtb: Number(event.target.value.replace(/\D/g, "")) })
+          }
+        />
+        <ChoiceChips
+          label="Colors"
+          options={["black", "white"]}
+          chosen={details.colors}
+          onChange={(colors) => change({ colors })}
+        />
+        <ChoiceChips
+          label="Sizes"
+          options={["S", "M", "L", "XL", "XXL"]}
+          chosen={details.sizes}
+          onChange={(sizes) => change({ sizes })}
+        />
+        <div className="divide-y divide-line">
+          <CheckboxField
+            label="In stock"
+            hint="Turn this off when you run out."
+            checked={details.isInStock}
+            onChange={(isInStock) => change({ isInStock })}
+          />
+          <CheckboxField
+            label="Show in the shop"
+            hint="Turn this off to hide the shirt from customers."
+            checked={details.isVisible}
+            onChange={(isVisible) => change({ isVisible })}
+          />
+        </div>
+      </div>
+
+      <div className="space-y-4.5">
+        <ShirtPreview details={details} />
+        {saveMutation.isError && (
+          <p role="alert" className="text-[15px] font-semibold text-error">
+            {saveMutation.error.message}
+          </p>
+        )}
+        <button
+          type="submit"
+          disabled={saveMutation.isPending}
+          className={`${buttonStyles.gold} min-h-12.5 w-full`}
+        >
+          {saveMutation.isPending ? "Saving…" : "Save shirt"}
+        </button>
+      </div>
+    </form>
+  );
+}
