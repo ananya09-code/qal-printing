@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import { logger } from "hono/logger";
+import { adminRoutes } from "./routes/admin/index.ts";
 import { shirtRoutes } from "./routes/shirts.ts";
 
 export const app = new Hono();
@@ -14,6 +15,7 @@ app.onError((err, c) => {
 // Keep the routes chained: that is how their types reach the React app.
 const routes = app
   .get("/api/health", (c) => c.json({ ok: true }, 200))
-  .route("/api/shirts", shirtRoutes);
+  .route("/api/shirts", shirtRoutes)
+  .route("/api/admin", adminRoutes);
 
 export type AppType = typeof routes;

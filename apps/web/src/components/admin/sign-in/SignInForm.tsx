@@ -1,0 +1,59 @@
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useNavigate } from "@tanstack/react-router";
+import { type FormEvent, useState } from "react";
+import { adminQuery, signIn } from "../../../lib/admin";
+import { buttonStyles } from "../../buttonStyles";
+import { TextField } from "../TextField";
+
+export function SignInForm() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
+
+  const signInMutation = useMutation({
+    mutationFn: signIn,
+    onSuccess: (admin) => {
+      queryClient.setQueryData(adminQuery.queryKey, admin);
+      return navigate({ to: "/admin" });
+    },
+  });
+
+  function handleSubmit(event: FormEvent) {
+    event.preventDefault();
+    signInMutation.mutate({ email, password });
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-4">
+      <TextField
+        label="Email"
+        type="email"
+        autoComplete="username"
+        required
+        value={email}
+        onChange={(event) => setEmail(event.target.value)}
+      />
+      <TextField
+        label="Password"
+        type="password"
+        autoComplete="current-password"
+        required
+        value={password}
+        onChange={(event) => setPassword(event.target.value)}
+      />
+      {signInMutation.isError && (
+        <p role="alert" className="text-[15px] font-semibold text-error">
+          {signInMutation.error.message}
+        </p>
+      )}
+      <button
+        type="submit"
+        disabled={signInMutation.isPending}
+        className={`${buttonStyles.gold} min-h-12.5 w-full`}
+      >
+        {signInMutation.isPending ? "Signing in…" : "Sign in"}
+      </button>
+    </form>
+  );
+}
