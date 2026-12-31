@@ -5,6 +5,7 @@ import {
   addShirt,
   type AdminShirt,
   adminShirtsQuery,
+  allSizes,
   type ShirtDetails,
   updateShirt,
 } from "../../../../lib/adminShirts";
@@ -21,7 +22,7 @@ const newShirt: ShirtDetails = {
   description: "",
   priceEtb: 1200,
   colors: ["black"],
-  sizes: ["S", "M", "L", "XL", "XXL"],
+  sizes: allSizes,
   photoId: null,
   isVisible: true,
   isInStock: true,
@@ -89,7 +90,7 @@ export function ShirtForm({ shirt }: { shirt?: AdminShirt }) {
         />
         <ChoiceChips
           label="Sizes"
-          options={["S", "M", "L", "XL", "XXL"]}
+          options={allSizes}
           chosen={details.sizes}
           onChange={(sizes) => change({ sizes })}
         />
