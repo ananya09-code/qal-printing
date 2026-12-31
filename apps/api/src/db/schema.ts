@@ -183,6 +183,8 @@ export const payments = pgTable(
     problem: text().$type<PaymentProblem>(),
     // What the owner received, if links.et knows it
     paidEtb: doublePrecision("paid_etb"),
+    // The owner looked, and did not get this money
+    isRefused: boolean("is_refused").notNull().default(false),
     createdAt,
   },
   (table) => [
@@ -192,6 +194,20 @@ export const payments = pgTable(
       .where(sql`${table.isConfirmed}`),
   ],
 );
+
+// Screenshots and receipts that customers send when a payment isn't confirmed by
+// itself. They show names and accounts, so only the owner may ever see them.
+export const paymentPictures = pgTable("payment_pictures", {
+  id: uuid().primaryKey().defaultRandom(),
+  orderId: uuid("order_id")
+    .notNull()
+    .references(() => orders.id, { onDelete: "cascade" }),
+  // The file's name in storage, not a web address
+  fileKey: text("file_key").notNull().unique(),
+  // Such as "image/png". Empty until the file is in storage and checked.
+  fileType: text("file_type"),
+  createdAt,
+});
 
 // One line of an order. The shirt's details are copied here, so editing or
 // deleting the shirt later never changes an old order.

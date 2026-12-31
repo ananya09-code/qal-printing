@@ -57,3 +57,6 @@ export const printFileLink = (printId: string) =>
 
 export const originalPictureLink = (printId: string) =>
   `/api/admin/orders/originals/${printId}`;
+
+export const paymentPictureLink = (pictureId: string) =>
+  `/api/admin/orders/payment-pictures/${pictureId}`;

@@ -17,7 +17,7 @@ const questions = [
   {
     question: "How do I pay?",
     answer:
-      "With Telebirr. After you send your order, we show you where to send the money and the exact price. Pay in your Telebirr app, then type the transaction number on the same page. To pay later, save the link of that page and open it again.",
+      "With Telebirr. After you send your order, we show you where to send the money and the exact price. Pay in your Telebirr app, then type the transaction number on the same page. If we can't check the number, you can add a screenshot of the payment there. To pay later, save the link of that page and open it again.",
   },
   {
     question: "What picture prints best?",

@@ -1,10 +1,11 @@
-import { desc, eq, inArray, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNotNull, sql } from "drizzle-orm";
 import { Hono } from "hono";
 import { db } from "../../db/client.ts";
 import {
   orderItemPrints,
   orderItems,
   orders,
+  paymentPictures,
   payments,
   pictures,
 } from "../../db/schema.ts";
@@ -74,6 +75,23 @@ export const adminOrderRoutes = new Hono()
           orderRows.map((order) => order.id),
         ),
       );
+    const paymentPictureRows = await db
+      .select({
+        id: paymentPictures.id,
+        orderId: paymentPictures.orderId,
+        fileType: paymentPictures.fileType,
+      })
+      .from(paymentPictures)
+      .where(
+        and(
+          isNotNull(paymentPictures.fileType),
+          inArray(
+            paymentPictures.orderId,
+            orderRows.map((order) => order.id),
+          ),
+        ),
+      )
+      .orderBy(paymentPictures.createdAt);
     const printRows = await db
       .select({
         print: orderItemPrints,
@@ -100,7 +118,10 @@ export const adminOrderRoutes = new Hono()
       const alsoOn = orderRows
         .filter(({ id }) => id !== orderId && sameReceipt.includes(id))
         .map((order) => order.orderNumber);
-      return { ...payment, alsoOn };
+      const pictures = paymentPictureRows.filter(
+        (picture) => picture.orderId === orderId,
+      );
+      return { ...payment, alsoOn, pictures };
     };
 
     const list = orderRows.map((order) => ({
@@ -118,11 +139,22 @@ export const adminOrderRoutes = new Hono()
     return c.json(list, 200);
   })
   .patch("/:id{[0-9a-f-]{36}}", checkOrderChange, async (c) => {
+    const id = c.req.param("id");
+    const { isPaymentRefused, ...change } = c.req.valid("json");
+
+    if (isPaymentRefused !== undefined) {
+      await db
+        .update(payments)
+        .set({ isRefused: isPaymentRefused })
+        .where(eq(payments.orderId, id));
+    }
+    if (Object.keys(change).length > 0) {
+      await db.update(orders).set(change).where(eq(orders.id, id));
+    }
     const [order] = await db
-      .update(orders)
-      .set(c.req.valid("json"))
-      .where(eq(orders.id, c.req.param("id")))
-      .returning({ status: orders.status, isPaid: orders.isPaid });
+      .select({ status: orders.status, isPaid: orders.isPaid })
+      .from(orders)
+      .where(eq(orders.id, id));
 
     if (!order) return c.json({ error: "Order not found." }, 404);
     return c.json(order, 200);
@@ -134,6 +166,21 @@ export const adminOrderRoutes = new Hono()
       .from(orderItems)
       .innerJoin(pictures, eq(pictures.id, orderItems.previewId))
       .where(eq(orderItems.id, c.req.param("itemId")));
+
+    if (!file) return c.json({ error: "Picture not found." }, 404);
+    return c.redirect(await createReadLink(file.fileKey));
+  })
+  // The customer's screenshot or receipt of the payment
+  .get("/payment-pictures/:pictureId{[0-9a-f-]{36}}", async (c) => {
+    const [file] = await db
+      .select({ fileKey: paymentPictures.fileKey })
+      .from(paymentPictures)
+      .where(
+        and(
+          eq(paymentPictures.id, c.req.param("pictureId")),
+          isNotNull(paymentPictures.fileType),
+        ),
+      );
 
     if (!file) return c.json({ error: "Picture not found." }, 404);
     return c.redirect(await createReadLink(file.fileKey));

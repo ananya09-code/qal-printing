@@ -32,3 +32,46 @@ export async function sendReceipt(orderId: string, receiptNo: string) {
   if (!res.ok) throw new Error((await res.json()).error);
   return res.json();
 }
+
+export const paymentFileTypes = [
+  "image/png",
+  "image/jpeg",
+  "image/webp",
+  "application/pdf",
+];
+const maxFileBytes = 10 * 1024 * 1024;
+
+// Sends a screenshot or receipt straight to storage, for the owner to look at.
+// Answers the order as it is after that.
+export async function sendPaymentPicture(orderId: string, file: File) {
+  if (!paymentFileTypes.includes(file.type)) {
+    throw new Error("Use a PNG, JPG, WebP or PDF file.");
+  }
+  if (file.size > maxFileBytes) {
+    throw new Error("This file is over 10 MB. Use a smaller one.");
+  }
+
+  const res = await paymentApi.pictures.$post({
+    param: { id: orderId },
+    json: { fileType: file.type, sizeBytes: file.size },
+  });
+  if (!res.ok) throw new Error((await res.json()).error);
+  const { pictureId, uploadUrl } = await res.json();
+
+  const upload = await fetch(uploadUrl, {
+    method: "PUT",
+    headers: { "Content-Type": file.type },
+    body: file,
+  }).catch(() => null);
+  if (!upload?.ok) {
+    throw new Error(
+      "Your file could not be sent. Check your internet and try again.",
+    );
+  }
+
+  const saved = await paymentApi.pictures[":pictureId{[0-9a-f-]{36}}"].$post({
+    param: { id: orderId, pictureId },
+  });
+  if (!saved.ok) throw new Error((await saved.json()).error);
+  return saved.json();
+}

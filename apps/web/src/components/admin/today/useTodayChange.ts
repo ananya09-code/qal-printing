@@ -22,8 +22,21 @@ export function useTodayChange() {
   function undo() {
     if (!mutation.variables) return;
     const { order, change } = mutation.variables;
+    const { isPaymentRefused, ...orderChange } = change;
+
+    if (isPaymentRefused !== undefined) {
+      const payment = order.payment && {
+        ...order.payment,
+        isRefused: isPaymentRefused,
+      };
+      mutation.mutate({
+        order: { ...order, payment },
+        change: { isPaymentRefused: !isPaymentRefused },
+      });
+      return;
+    }
     mutation.mutate({
-      order: { ...order, ...change },
+      order: { ...order, ...orderChange },
       change: change.status
         ? { status: order.status as OrderStatus }
         : { isPaid: order.isPaid },

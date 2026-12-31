@@ -1,13 +1,24 @@
-import { eq, sql } from "drizzle-orm";
+import { and, count, eq, isNotNull, sql } from "drizzle-orm";
 import { Hono } from "hono";
 import { validator } from "hono/validator";
-import { alertPayment } from "../../alerts/alertOwner.ts";
+import { alertPayment, alertPaymentPicture } from "../../alerts/alertOwner.ts";
 import { db } from "../../db/client.ts";
-import { orderItems, orders, payments } from "../../db/schema.ts";
+import {
+  orderItems,
+  orders,
+  paymentPictures,
+  payments,
+} from "../../db/schema.ts";
 import { env } from "../../env.ts";
 import { checkReceipt } from "../../payments/checkReceipt.ts";
 import { readReceiptNo } from "../../payments/readReceiptNo.ts";
+import {
+  maxPaymentPictures,
+  savePaymentPicture,
+  startPaymentPicture,
+} from "../../payments/paymentPictures.ts";
 import { savePayment } from "../../payments/savePayment.ts";
+import { checkPaymentPicture } from "./checkPaymentPicture.ts";
 
 // Each check can cost money. After these, the owner checks by hand.
 const maxChecks = 5;
@@ -31,7 +42,8 @@ const checkReceiptNo = validator("json", (body, c) => {
 });
 
 // What the customer's payment page shows. The order's id is random, so only
-// someone with the page's link can see it. Leave out the customer's details.
+// someone with the page's link can see it. Leave out the customer's details, and
+// only say how many payment pictures there are, never which.
 async function readPaymentPage(orderId: string) {
   const [order] = await db.select().from(orders).where(eq(orders.id, orderId));
   if (!order) return null;
@@ -45,9 +57,20 @@ async function readPaymentPage(orderId: string) {
       receiptNo: payments.receiptNo,
       problem: payments.problem,
       paidEtb: payments.paidEtb,
+      isRefused: payments.isRefused,
     })
     .from(payments)
     .where(eq(payments.orderId, orderId));
+  const [pictures] = await db
+    .select({ count: count() })
+    .from(paymentPictures)
+    .where(
+      and(
+        eq(paymentPictures.orderId, orderId),
+        isNotNull(paymentPictures.fileType),
+      ),
+    );
+  const pictureCount = pictures?.count ?? 0;
 
   return {
     orderNumber: order.orderNumber,
@@ -61,6 +84,12 @@ async function readPaymentPage(orderId: string) {
     // Null until the owner's account is set up
     payTo,
     payment: payment ?? null,
+    pictureCount,
+    canAddPicture:
+      Boolean(payment?.problem) &&
+      !order.isPaid &&
+      order.status !== "cancelled" &&
+      pictureCount < maxPaymentPictures,
   };
 }
 
@@ -109,4 +138,46 @@ export const paymentRoutes = new Hono()
     const updated = await readPaymentPage(id);
     if (!updated) return c.json({ error: "Order not found." }, 404);
     return c.json(updated, 200);
-  });
+  })
+  // The check failed, so the customer adds a screenshot or receipt for the owner.
+  // Step 1: the browser asks where to send it.
+  .post(
+    "/:id{[0-9a-f-]{36}}/payment/pictures",
+    checkPaymentPicture,
+    async (c) => {
+      const id = c.req.param("id");
+      const { fileType, sizeBytes } = c.req.valid("json");
+
+      const page = await readPaymentPage(id);
+      if (!page) return c.json({ error: "Order not found." }, 404);
+      const upload = page.canAddPicture
+        ? await startPaymentPicture(id, fileType, sizeBytes)
+        : null;
+      if (!upload) {
+        const error = "You can't add more pictures to this order.";
+        return c.json({ error }, 409);
+      }
+      return c.json(upload, 201);
+    },
+  )
+  // Step 2: the picture is in storage. It never marks the order as paid, because
+  // screenshots are easy to fake.
+  .post(
+    "/:id{[0-9a-f-]{36}}/payment/pictures/:pictureId{[0-9a-f-]{36}}",
+    async (c) => {
+      const id = c.req.param("id");
+      const saved = await savePaymentPicture(id, c.req.param("pictureId"));
+      if (saved === "bad_file") {
+        const error =
+          "This file did not arrive, or it can't be opened. Try another one.";
+        return c.json({ error }, 400);
+      }
+
+      const page = await readPaymentPage(id);
+      if (!page) return c.json({ error: "Order not found." }, 404);
+      if (saved === "saved") {
+        alertPaymentPicture(page, page.payment?.problem ?? null);
+      }
+      return c.json(page, 200);
+    },
+  );

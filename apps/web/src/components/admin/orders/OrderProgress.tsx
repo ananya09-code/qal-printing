@@ -41,6 +41,19 @@ export function OrderProgress({ order }: { order: AdminOrder }) {
         >
           {order.isPaid ? "Mark as not paid" : "Mark as paid"}
         </button>
+        {order.payment?.problem && !order.isPaid && (
+          <button
+            type="button"
+            onClick={() =>
+              orderChange.mutate({
+                isPaymentRefused: !order.payment?.isRefused,
+              })
+            }
+            className={`${buttonStyles.outline} min-h-11 px-4 text-[15px]`}
+          >
+            {order.payment.isRefused ? "Check it again" : "I didn't get it"}
+          </button>
+        )}
       </div>
       {orderChange.isError && (
         <p role="alert" className="text-[15px] font-semibold text-error">

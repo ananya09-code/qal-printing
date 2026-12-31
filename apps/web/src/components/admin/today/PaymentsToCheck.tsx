@@ -8,15 +8,20 @@ type PaymentsToCheckProps = {
   orders: AdminOrder[];
   now: number;
   onPaid: (order: AdminOrder) => void;
+  onRefused: (order: AdminOrder) => void;
 };
 
 // Customers who sent a transaction number that wasn't confirmed by itself.
-// Every one is shown, because money is waiting.
+// Every one is shown, because money is waiting. When the owner says the money
+// didn't come, it leaves this list until the customer sends something new.
 export function PaymentsToCheck(props: PaymentsToCheckProps) {
-  const { orders, now, onPaid } = props;
+  const { orders, now, onPaid, onRefused } = props;
   const toCheck = orders.filter(
     ({ status, isPaid, payment }) =>
-      payment?.problem && !isPaid && status !== "cancelled",
+      payment?.problem &&
+      !payment.isRefused &&
+      !isPaid &&
+      status !== "cancelled",
   );
   if (toCheck.length === 0) return null;
 
@@ -42,6 +47,13 @@ export function PaymentsToCheck(props: PaymentsToCheckProps) {
                   className={`${buttonStyles.gold} min-h-11 px-4 text-[15px]`}
                 >
                   Mark as paid
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onRefused(order)}
+                  className={`${buttonStyles.outline} min-h-11 px-4 text-[15px]`}
+                >
+                  I didn't get it
                 </button>
               </>
             }

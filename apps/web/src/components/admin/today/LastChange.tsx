@@ -6,7 +6,13 @@ import type { TodayChange } from "./useTodayChange";
 export function LastChange({ change }: { change: TodayChange }) {
   const { variables, isSuccess, isError, error, isPending } = change;
   const order = variables?.order;
-  const { status, isPaid } = variables?.change ?? {};
+  const { status, isPaid, isPaymentRefused } = variables?.change ?? {};
+  const newState =
+    isPaymentRefused === undefined
+      ? (status ?? (isPaid ? "paid" : "not paid"))
+      : isPaymentRefused
+        ? "marked as money not received"
+        : "back in payments to check";
 
   return (
     <div role="status" className="sticky bottom-4 z-10">
@@ -19,8 +25,7 @@ export function LastChange({ change }: { change: TodayChange }) {
             </p>
           ) : (
             <p className="py-2">
-              <b>{formatOrderNumber(order.orderNumber)}</b> is now{" "}
-              {status ?? (isPaid ? "paid" : "not paid")}.
+              <b>{formatOrderNumber(order.orderNumber)}</b> is now {newState}.
             </p>
           )}
           <div className="ml-auto flex gap-5 font-bold underline decoration-2 underline-offset-4">
