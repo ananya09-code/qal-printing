@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import type { AdminShirt } from "../../../../lib/adminShirts";
 import { formatPrice } from "../../../../lib/formatPrice";
 import { shirtImage } from "../../../../lib/shirtImage";
+import { DeleteShirtButton } from "../DeleteShirtButton";
 import { ShirtSwitches } from "./ShirtSwitches";
 
 const tagStyle =
@@ -35,7 +36,10 @@ export function ShirtRow({ shirt }: { shirt: AdminShirt }) {
 
       {!shirt.isInStock && <span className={tagStyle}>Out of stock</span>}
       {!shirt.isVisible && <span className={tagStyle}>Hidden</span>}
-      <ShirtSwitches shirt={shirt} />
+      <div className="flex flex-wrap items-center gap-3">
+        <ShirtSwitches shirt={shirt} />
+        <DeleteShirtButton shirt={shirt} />
+      </div>
     </li>
   );
 }

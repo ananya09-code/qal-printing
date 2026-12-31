@@ -37,3 +37,8 @@ export async function updateShirt(slug: string, details: ShirtDetails) {
   const res = await shirtsApi[":slug"].$put({ param: { slug }, json: details });
   if (!res.ok) throw new Error((await res.json()).error);
 }
+
+export async function deleteShirt(slug: string) {
+  const res = await shirtsApi[":slug"].$delete({ param: { slug } });
+  if (!res.ok) throw new Error((await res.json()).error);
+}

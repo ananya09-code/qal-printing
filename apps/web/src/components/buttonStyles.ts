@@ -5,6 +5,7 @@ const base =
 export const buttonStyles = {
   gold: `${base} border-gold bg-gold text-ink hover:border-gold-light hover:bg-gold-light`,
   outline: `${base} border-paper bg-ink text-paper hover:bg-paper hover:text-ink`,
+  danger: `${base} border-error bg-ink text-error hover:bg-error hover:text-ink`,
   ink: `${base} border-ink bg-ink text-paper hover:border-ink-light hover:bg-ink-light`,
   inkOutline: `${base} border-ink text-ink hover:bg-ink hover:text-paper`,
 };

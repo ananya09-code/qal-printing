@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import type { AdminShirt } from "../../../../lib/adminShirts";
 import { AdminHeading } from "../../AdminHeading";
+import { DeleteShirtButton } from "../DeleteShirtButton";
 import { ShirtForm } from "./ShirtForm";
 
 // Without a shirt, this page adds a new one.
@@ -17,6 +18,7 @@ export function ShirtFormPage({ shirt }: { shirt?: AdminShirt }) {
         <AdminHeading>{shirt ? "Edit shirt" : "Add a shirt"}</AdminHeading>
       </div>
       <ShirtForm shirt={shirt} />
+      {shirt && <DeleteShirtButton shirt={shirt} />}
     </>
   );
 }
