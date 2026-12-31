@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import {
   boolean,
   check,
+  doublePrecision,
   integer,
   pgEnum,
   pgTable,
@@ -10,6 +11,7 @@ import {
   text,
   timestamp,
   unique,
+  uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
 
@@ -119,8 +121,50 @@ export const orders = pgTable("orders", {
   note: text(),
   // Empty until the owner agrees it with the customer by phone
   deliveryFeeEtb: integer("delivery_fee_etb"),
+  // How many times we asked links.et about this order. Each one may cost money.
+  paymentChecks: integer("payment_checks").notNull().default(0),
   createdAt,
 });
+
+// Why the owner must look at a payment
+export type PaymentProblem =
+  // links.et could not be asked, or did not answer
+  | "not_checked"
+  | "not_found"
+  | "not_completed"
+  | "wrong_receiver"
+  | "unclear_receiver"
+  | "too_little"
+  | "too_much"
+  // Paid before the order was made, or the date can't be read
+  | "wrong_date"
+  | "already_used";
+
+// The Telebirr payment a customer says they made, one for each order. Sending
+// another number replaces it, until the order is paid.
+export const payments = pgTable(
+  "payments",
+  {
+    orderId: uuid("order_id")
+      .primaryKey()
+      .references(() => orders.id, { onDelete: "cascade" }),
+    // Such as "ABV1CD2EF3"
+    receiptNo: text("receipt_no").notNull(),
+    // links.et confirmed it, and it pays for this order
+    isConfirmed: boolean("is_confirmed").notNull(),
+    // Empty when it is confirmed
+    problem: text().$type<PaymentProblem>(),
+    // What the owner received, if links.et knows it
+    paidEtb: doublePrecision("paid_etb"),
+    createdAt,
+  },
+  (table) => [
+    // One receipt never pays for two orders.
+    uniqueIndex("payments_confirmed_receipt")
+      .on(table.receiptNo)
+      .where(sql`${table.isConfirmed}`),
+  ],
+);
 
 // One line of an order. The shirt's details are copied here, so editing or
 // deleting the shirt later never changes an old order.

@@ -77,8 +77,8 @@ export function AddToCart({ shirt }: { shirt: Shirt }) {
         </div>
       </div>
       <p className="text-sm text-muted">
-        You don't pay now. We call you to confirm the order and the delivery
-        price.
+        You pay after you send the order. We call you to confirm it and the
+        delivery price.
       </p>
     </form>
   );

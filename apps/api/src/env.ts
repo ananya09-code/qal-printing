@@ -17,4 +17,9 @@ export const env = {
   R2_ACCESS_KEY_ID: process.env.R2_ACCESS_KEY_ID,
   R2_SECRET_ACCESS_KEY: process.env.R2_SECRET_ACCESS_KEY,
   R2_BUCKET: process.env.R2_BUCKET,
+  // Where customers pay. Without both, the site doesn't ask them to pay.
+  TELEBIRR_NAME: process.env.TELEBIRR_NAME?.trim(),
+  TELEBIRR_NUMBER: process.env.TELEBIRR_NUMBER?.trim(),
+  // Without it, the owner checks every payment by hand.
+  LINKS_ET_API_KEY: process.env.LINKS_ET_API_KEY?.trim(),
 };

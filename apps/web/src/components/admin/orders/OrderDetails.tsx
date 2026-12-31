@@ -2,6 +2,7 @@ import { type AdminOrder, orderTotals } from "../../../lib/adminOrders";
 import { formatPrice } from "../../../lib/formatPrice";
 import { buttonStyles } from "../../buttonStyles";
 import { OrderedShirt } from "./OrderedShirt";
+import { OrderPayment } from "./OrderPayment";
 import { OrderProgress } from "./OrderProgress";
 
 const formatDate = (date: string) =>
@@ -14,7 +15,12 @@ export function OrderDetails({ order }: { order: AdminOrder }) {
   return (
     <div className="space-y-6 pt-2 pb-8">
       <div className="grid gap-6 rounded-md bg-charcoal p-4 md:grid-cols-2 md:p-6">
-        <OrderProgress order={order} />
+        <div className="space-y-4">
+          <OrderProgress order={order} />
+          {order.payment && (
+            <OrderPayment order={order} payment={order.payment} />
+          )}
+        </div>
 
         <div className="space-y-3 wrap-anywhere">
           <a

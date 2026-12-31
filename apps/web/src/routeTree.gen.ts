@@ -17,6 +17,7 @@ import { Route as CreateRouteImport } from './routes/create'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AdminOrdersRouteImport } from './routes/admin/orders'
 import { Route as AdminSizesRouteImport } from './routes/admin/sizes'
+import { Route as PayOrderIdRouteImport } from './routes/pay/$orderId'
 import { Route as ShirtsIndexRouteImport } from './routes/shirts/index'
 import { Route as ShirtsSlugRouteImport } from './routes/shirts/$slug'
 import { Route as AdminShirtsIndexRouteImport } from './routes/admin/shirts/index'
@@ -63,6 +64,11 @@ const AdminSizesRoute = AdminSizesRouteImport.update({
   path: '/sizes',
   getParentRoute: () => AdminRouteRoute,
 } as any)
+const PayOrderIdRoute = PayOrderIdRouteImport.update({
+  id: '/pay/$orderId',
+  path: '/pay/$orderId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ShirtsIndexRoute = ShirtsIndexRouteImport.update({
   id: '/shirts/',
   path: '/shirts/',
@@ -97,6 +103,7 @@ export interface FileRoutesByFullPath {
   '/create': typeof CreateRoute
   '/admin/orders': typeof AdminOrdersRoute
   '/admin/sizes': typeof AdminSizesRoute
+  '/pay/$orderId': typeof PayOrderIdRoute
   '/shirts/$slug': typeof ShirtsSlugRoute
   '/admin/': typeof AdminIndexRoute
   '/shirts/': typeof ShirtsIndexRoute
@@ -111,6 +118,7 @@ export interface FileRoutesByTo {
   '/create': typeof CreateRoute
   '/admin/orders': typeof AdminOrdersRoute
   '/admin/sizes': typeof AdminSizesRoute
+  '/pay/$orderId': typeof PayOrderIdRoute
   '/shirts/$slug': typeof ShirtsSlugRoute
   '/admin': typeof AdminIndexRoute
   '/shirts': typeof ShirtsIndexRoute
@@ -127,6 +135,7 @@ export interface FileRoutesById {
   '/create': typeof CreateRoute
   '/admin/orders': typeof AdminOrdersRoute
   '/admin/sizes': typeof AdminSizesRoute
+  '/pay/$orderId': typeof PayOrderIdRoute
   '/shirts/$slug': typeof ShirtsSlugRoute
   '/admin/': typeof AdminIndexRoute
   '/shirts/': typeof ShirtsIndexRoute
@@ -144,6 +153,7 @@ export interface FileRouteTypes {
     | '/create'
     | '/admin/orders'
     | '/admin/sizes'
+    | '/pay/$orderId'
     | '/shirts/$slug'
     | '/admin/'
     | '/shirts/'
@@ -158,6 +168,7 @@ export interface FileRouteTypes {
     | '/create'
     | '/admin/orders'
     | '/admin/sizes'
+    | '/pay/$orderId'
     | '/shirts/$slug'
     | '/admin'
     | '/shirts'
@@ -173,6 +184,7 @@ export interface FileRouteTypes {
     | '/create'
     | '/admin/orders'
     | '/admin/sizes'
+    | '/pay/$orderId'
     | '/shirts/$slug'
     | '/admin/'
     | '/shirts/'
@@ -187,6 +199,7 @@ export interface RootRouteChildren {
   AdminSignInRoute: typeof AdminSignInRoute
   CartRoute: typeof CartRoute
   CreateRoute: typeof CreateRoute
+  PayOrderIdRoute: typeof PayOrderIdRoute
   ShirtsSlugRoute: typeof ShirtsSlugRoute
   ShirtsIndexRoute: typeof ShirtsIndexRoute
 }
@@ -248,6 +261,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin/sizes'
       preLoaderRoute: typeof AdminSizesRouteImport
       parentRoute: typeof AdminRouteRoute
+    }
+    '/pay/$orderId': {
+      id: '/pay/$orderId'
+      path: '/pay/$orderId'
+      fullPath: '/pay/$orderId'
+      preLoaderRoute: typeof PayOrderIdRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/shirts/': {
       id: '/shirts/'
@@ -315,6 +335,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminSignInRoute: AdminSignInRoute,
   CartRoute: CartRoute,
   CreateRoute: CreateRoute,
+  PayOrderIdRoute: PayOrderIdRoute,
   ShirtsSlugRoute: ShirtsSlugRoute,
   ShirtsIndexRoute: ShirtsIndexRoute,
 }

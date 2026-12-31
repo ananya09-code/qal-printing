@@ -1,9 +1,9 @@
+import { useNavigate } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import { allSizes } from "../../lib/adminShirts";
 import { sendOrder } from "../../lib/orders";
 import { ChoiceButtons } from "./ChoiceButtons";
 import { OrderForm } from "../order/OrderForm";
-import { OrderSent } from "../order/OrderSent";
 import { QuantityField } from "../order/QuantityField";
 import { PictureTools } from "./PictureTools";
 import type { ShirtStage } from "./shirt-view/ShirtStage";
@@ -32,7 +32,7 @@ export function CreatePage() {
   const { look, size, areas, setColor, setSize, setSide, place } = design;
   const stageRef = useRef<ShirtStage>(null);
   const [quantity, setQuantity] = useState(1);
-  const [orderNumber, setOrderNumber] = useState<number>();
+  const navigate = useNavigate();
 
   // Everything the order needs to know about the shirt
   async function finishShirt() {
@@ -58,10 +58,6 @@ export function CreatePage() {
       preview: { file: blob, ...previewSize },
       prints,
     };
-  }
-
-  if (orderNumber) {
-    return <OrderSent title="We got your design" orderNumber={orderNumber} />;
   }
 
   return (
@@ -117,10 +113,9 @@ export function CreatePage() {
           totalEtb={quantity * shirtPriceEtb}
           sendingText="Sending your pictures…"
           send={async (details) => sendOrder(details, await finishShirt())}
-          onSent={(orderNumber) => {
-            setOrderNumber(orderNumber);
-            window.scrollTo(0, 0);
-          }}
+          onSent={(orderId) =>
+            navigate({ to: "/pay/$orderId", params: { orderId } })
+          }
         >
           <QuantityField quantity={quantity} onChange={setQuantity} />
         </OrderForm>
