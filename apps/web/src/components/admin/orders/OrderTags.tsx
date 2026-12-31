@@ -3,10 +3,11 @@ import type { AdminOrder } from "../../../lib/adminOrders";
 const tagStyle =
   "inline-flex min-h-7 items-center rounded px-2.5 text-sm font-bold whitespace-nowrap capitalize";
 
-// Gold needs work, white is being worked on, and gray is finished.
+// Gold is new, white is being worked on, and gray is finished.
 const statusColors: Partial<Record<AdminOrder["status"], string>> = {
   placed: "bg-gold text-ink",
   printing: "bg-paper text-ink",
+  ready: "bg-paper text-ink",
 };
 
 export function OrderTags({ order }: { order: AdminOrder }) {

@@ -1,31 +1,85 @@
-import { Link, type LinkProps } from "@tanstack/react-router";
+import { Link, type LinkProps, useLocation } from "@tanstack/react-router";
+import { ChevronDown } from "lucide-react";
+import { useState } from "react";
+import { SignOutButton } from "./SignOutButton";
 
-// Add Offers and Settings here when their pages exist.
-const pages: { to: LinkProps["to"]; label: string }[] = [
+type Page = { to: LinkProps["to"]; label: string };
+
+// Add Offers and Settings to otherPages when their pages exist.
+const dailyPages: Page[] = [
+  { to: "/admin", label: "Today" },
   { to: "/admin/orders", label: "Orders" },
-  { to: "/admin/sales", label: "Sales" },
   { to: "/admin/shirts", label: "Shirts" },
+];
+const otherPages: Page[] = [
+  { to: "/admin/sales", label: "Sales" },
   { to: "/admin/prices", label: "Prices" },
   { to: "/admin/sizes", label: "Sizes" },
   { to: "/admin/customers", label: "Customers" },
 ];
 
-export function AdminNav() {
+const activeOnPhone = "max-md:shadow-[inset_0_-4px_0_var(--color-gold)]";
+
+function PageLink({ page, onClick }: { page: Page; onClick: () => void }) {
   return (
-    <nav aria-label="Admin" className="flex max-md:order-last max-md:-mx-2.5 max-md:w-0 max-md:min-w-full max-md:overflow-x-auto md:flex-col">
-      {pages.map((page) => (
-        <Link
-          key={page.to}
-          to={page.to}
-          className="flex min-h-14 items-center px-2.5 font-semibold md:min-h-12.5 md:px-6"
-          activeProps={{
-            className:
-              "max-md:shadow-[inset_0_-4px_0_var(--color-gold)] md:bg-gold md:text-ink",
-          }}
+    <Link
+      to={page.to}
+      // Every admin page starts with /admin, so Today only fits exactly.
+      activeOptions={{ exact: page.to === "/admin" }}
+      onClick={onClick}
+      className="flex min-h-14 items-center px-2 font-semibold md:min-h-12.5 md:px-6"
+      activeProps={{ className: `${activeOnPhone} md:bg-gold md:text-ink` }}
+    >
+      {page.label}
+    </Link>
+  );
+}
+
+// Phones show the daily pages, and the rest under More. Wider screens show all.
+export function AdminNav() {
+  const [isMoreOpen, setIsMoreOpen] = useState(false);
+  const { pathname } = useLocation();
+  const isOnOtherPage = otherPages.some(({ to }) => to === pathname);
+  const close = () => setIsMoreOpen(false);
+
+  return (
+    <nav aria-label="Admin" className="contents">
+      <div className="ml-auto flex max-md:-mr-2 md:ml-0 md:flex-col">
+        {dailyPages.map((page) => (
+          <PageLink key={page.to} page={page} onClick={close} />
+        ))}
+        <button
+          type="button"
+          aria-expanded={isMoreOpen}
+          aria-controls="more-admin-pages"
+          onClick={() => setIsMoreOpen(!isMoreOpen)}
+          className={`flex min-h-14 items-center gap-1 px-2 font-semibold md:hidden ${isOnOtherPage ? activeOnPhone : ""}`}
         >
-          {page.label}
-        </Link>
-      ))}
+          More
+          <ChevronDown
+            aria-hidden="true"
+            className={`size-4 transition-transform ${isMoreOpen ? "rotate-180" : ""}`}
+          />
+        </button>
+      </div>
+
+      <div
+        id="more-admin-pages"
+        className={`flex-col max-md:-mx-2 max-md:w-[calc(100%+1rem)] max-md:shrink-0 max-md:border-t max-md:border-line max-md:pb-3 md:flex md:flex-1 ${isMoreOpen ? "flex" : "hidden"}`}
+      >
+        {otherPages.map((page) => (
+          <PageLink key={page.to} page={page} onClick={close} />
+        ))}
+        <div className="flex max-md:gap-6 max-md:px-2 md:mt-auto md:ml-6 md:flex-col md:items-start">
+          <SignOutButton />
+          <Link
+            to="/shirts"
+            className="flex min-h-11 items-center text-sm font-bold underline decoration-2 underline-offset-4"
+          >
+            View the shop
+          </Link>
+        </div>
+      </div>
     </nav>
   );
 }

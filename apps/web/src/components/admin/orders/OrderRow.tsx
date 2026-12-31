@@ -24,7 +24,7 @@ export function OrderRow(props: { order: AdminOrder; isOpen: boolean }) {
 
   return (
     <li
-      // Links in Telegram alerts scroll to this.
+      // Links on the Today page and in Telegram alerts scroll to this.
       id={`order-${order.orderNumber}`}
       className="scroll-mt-20 border-b border-line"
     >

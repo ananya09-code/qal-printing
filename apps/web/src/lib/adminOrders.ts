@@ -19,6 +19,7 @@ export type OrderStatus = NonNullable<OrderChange["status"]>;
 export const orderStatuses: OrderStatus[] = [
   "placed",
   "printing",
+  "ready",
   "delivered",
   "cancelled",
 ];

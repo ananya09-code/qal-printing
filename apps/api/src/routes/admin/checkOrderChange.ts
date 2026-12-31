@@ -1,7 +1,13 @@
 import { validator } from "hono/validator";
 
 // The database allows more statuses. These are the ones the owner uses.
-const ownerStatuses = ["placed", "printing", "delivered", "cancelled"] as const;
+const ownerStatuses = [
+  "placed",
+  "printing",
+  "ready",
+  "delivered",
+  "cancelled",
+] as const;
 type OwnerStatus = (typeof ownerStatuses)[number];
 
 // Changes the status, whether it is paid, or both.
