@@ -20,9 +20,9 @@ type OrderFormProps = {
   totalEtb: number;
   // What the button says while the order is on its way
   sendingText: string;
-  // Sends the order and returns its number
-  send: (details: CustomerDetails) => Promise<number>;
-  onSent: (orderNumber: number) => void;
+  // Sends the order and returns its id
+  send: (details: CustomerDetails) => Promise<string>;
+  onSent: (orderId: string) => void;
   // More fields, shown after the customer's own
   children?: ReactNode;
 };
@@ -106,8 +106,8 @@ export function OrderForm(props: OrderFormProps) {
         <span>{formatPrice(totalEtb)}</span>
       </p>
       <p className="text-sm text-muted">
-        You don't pay now. We call you to confirm the order and the delivery
-        price.
+        You pay after you send the order. We call you to confirm it and the
+        delivery price.
       </p>
 
       {problem && <p className="font-semibold">{problem}</p>}

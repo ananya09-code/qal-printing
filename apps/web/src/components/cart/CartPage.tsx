@@ -1,10 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useNavigate } from "@tanstack/react-router";
 import { emptyTheCart, useCart } from "../../lib/cart";
 import { sendCart } from "../../lib/orders";
 import { shopShirtsQuery } from "../../lib/shirts";
 import { OrderForm } from "../order/OrderForm";
-import { OrderSent } from "../order/OrderSent";
 import { CartItem } from "./CartItem";
 import { EmptyCart } from "./EmptyCart";
 import { findCartProblem } from "./findCartProblem";
@@ -12,15 +11,9 @@ import { findCartProblem } from "./findCartProblem";
 export function CartPage() {
   const lines = useCart();
   const { data: shirts, isError } = useQuery(shopShirtsQuery);
-  const [orderNumber, setOrderNumber] = useState<number>();
+  const navigate = useNavigate();
 
-  if (lines.length === 0) {
-    return orderNumber ? (
-      <OrderSent title="We got your order" orderNumber={orderNumber} />
-    ) : (
-      <EmptyCart />
-    );
-  }
+  if (lines.length === 0) return <EmptyCart />;
   // If only a refresh fails, the shirts are still here and the form stays open.
   if (!shirts) {
     return (
@@ -66,10 +59,9 @@ export function CartPage() {
         totalEtb={totalEtb}
         sendingText="Sending your order…"
         send={(customer) => sendCart({ customer, shirts: lines, totalEtb })}
-        onSent={(orderNumber) => {
-          setOrderNumber(orderNumber);
+        onSent={async (orderId) => {
+          await navigate({ to: "/pay/$orderId", params: { orderId } });
           emptyTheCart();
-          window.scrollTo(0, 0);
         }}
       />
     </main>

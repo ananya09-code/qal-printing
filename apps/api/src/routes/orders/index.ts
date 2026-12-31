@@ -12,6 +12,7 @@ import { checkCart } from "./checkCart.ts";
 import { checkOrder } from "./checkOrder.ts";
 import { checkUpload } from "./checkUpload.ts";
 import { findAreaProblem } from "./findAreaProblem.ts";
+import { paymentRoutes } from "./payment.ts";
 import { readCart } from "./readCart.ts";
 import { readPictures } from "./readPictures.ts";
 
@@ -19,6 +20,7 @@ import { readPictures } from "./readPictures.ts";
 const customShirt = { shirtName: "Your own design", unitPriceEtb: 1200 };
 
 export const orderRoutes = new Hono()
+  .route("/", paymentRoutes)
   // Step 1: the browser asks where to send each picture.
   .post("/pictures", checkUpload, async (c) => {
     const { fileType, sizeBytes } = c.req.valid("json");
@@ -42,7 +44,7 @@ export const orderRoutes = new Hono()
       return c.json({ error }, 400);
     }
 
-    const orderNumber = await db.transaction(async (tx) => {
+    const sentOrder = await db.transaction(async (tx) => {
       const saved = await tx.insert(pictures).values(files).returning();
       const idOf = ({ fileKey }: { fileKey: string }) => {
         const picture = saved.find((row) => row.fileKey === fileKey);
@@ -71,10 +73,10 @@ export const orderRoutes = new Hono()
           pictureId: idOf(picture),
         })),
       );
-      return order.orderNumber;
+      return { id: order.id, orderNumber: order.orderNumber };
     });
 
-    return c.json({ orderNumber }, 201);
+    return c.json(sentOrder, 201);
   })
   // Ready-made shirts from the cart. Their pictures are already in storage.
   .post("/cart", checkCart, async (c) => {
@@ -83,15 +85,15 @@ export const orderRoutes = new Hono()
     const cart = await readCart(shirts, totalEtb);
     if ("error" in cart) return c.json({ error: cart.error }, 409);
 
-    const orderNumber = await db.transaction(async (tx) => {
+    const sentOrder = await db.transaction(async (tx) => {
       const [order] = await tx.insert(orders).values(customer).returning();
       if (!order) throw new Error("The order was not saved");
 
       await tx
         .insert(orderItems)
         .values(cart.items.map((item) => ({ ...item, orderId: order.id })));
-      return order.orderNumber;
+      return { id: order.id, orderNumber: order.orderNumber };
     });
 
-    return c.json({ orderNumber }, 201);
+    return c.json(sentOrder, 201);
   });

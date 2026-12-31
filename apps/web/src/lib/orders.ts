@@ -43,7 +43,7 @@ async function sendPicture({ file, widthPx, heightPx }: FileToSend) {
   return { fileKey, widthPx, heightPx };
 }
 
-// Sends the pictures first, then the order. Returns the order's number.
+// Sends the pictures first, then the order. Returns the order's id.
 export async function sendOrder(
   customer: CustomerDetails,
   { preview, prints, ...shirt }: ShirtToOrder,
@@ -59,15 +59,15 @@ export async function sendOrder(
     json: { customer, shirt, preview: sentPreview, prints: sentPrints },
   });
   if (!res.ok) throw new Error((await res.json()).error);
-  return (await res.json()).orderNumber;
+  return (await res.json()).id;
 }
 
 // Orders ready-made shirts. The API works out the total itself, and refuses the
-// order if the customer saw another one. Returns the order's number.
+// order if the customer saw another one. Returns the order's id.
 export async function sendCart(order: CartOrder) {
   const res = await ordersApi.cart.$post({ json: order });
   if (!res.ok) throw new Error((await res.json()).error);
-  return (await res.json()).orderNumber;
+  return (await res.json()).id;
 }
 
 // 1001 becomes "QAL-1001".

@@ -47,6 +47,20 @@ Policy**, and add:
 
 The bucket stays private. Each link works for one file, for ten minutes.
 
+## Payments
+
+Customers pay with Telebirr in their own app, then send the transaction number
+on `/pay/<order id>`. The API asks [links.et](https://links.et/docs/verify) if
+the owner got the money, and marks the order as paid. It needs three values:
+
+- `TELEBIRR_NAME` and `TELEBIRR_NUMBER`: the owner's account, which customers
+  see. Without them, the site takes orders but doesn't ask for payment.
+- `LINKS_ET_API_KEY`: keep it secret. Without it, or if links.et doesn't answer,
+  the owner sees the transaction number on the Orders page and checks it by hand.
+
+An order is only marked as paid if the receiver, the exact amount and the date
+fit, and the receipt wasn't used before. Each order gets five automatic checks.
+
 ## The owner's login
 
 Run this once, and type the owner's email and a new password of at least 12
@@ -70,6 +84,7 @@ same email. That sets a new one and signs out every browser.
 | `apps/api/src/routes` | Hono endpoints |
 | `apps/api/src/routes/admin` | Endpoints that only the owner can use |
 | `apps/api/src/auth` | Passwords, sessions and the check that protects admin endpoints |
+| `apps/api/src/payments` | Checks Telebirr payments with links.et |
 | `apps/api/src/storage.ts` | Saves and reads picture files in Cloudflare R2 |
 | `apps/api/src/db/schema.ts` | Database tables |
 | `apps/api/drizzle` | Generated migrations. Commit them. |

@@ -5,6 +5,7 @@ import {
   orderItemPrints,
   orderItems,
   orders,
+  payments,
   pictures,
 } from "../../db/schema.ts";
 import { createReadLink } from "../../storage.ts";
@@ -32,6 +33,15 @@ export const adminOrderRoutes = new Hono()
           orderRows.map((order) => order.id),
         ),
       );
+    const paymentRows = await db
+      .select()
+      .from(payments)
+      .where(
+        inArray(
+          payments.orderId,
+          orderRows.map((order) => order.id),
+        ),
+      );
     const printRows = await db
       .select({
         print: orderItemPrints,
@@ -48,8 +58,22 @@ export const adminOrderRoutes = new Hono()
       )
       .orderBy(orderItemPrints.side, orderItemPrints.layer);
 
+    // The payment, with the numbers of other orders that sent the same receipt
+    const findPayment = (orderId: string) => {
+      const payment = paymentRows.find((row) => row.orderId === orderId);
+      if (!payment) return null;
+      const sameReceipt = paymentRows
+        .filter((row) => row.receiptNo === payment.receiptNo)
+        .map((row) => row.orderId);
+      const alsoOn = orderRows
+        .filter(({ id }) => id !== orderId && sameReceipt.includes(id))
+        .map((order) => order.orderNumber);
+      return { ...payment, alsoOn };
+    };
+
     const list = orderRows.map((order) => ({
       ...order,
+      payment: findPayment(order.id),
       items: itemRows
         .filter((item) => item.orderId === order.id)
         .map((item) => ({
