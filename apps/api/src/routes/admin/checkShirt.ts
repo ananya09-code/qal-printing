@@ -15,6 +15,7 @@ export const checkShirt = validator("json", (body, c) => {
     priceEtb: Number(body.priceEtb),
     colors: pick(allColors, body.colors),
     sizes: pick(allSizes, body.sizes),
+    photoId: typeof body.photoId === "string" ? body.photoId : null,
     isVisible: body.isVisible === true,
     isInStock: body.isInStock === true,
   };

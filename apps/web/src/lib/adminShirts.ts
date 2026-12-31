@@ -14,6 +14,7 @@ export type ShirtDetails = Pick<
   | "priceEtb"
   | "colors"
   | "sizes"
+  | "photoId"
   | "isVisible"
   | "isInStock"
 >;

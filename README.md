@@ -17,6 +17,7 @@ for the database.
 3. Copy `apps/api/.env.example` to `apps/api/.env` and paste the string as
    `DATABASE_URL`. It contains your password, so keep it only in `.env`, which
    Git ignores.
+   The `R2_` values are for pictures. Everything else works without them.
 4. Create the tables, add two sample shirts and start everything:
 
 ```sh
@@ -50,6 +51,7 @@ same email. That sets a new one and signs out every browser.
 | `apps/api/src/routes` | Hono endpoints |
 | `apps/api/src/routes/admin` | Endpoints that only the owner can use |
 | `apps/api/src/auth` | Passwords, sessions and the check that protects admin endpoints |
+| `apps/api/src/storage.ts` | Saves and reads picture files in Cloudflare R2 |
 | `apps/api/src/db/schema.ts` | Database tables |
 | `apps/api/drizzle` | Generated migrations. Commit them. |
 

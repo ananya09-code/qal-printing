@@ -1,6 +1,7 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
+import { shirtPhotoLink } from "../../lib/shirtImage";
 import { shirtQuery } from "../../lib/shirts";
 
 export const Route = createFileRoute("/shirts/$slug")({
@@ -26,6 +27,13 @@ function Shirt() {
       <Link to="/shirts" className="text-neutral-400 hover:text-white">
         All shirts
       </Link>
+      {shirt.photoId && (
+        <img
+          src={shirtPhotoLink(shirt.photoId)}
+          alt={shirt.name}
+          className="mt-4 w-full max-w-md"
+        />
+      )}
       <h1 className="mt-4 text-3xl font-black">{shirt.name}</h1>
       <p className="mt-2 text-xl">{shirt.priceEtb} ETB</p>
       <p className="mt-4 text-neutral-400">{shirt.description}</p>
