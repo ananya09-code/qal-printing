@@ -6,9 +6,9 @@ import { buttonStyles } from "../buttonStyles";
 import { ChoiceButtons } from "../ChoiceButtons";
 import { QuantityField } from "../order/QuantityField";
 
-// When there is only one to pick, it is picked already.
-const onlyOption = (options: string[]) =>
-  options.length === 1 ? options[0] : undefined;
+// When there is only one to pick, it is picked already. "" is nothing yet.
+const onlyOption = ([first = "", ...others]: string[]) =>
+  others.length === 0 ? first : "";
 
 export function AddToCart({ shirt }: { shirt: Shirt }) {
   const [color, setColor] = useState(onlyOption(shirt.colors));
