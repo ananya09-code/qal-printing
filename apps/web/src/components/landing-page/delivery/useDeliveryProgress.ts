@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { useAnimationFrame } from "../../../hooks/useAnimationFrame";
 import { prefersReducedMotion } from "../../../lib/prefersReducedMotion";
 
-// Moves the minibus with the scroll and counts the steps it has reached.
+// Closes the zipper with the scroll and counts the steps it has reached.
 export function useDeliveryProgress(stepCount: number) {
   const tripRef = useRef<HTMLDivElement>(null);
   const [stepsReached, setStepsReached] = useState(stepCount);
@@ -18,7 +18,7 @@ export function useDeliveryProgress(stepCount: number) {
       ? (screen * 0.86 - top) / (screen * 0.6)
       : (screen * 0.66 - top) / height;
 
-    // The minibus stops just before both ends of the road.
+    // The slider stops just before both ends of the zipper.
     const progress = 0.04 + Math.max(0, Math.min(1, scrolled)) * 0.92;
     trip.style.setProperty("--progress", progress.toFixed(4));
 
