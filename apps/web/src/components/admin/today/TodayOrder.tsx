@@ -30,7 +30,7 @@ export function TodayOrder(props: TodayOrderProps) {
           status: order.status as OrderStatus,
           open: order.orderNumber,
         }}
-        hash={orderNumber}
+        hash={`order-${order.orderNumber}`}
         className="group grid grid-cols-[72px_minmax(0,1fr)] items-center gap-4"
       >
         {firstItem ? (

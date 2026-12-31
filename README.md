@@ -61,6 +61,26 @@ the owner got the money, and marks the order as paid. It needs three values:
 An order is only marked as paid if the receiver, the exact amount and the date
 fit, and the receipt wasn't used before. Each order gets five automatic checks.
 
+## Telegram alerts
+
+The owner gets a Telegram message for each new order and each payment, with a
+button that opens the order. To set it up:
+
+1. In Telegram, open **@BotFather**, send `/newbot` and follow the steps. It gives
+   you the token. Save it as `TELEGRAM_BOT_TOKEN`. Keep it secret.
+2. On the owner's phone, open the new bot and press **Start**. A bot can't write
+   first.
+3. Get the owner's chat ID, a number, for example from **@userinfobot**. Save it as
+   `TELEGRAM_CHAT_ID`.
+4. Deploy again, then press **Send a test message** at the bottom of
+   `/admin/orders`. If it fails, it says why.
+
+Without both values, everything else works and no alerts are sent. Alerts from
+previews and your own computer start with "TEST SITE". If the live site's alerts
+say that too, turn on **Enable access to System Environment Variables** in Vercel.
+
+If Telegram is down, that alert is lost, but the order is safe on the Orders page.
+
 ## Customer accounts
 
 Customers sign up once at `/sign-up`, or in the cart, with their phone number,
@@ -104,6 +124,7 @@ same email. That sets a new one and signs out every browser.
 | `apps/api/src/routes/account` | Customer sign-in and order tracking |
 | `apps/api/src/auth` | Passwords, sessions and the checks that protect admin and customer endpoints |
 | `apps/api/src/payments` | Checks Telebirr payments with links.et |
+| `apps/api/src/alerts` | Telegram messages to the owner |
 | `apps/api/src/storage.ts` | Saves and reads picture files in Cloudflare R2 |
 | `apps/api/src/db/schema.ts` | Database tables |
 | `apps/api/drizzle` | Generated migrations. Commit them. |
@@ -140,7 +161,7 @@ request gets its own preview link, and merging to `main` updates the live site.
   rename something in the PR's preview first.
 - **New environment variables:** add them in Vercel under **Settings >
   Environment Variables**, for both Production and Preview. A new or changed
-  value, such as `TELEBIRR_NAME`, `TELEBIRR_NUMBER` or `LINKS_ET_API_KEY`, only
+  value, such as `TELEBIRR_NAME` or `TELEGRAM_BOT_TOKEN`, only
   works after the next deployment.
 - **pnpm version:** Vercel needs `ENABLE_EXPERIMENTAL_COREPACK=1` to use the
   version in `package.json`. Its default can't read our lockfile.

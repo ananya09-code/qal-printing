@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { Hono } from "hono";
+import { alertNewOrder } from "../../alerts/alertOwner.ts";
 import { requireCustomer } from "../../auth/requireCustomer.ts";
 import { db } from "../../db/client.ts";
 import { orderItems, orders } from "../../db/schema.ts";
@@ -11,7 +12,7 @@ import { paymentRoutes } from "./payment.ts";
 import { readCart } from "./readCart.ts";
 import { listPictures, readPictures } from "./readPictures.ts";
 import { priceDesigns } from "./priceDesigns.ts";
-import { saveDesigns } from "./saveDesigns.ts";
+import { ownDesignName, saveDesigns } from "./saveDesigns.ts";
 
 export const orderRoutes = new Hono()
   .route("/", paymentRoutes)
@@ -71,5 +72,17 @@ export const orderRoutes = new Hono()
       return { id: order.id, orderNumber: order.orderNumber };
     });
 
+    alertNewOrder({
+      orderNumber: sentOrder.orderNumber,
+      subCity,
+      totalEtb,
+      items: [
+        ...cart.items,
+        ...pricedDesigns.map((design) => ({
+          ...design,
+          shirtName: ownDesignName,
+        })),
+      ],
+    });
     return c.json(sentOrder, 201);
   });

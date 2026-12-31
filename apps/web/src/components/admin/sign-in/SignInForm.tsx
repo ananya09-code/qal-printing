@@ -1,21 +1,24 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
+import { getRouteApi, useRouter } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";
 import { adminQuery, signIn } from "../../../lib/admin";
 import { buttonStyles } from "../../buttonStyles";
 import { TextField } from "../../TextField";
 
+const route = getRouteApi("/admin-sign-in");
+
 export function SignInForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const queryClient = useQueryClient();
-  const navigate = useNavigate();
+  const router = useRouter();
+  const { back } = route.useSearch();
 
   const signInMutation = useMutation({
     mutationFn: signIn,
     onSuccess: (admin) => {
       queryClient.setQueryData(adminQuery.queryKey, admin);
-      return navigate({ to: "/admin" });
+      router.history.push(back ?? "/admin");
     },
   });
 

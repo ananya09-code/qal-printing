@@ -6,6 +6,8 @@ import type { PictureFiles } from "./readPictures.ts";
 
 type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
+export const ownDesignName = "Your own design";
+
 // Adds the customer's own designs to an order, with every picture on them.
 export async function saveDesigns(
   tx: Transaction,
@@ -25,7 +27,7 @@ export async function saveDesigns(
       .insert(orderItems)
       .values({
         ...shirt,
-        shirtName: "Your own design",
+        shirtName: ownDesignName,
         orderId,
         previewId: idOf(preview),
       })
