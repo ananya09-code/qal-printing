@@ -1,5 +1,5 @@
 {
-  "id": "7fc1ebef-e1c7-447f-86fb-8a57963458b8",
+  "id": "8b9b4cbd-cf74-4a20-b989-9810ebbffff4",
   "prevId": "d9c70932-e0b2-4050-bbe5-ee898705bdc0",
   "version": "7",
   "dialect": "postgresql",
@@ -157,30 +157,6 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true
-        },
-        "password_hash": {
-          "name": "password_hash",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "name": {
-          "name": "name",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "sub_city": {
-          "name": "sub_city",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "landmark": {
-          "name": "landmark",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
         },
         "age_group": {
           "name": "age_group",
@@ -725,6 +701,51 @@
       },
       "policies": {},
       "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.prices": {
+      "name": "prices",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "default": 1
+        },
+        "design_price_etb": {
+          "name": "design_price_etb",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "second_side_etb": {
+          "name": "second_side_etb",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "prices_has_one_row": {
+          "name": "prices_has_one_row",
+          "value": "\"prices\".\"id\" = 1"
+        },
+        "design_price_is_positive": {
+          "name": "design_price_is_positive",
+          "value": "\"prices\".\"design_price_etb\" > 0"
+        },
+        "second_side_is_not_negative": {
+          "name": "second_side_is_not_negative",
+          "value": "\"prices\".\"second_side_etb\" >= 0"
+        }
+      },
       "isRLSEnabled": false
     },
     "public.print_areas": {

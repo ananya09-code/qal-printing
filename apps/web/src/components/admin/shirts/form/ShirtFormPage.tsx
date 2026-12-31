@@ -4,8 +4,14 @@ import { AdminHeading } from "../../AdminHeading";
 import { DeleteShirtButton } from "../DeleteShirtButton";
 import { ShirtForm } from "./ShirtForm";
 
-// Without a shirt, this page adds a new one.
-export function ShirtFormPage({ shirt }: { shirt?: AdminShirt }) {
+type ShirtFormPageProps = {
+  // Without a shirt, this page adds a new one.
+  shirt?: AdminShirt;
+  // What the price box of a new shirt starts with
+  startPriceEtb?: number;
+};
+
+export function ShirtFormPage({ shirt, startPriceEtb }: ShirtFormPageProps) {
   return (
     <>
       <div className="space-y-2.5">
@@ -17,7 +23,7 @@ export function ShirtFormPage({ shirt }: { shirt?: AdminShirt }) {
         </Link>
         <AdminHeading>{shirt ? "Edit shirt" : "Add a shirt"}</AdminHeading>
       </div>
-      <ShirtForm shirt={shirt} />
+      <ShirtForm shirt={shirt} startPriceEtb={startPriceEtb} />
       {shirt && <DeleteShirtButton shirt={shirt} />}
     </>
   );

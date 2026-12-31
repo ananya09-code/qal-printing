@@ -27,10 +27,6 @@ export type SavedDesign = {
   preview: FileToSend;
 };
 
-// The API decides what is charged, in routes/orders/saveDesigns.ts, and refuses
-// another total. Keep them equal.
-export const designPriceEtb = 1200;
-
 const storeName = "designs";
 
 const finish = <Result>(request: IDBRequest<Result>) =>

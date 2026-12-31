@@ -4,6 +4,7 @@ import { accountRoutes } from "./account.ts";
 import { adminCustomerRoutes } from "./customers.ts";
 import { adminOrderRoutes } from "./orders.ts";
 import { pictureRoutes } from "./pictures.ts";
+import { adminPriceRoutes } from "./prices.ts";
 import { adminPrintAreaRoutes } from "./printAreas.ts";
 import { adminShirtRoutes } from "./shirts.ts";
 import { signInRoutes } from "./signIn.ts";
@@ -18,4 +19,5 @@ export const adminRoutes = new Hono()
   .route("/pictures", pictureRoutes)
   .route("/print-areas", adminPrintAreaRoutes)
   .route("/orders", adminOrderRoutes)
-  .route("/customers", adminCustomerRoutes);
+  .route("/customers", adminCustomerRoutes)
+  .route("/prices", adminPriceRoutes);

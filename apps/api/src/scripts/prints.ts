@@ -98,7 +98,8 @@ export const prints = [
 // Every photo is this size.
 export const photoSize = { widthPx: "800", heightPx: "960" };
 
-// The same for all 15. The price is the one on the shop page.
+// The same for all 15. The price is only the first one. The owner changes it in
+// the admin, and running the script again keeps the changes.
 export const sharedDetails = {
   priceEtb: 1200,
   sizes: ["S", "M", "L", "XL", "XXL"],

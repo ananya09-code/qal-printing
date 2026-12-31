@@ -20,7 +20,7 @@ import { ShirtPreview } from "./ShirtPreview";
 const newShirt: ShirtDetails = {
   name: "",
   description: "",
-  priceEtb: 1200,
+  priceEtb: 0,
   colors: ["black"],
   sizes: allSizes,
   photoId: null,
@@ -28,8 +28,12 @@ const newShirt: ShirtDetails = {
   isInStock: true,
 };
 
-export function ShirtForm({ shirt }: { shirt?: AdminShirt }) {
-  const [details, setDetails] = useState<ShirtDetails>(shirt ?? newShirt);
+type ShirtFormProps = { shirt?: AdminShirt; startPriceEtb?: number };
+
+export function ShirtForm({ shirt, startPriceEtb = 0 }: ShirtFormProps) {
+  const [details, setDetails] = useState<ShirtDetails>(
+    shirt ?? { ...newShirt, priceEtb: startPriceEtb },
+  );
   const [newPhoto, setNewPhoto] = useState<{ file: File; url: string }>();
   const queryClient = useQueryClient();
   const navigate = useNavigate();

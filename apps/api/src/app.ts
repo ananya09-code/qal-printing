@@ -3,6 +3,7 @@ import { logger } from "hono/logger";
 import { accountRoutes } from "./routes/account/index.ts";
 import { adminRoutes } from "./routes/admin/index.ts";
 import { orderRoutes } from "./routes/orders/index.ts";
+import { priceRoutes } from "./routes/prices.ts";
 import { printAreaRoutes } from "./routes/printAreas.ts";
 import { shirtPhotoRoutes } from "./routes/shirtPhotos.ts";
 import { shirtRoutes } from "./routes/shirts.ts";
@@ -22,6 +23,7 @@ const routes = app
   .route("/api/shirts", shirtRoutes)
   .route("/api/shirt-photos", shirtPhotoRoutes)
   .route("/api/print-areas", printAreaRoutes)
+  .route("/api/prices", priceRoutes)
   .route("/api/orders", orderRoutes)
   .route("/api/account", accountRoutes)
   .route("/api/admin", adminRoutes);

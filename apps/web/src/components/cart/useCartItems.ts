@@ -1,7 +1,8 @@
 import { useQueries, useQuery } from "@tanstack/react-query";
 import { isDesignLine, useCart } from "../../lib/cart";
 import { printAreasQuery } from "../../lib/printAreas";
-import { designPriceEtb, savedDesignQuery } from "../../lib/savedDesigns";
+import { findDesignPrice, pricesQuery } from "../../lib/prices";
+import { savedDesignQuery } from "../../lib/savedDesigns";
 import { shopShirtsQuery } from "../../lib/shirts";
 import { findSavedProblem } from "../create/finishDesign";
 import { findCartProblem } from "./findCartProblem";
@@ -19,6 +20,10 @@ export function useCartItems() {
     ...printAreasQuery,
     enabled: designLines.length > 0,
   });
+  const prices = useQuery({
+    ...pricesQuery,
+    enabled: designLines.length > 0,
+  });
   const designs = useQueries({
     queries: designLines.map((line) => savedDesignQuery(line.designId)),
   });
@@ -28,13 +33,16 @@ export function useCartItems() {
     if (isDesignLine(line)) {
       const saved = designs[designLines.indexOf(line)];
       // A browser that can't open its storage has lost the design too.
-      if (!saved || saved.isPending || !printAreas.data) break;
+      if (!saved || saved.isPending) break;
+      if (!printAreas.data || !prices.data) break;
       const design = saved.data ?? null;
       items.push({
         kind: "design" as const,
         line,
         design,
-        priceEtb: design ? line.quantity * designPriceEtb : 0,
+        priceEtb: design
+          ? line.quantity * findDesignPrice(prices.data, design.prints)
+          : 0,
         problem: design
           ? findSavedProblem(design, printAreas.data)
           : "This device no longer has this design.",
@@ -55,7 +63,7 @@ export function useCartItems() {
   return {
     isEmpty: lines.length === 0,
     items: items.length === lines.length ? items : undefined,
-    isError: shirts.isError || printAreas.isError,
+    isError: shirts.isError || printAreas.isError || prices.isError,
   };
 }
 

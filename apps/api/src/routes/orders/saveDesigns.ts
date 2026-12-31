@@ -1,18 +1,16 @@
 import type { db } from "../../db/client.ts";
 import { orderItemPrints, orderItems, pictures } from "../../db/schema.ts";
-import type { SentDesign, SentPicture } from "./checkDesign.ts";
+import type { SentPicture } from "./checkDesign.ts";
+import type { PricedDesign } from "./priceDesigns.ts";
 import type { PictureFiles } from "./readPictures.ts";
 
 type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
-
-// The shirt that customers put their own pictures on
-export const customShirt = { shirtName: "Your own design", unitPriceEtb: 1200 };
 
 // Adds the customer's own designs to an order, with every picture on them.
 export async function saveDesigns(
   tx: Transaction,
   orderId: string,
-  designs: SentDesign[],
+  designs: PricedDesign[],
   files: PictureFiles,
 ) {
   const saved = await tx.insert(pictures).values(files).returning();
@@ -22,15 +20,13 @@ export async function saveDesigns(
     return picture.id;
   };
 
-  for (const { color, size, quantity, preview, prints } of designs) {
+  for (const { preview, prints, ...shirt } of designs) {
     const [item] = await tx
       .insert(orderItems)
       .values({
-        ...customShirt,
+        ...shirt,
+        shirtName: "Your own design",
         orderId,
-        color,
-        size,
-        quantity,
         previewId: idOf(preview),
       })
       .returning();
