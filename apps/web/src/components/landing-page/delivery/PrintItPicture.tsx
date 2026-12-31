@@ -1,5 +1,5 @@
 import blankBlackShirt from "../../../assets/shirts/blank-black.webp";
-import { prints } from "../../../lib/prints";
+import { ShirtPhoto } from "../../ShirtPhoto";
 
 // The press moves down over a blank shirt and leaves the print behind it.
 export function PrintItPicture() {
@@ -7,10 +7,8 @@ export function PrintItPicture() {
     <div className="size-full bg-gold">
       <div className="absolute top-[4%] left-[12%] aspect-5/6 w-[76%]">
         <img src={blankBlackShirt} alt="" loading="lazy" />
-        <img
-          src={prints.lion.image}
-          alt=""
-          loading="lazy"
+        <ShirtPhoto
+          slug="lion-of-judah"
           className="absolute inset-0 animate-ink-in"
         />
       </div>

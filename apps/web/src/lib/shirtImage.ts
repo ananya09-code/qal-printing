@@ -13,6 +13,6 @@ export function shirtImage({ colors, photoId }: Shirt) {
 
   return {
     image: photoId ? shirtPhotoLink(photoId) : isWhite ? blankWhite : blankBlack,
-    background: isWhite ? "bg-charcoal" : "bg-gold",
+    background: isWhite ? "bg-charcoal text-paper" : "bg-gold text-ink",
   };
 }

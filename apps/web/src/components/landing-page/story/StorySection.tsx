@@ -1,17 +1,21 @@
+import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import goldWall from "../../../assets/gold-wall.webp";
 import { useSwipe } from "../../../hooks/useSwipe";
+import { shopShirtsQuery } from "../../../lib/shirts";
 import { SectionHeading } from "../SectionHeading";
 import { StoryDetails } from "./StoryDetails";
 import { StoryShirt } from "./StoryShirt";
-import { stories } from "./stories";
+import { findStories } from "./stories";
 
 export function StorySection() {
+  const { data: shirts = [] } = useQuery(shopShirtsQuery);
+  const stories = findStories(shirts);
   const [{ index, direction }, setCurrent] = useState({
     index: 0,
     direction: 0, // 1 is forward, -1 is back, 0 is before the first change
   });
-  const story = stories[index]!;
+  const story = stories[index];
   const hasChanged = direction !== 0;
 
   function showStory(newIndex: number) {
@@ -23,6 +27,8 @@ export function StorySection() {
   }
 
   const swipeHandlers = useSwipe((step) => showStory(index + step));
+
+  if (!story) return null;
 
   return (
     <section className="relative isolate pt-18 md:py-30">
@@ -61,7 +67,11 @@ export function StorySection() {
             direction={direction}
             onClick={() => showStory(index + 1)}
           />
-          <StoryDetails story={story} onPickStory={showStory} />
+          <StoryDetails
+            stories={stories}
+            story={story}
+            onPickStory={showStory}
+          />
         </div>
       </div>
     </section>

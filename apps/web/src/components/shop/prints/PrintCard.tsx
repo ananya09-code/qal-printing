@@ -1,11 +1,6 @@
-import { studioLink } from "../../../lib/prints";
-import type { ShopPrint } from "./shopPrints";
-
-// Gold behind a black shirt and dark behind a white one, so both stand out.
-const cardColors = {
-  black: "bg-gold text-ink",
-  white: "bg-charcoal text-paper",
-};
+import { Link } from "@tanstack/react-router";
+import { shirtImage } from "../../../lib/shirtImage";
+import type { Shirt } from "../../../lib/shirts";
 
 const nameSizes = {
   small:
@@ -14,23 +9,33 @@ const nameSizes = {
     "bottom-4 left-5 text-[26px] lg:bottom-6 lg:left-7 lg:text-[min(3cqw,38px)] lg:font-stretch-expanded",
 };
 
-export function PrintCard({ print, shirtColor, isLarge }: ShopPrint) {
+type PrintCardProps = { shirt: Shirt; isLarge: boolean };
+
+export function PrintCard({ shirt, isLarge }: PrintCardProps) {
+  const { image, background } = shirtImage(shirt);
+
   return (
-    <a
-      href={studioLink(print)}
-      className={`group relative flex aspect-[1/1.06] items-start justify-center overflow-hidden rounded-md pt-[3%] ${cardColors[shirtColor]} ${isLarge ? "col-span-2 row-span-2" : ""}`}
+    <Link
+      to="/shirts/$slug"
+      params={{ slug: shirt.slug }}
+      className={`group relative flex aspect-[1/1.06] items-start justify-center overflow-hidden rounded-md pt-[3%] ${background} ${isLarge ? "col-span-2 row-span-2" : ""}`}
     >
       <img
-        src={print.image}
+        src={image}
         alt=""
         loading="lazy"
-        className="aspect-5/6 w-[72%] transition-transform duration-350 ease-[cubic-bezier(0.2,0.9,0.3,1)] group-hover:scale-107 group-hover:-rotate-4"
+        className="aspect-5/6 w-[72%] object-contain transition-transform duration-350 ease-[cubic-bezier(0.2,0.9,0.3,1)] group-hover:scale-107 group-hover:-rotate-4"
       />
+      {!shirt.isInStock && (
+        <span className="absolute top-2.5 right-2.5 rounded bg-ink px-2 py-1 text-xs font-bold text-paper lg:text-sm">
+          Out of stock
+        </span>
+      )}
       <b
         className={`absolute font-black tracking-[-0.01em] uppercase ${isLarge ? nameSizes.large : nameSizes.small}`}
       >
-        {print.name}
+        {shirt.name}
       </b>
-    </a>
+    </Link>
   );
 }

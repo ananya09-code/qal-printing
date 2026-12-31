@@ -1,3 +1,4 @@
+import { shirtImage } from "../../../lib/shirtImage";
 import type { Story } from "./stories";
 
 type StoryShirtProps = {
@@ -18,11 +19,11 @@ export function StoryShirt({ story, direction, onClick }: StoryShirtProps) {
       className="mx-auto w-full max-w-100 transition-transform duration-250 ease-out perspective-[1100px] hover:scale-103 hover:-rotate-2 lg:max-w-none"
     >
       <img
-        key={story.print.id}
-        src={story.print.image}
+        key={story.shirt.id}
+        src={shirtImage(story.shirt).image}
         alt=""
         loading="lazy"
-        className={`pointer-events-none aspect-5/6 w-full ${direction === 0 ? "" : `animate-flip-in ${flipFrom}`}`}
+        className={`pointer-events-none aspect-5/6 w-full object-contain ${direction === 0 ? "" : `animate-flip-in ${flipFrom}`}`}
       />
     </button>
   );

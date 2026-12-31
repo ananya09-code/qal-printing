@@ -1,6 +1,7 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
+import { formatPrice } from "../../lib/formatPrice";
 import { shirtPhotoLink } from "../../lib/shirtImage";
 import { shirtQuery } from "../../lib/shirts";
 
@@ -35,7 +36,8 @@ function Shirt() {
         />
       )}
       <h1 className="mt-4 text-3xl font-black">{shirt.name}</h1>
-      <p className="mt-2 text-xl">{shirt.priceEtb} ETB</p>
+      <p className="mt-2 text-xl">{formatPrice(shirt.priceEtb)}</p>
+      {!shirt.isInStock && <p className="mt-2 font-bold">Out of stock</p>}
       <p className="mt-4 text-neutral-400">{shirt.description}</p>
       <p className="mt-4">Colors: {shirt.colors.join(", ")}</p>
       <p className="mt-1">Sizes: {shirt.sizes.join(", ")}</p>

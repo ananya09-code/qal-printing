@@ -1,39 +1,40 @@
+import { useQuery } from "@tanstack/react-query";
 import { Pause, Play } from "lucide-react";
 import goldBand from "../../../assets/landing-page/gold-band.webp";
-import { type Print, prints } from "../../../lib/prints";
+import { shirtImage } from "../../../lib/shirtImage";
+import { type Shirt, shopShirtsQuery } from "../../../lib/shirts";
 import { BlankShirt } from "./BlankShirt";
 import { useShirtRing } from "./useShirtRing";
 
+const PLACES_IN_RING = 12;
+const DEGREES_BETWEEN_SHIRTS = 360 / PLACES_IN_RING;
+
 // The blank shirt comes first, so it is in front when the page opens.
-const ringPrints: (Print | null)[] = [
-  null,
-  prints.lion,
-  prints.her,
-  prints.gigi,
-  prints.unseen,
-  prints.psycho,
-  prints.lauryn,
-  prints.addisAbaba,
-  prints.jordan,
-  prints.humble,
-  prints.pink,
-  prints.west,
-];
-const DEGREES_BETWEEN_SHIRTS = 360 / ringPrints.length;
+// With only a few shirts in the shop, they repeat to fill the ring.
+function fillRing(shirts: Shirt[]) {
+  const places: (Shirt | null)[] = [null];
+  while (shirts.length > 0 && places.length < PLACES_IN_RING) {
+    places.push(shirts[(places.length - 1) % shirts.length]!);
+  }
+  return places;
+}
 
 type ShirtRingProps = {
   isMoving: boolean;
   onToggleMoving: () => void;
-  onPickPrint: (print: Print | null) => void;
+  onPickShirt: (shirt: Shirt | null) => void;
 };
 
 // We stand inside a ring of shirts and look at the ones on the far side.
 export function ShirtRing(props: ShirtRingProps) {
-  const { isMoving, onToggleMoving, onPickPrint } = props;
+  const { isMoving, onToggleMoving, onPickShirt } = props;
+  const { data: shirts = [] } = useQuery(shopShirtsQuery);
+  const ringShirts = fillRing(shirts);
+
   const { bandRef, ringRef, frontShirt, dragHandlers } = useShirtRing({
     degreesBetweenShirts: DEGREES_BETWEEN_SHIRTS,
     isMoving,
-    onShirtTap: (index) => onPickPrint(ringPrints[index] ?? null),
+    onShirtTap: (index) => onPickShirt(ringShirts[index] ?? null),
   });
 
   return (
@@ -48,20 +49,20 @@ export function ShirtRing(props: ShirtRingProps) {
         aria-hidden="true"
         className="absolute top-[47%] left-1/2 transform-3d will-change-transform"
       >
-        {ringPrints.map((print, index) => (
+        {ringShirts.map((shirt, index) => (
           <div
-            key={print?.id ?? "blank"}
+            key={index}
             data-shirt={index}
             className="absolute top-[calc(var(--ring-size)*-0.252)] left-[calc(var(--ring-size)*-0.21)] w-[calc(var(--ring-size)*0.42)] transition-transform duration-450 ease-[cubic-bezier(0.2,0.8,0.2,1)]"
             style={{
               transform: shirtTransform(index, index === frontShirt),
             }}
           >
-            {print ? (
+            {shirt ? (
               <img
-                src={print.image}
+                src={shirtImage(shirt).image}
                 alt=""
-                className="pointer-events-none aspect-5/6 w-full"
+                className="pointer-events-none aspect-5/6 w-full object-contain"
               />
             ) : (
               <BlankShirt />

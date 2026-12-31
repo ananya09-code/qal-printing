@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import goldWall from "../../../assets/gold-wall.webp";
-import { prints } from "../../../lib/prints";
 import { buttonStyles } from "../../buttonStyles";
+import { ShirtPhoto } from "../../ShirtPhoto";
 
 const buttonSize = "min-h-12.5 px-5.5";
 
@@ -39,11 +39,12 @@ export function ShopHero() {
         </div>
 
         {/* The turning 3D shirt goes here once the studio is built. */}
-        <img
-          src={prints.lion.image}
-          alt="Black oversized tee with the Lion of Judah print"
-          className="mx-auto aspect-5/6 w-[86cqw] max-w-125 md:w-full"
-        />
+        <div className="mx-auto w-[86cqw] max-w-125 md:w-full">
+          <ShirtPhoto
+            slug="lion-of-judah"
+            alt="Black oversized tee with the Lion of Judah print"
+          />
+        </div>
       </div>
     </section>
   );
