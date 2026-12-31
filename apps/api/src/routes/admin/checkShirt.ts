@@ -1,7 +1,7 @@
 import { validator } from "hono/validator";
 
 const allColors = ["black", "white"];
-const allSizes = ["S", "M", "L", "XL", "XXL"];
+export const allSizes = ["S", "M", "L", "XL", "XXL"];
 const maxPrice = 1_000_000;
 
 // Keeps only the options we know, always in the same order.

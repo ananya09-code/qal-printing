@@ -6,6 +6,8 @@ const shirtsApi = api.api.admin.shirts;
 
 export type AdminShirt = InferResponseType<typeof shirtsApi.$get, 200>[number];
 
+export const allSizes = ["S", "M", "L", "XL", "XXL"];
+
 // What the owner fills in. The API adds the rest.
 export type ShirtDetails = Pick<
   AdminShirt,
