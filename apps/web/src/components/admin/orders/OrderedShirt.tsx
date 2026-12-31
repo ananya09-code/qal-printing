@@ -31,7 +31,13 @@ export function OrderedShirt({ item }: { item: OrderItem }) {
           </p>
         )}
         {item.prints.map((print) => (
-          <PrintInstructions key={print.id} print={print} />
+          <PrintInstructions
+            key={print.id}
+            print={print}
+            countOnSide={
+              item.prints.filter(({ side }) => side === print.side).length
+            }
+          />
         ))}
       </div>
     </section>

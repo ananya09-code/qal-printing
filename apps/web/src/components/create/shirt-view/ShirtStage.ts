@@ -1,7 +1,7 @@
 import type { Placement } from "../../../lib/placement";
 import { prefersReducedMotion } from "../../../lib/prefersReducedMotion";
-import type { Print } from "../readPicture";
-import { paintPrint } from "./paintPrint";
+import type { Print } from "../designHistory";
+import { paintPrints } from "./paintPrints";
 import {
   type AreaShape,
   handlePoint,
@@ -15,13 +15,16 @@ import type { Color, ShirtDrawing, ShirtPoint, Side } from "./shirtTypes";
 export type ShirtLook = {
   color: Color;
   side: Side;
-  prints: Partial<Record<Side, Print>>;
+  prints: Record<Side, Print[]>;
   areas: Record<Side, AreaShape>;
+  // The picture with the handle
+  selectedId: string | undefined;
 };
 
 type StageEvents = {
   onSideChange: (side: Side) => void;
-  onPlace: (side: Side, change: Partial<Placement>) => void;
+  onSelect: (id: string) => void;
+  onPlace: (side: Side, id: string, change: Partial<Placement>) => void;
 };
 
 const sides: Side[] = ["front", "back"];
@@ -87,11 +90,15 @@ export class ShirtStage {
   show(look: ShirtLook) {
     const before = this.look;
     this.look = look;
-    if (look.prints !== before.prints || look.areas !== before.areas) {
-      this.paintPrints();
-      // Shows the change if the shirt was turned away.
-      if (!this.endDrag) this.turnTo(look.side);
-    }
+    const changed = sides.filter(
+      (side) =>
+        look.prints[side] !== before.prints[side] ||
+        look.areas[side] !== before.areas[side],
+    );
+    if (look.selectedId !== before.selectedId) this.paintPrints();
+    else this.paintPrints(true, changed);
+    // Shows the change if the shirt was turned away.
+    if (changed.length > 0 && !this.endDrag) this.turnTo(look.side);
     if (look.side !== before.side) this.turnTo(look.side);
     this.requestFrame();
   }
@@ -140,13 +147,14 @@ export class ShirtStage {
     return printCanvas.height / Math.max(1, this.shirtHeight);
   }
 
-  private paintPrints(showGuides = true) {
-    for (const side of sides) {
+  private paintPrints(showGuides = true, sidesToPaint = sides) {
+    for (const side of sidesToPaint) {
       const canvas = this.printCanvases[side];
-      paintPrint(canvas, {
+      paintPrints(canvas, {
         side,
         area: this.look.areas[side],
-        print: this.look.prints[side],
+        prints: this.look.prints[side],
+        selectedId: this.look.selectedId,
         showGuides,
         scale: this.printScale,
       });
@@ -221,22 +229,32 @@ export class ShirtStage {
     return this.shirt.findPoint(event.clientX - left, event.clientY - top);
   }
 
-  // What is under the finger: the resize handle, the picture, or neither
+  // What is under the finger: the resize handle, a picture, or nothing
   private findGrip(point: ShirtPoint | null) {
-    const print = point && this.look.prints[point.side];
-    if (!print) return null;
-
+    if (!point) return null;
+    const { side } = point;
     const x = point.x * printCanvas.width;
     const y = point.y * printCanvas.height;
-    const area = printBox(point.side, this.look.areas[point.side]);
-    const box = pictureBox(area, print.placement, print.picture);
-    const handle = handlePoint(box);
+    const area = printBox(side, this.look.areas[side]);
+    // The one on top comes first.
+    const pictures = this.look.prints[side]
+      .map((print) => ({
+        print,
+        box: pictureBox(area, print.placement, print.picture),
+      }))
+      .reverse();
+
+    const selected = pictures.find(
+      ({ print }) => print.id === this.look.selectedId,
+    );
+    const handle = selected && handlePoint(selected.box);
     const isOnHandle =
+      handle !== undefined &&
       Math.hypot(x - handle.x, y - handle.y) < 24 * this.printScale;
-    if (!isOnHandle && !isOnPicture(box, x, y, 8 * this.printScale)) {
-      return null;
-    }
-    return { isOnHandle, side: point.side, x, y, area, box, print };
+    const found = isOnHandle
+      ? selected
+      : pictures.find(({ box }) => isOnPicture(box, x, y, 8 * this.printScale));
+    return found ? { ...found, isOnHandle, side, x, y, area } : null;
   }
 
   private handleTouchStart = (event: TouchEvent) => {
@@ -281,6 +299,7 @@ export class ShirtStage {
   ) {
     const { side, area, box, print, isOnHandle } = grip;
     const { placement } = print;
+    this.events.onSelect(print.id);
     const startDistance =
       Math.hypot(grip.x - box.centerX, grip.y - box.centerY) || 1;
     this.goal = null;
@@ -294,12 +313,12 @@ export class ShirtStage {
 
       if (isOnHandle) {
         const distance = Math.hypot(x - box.centerX, y - box.centerY);
-        this.events.onPlace(side, {
+        this.events.onPlace(side, print.id, {
           widthPercent: (placement.widthPercent * distance) / startDistance,
         });
         return;
       }
-      this.events.onPlace(side, {
+      this.events.onPlace(side, print.id, {
         centerXPercent:
           placement.centerXPercent + ((x - grip.x) / area.width) * 100,
         centerYPercent:

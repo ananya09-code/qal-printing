@@ -1,98 +1,122 @@
-import { useMutation } from "@tanstack/react-query";
-import { ImageUp } from "lucide-react";
 import { minWidthPercent } from "../../lib/placement";
 import { buttonStyles } from "../buttonStyles";
+import { AddPicture } from "./AddPicture";
+import { BackgroundTools } from "./BackgroundTools";
+import { PictureThumb } from "./PictureThumb";
 import { PrintSize } from "./PrintSize";
+import { quickPlaces } from "./quickPlaces";
 import { RangeField } from "./RangeField";
-import { readPicture } from "./readPicture";
-import type { Design } from "./useDesign";
+import { type Design, maxPicturesOnSide } from "./useDesign";
 
-// Adds a picture to the side that is showing, and changes its size and turn.
+const toolStyle = `${buttonStyles.outline} min-h-11 flex-auto px-3 text-[15px] disabled:opacity-40`;
+
+// The pictures on the side that is showing, and the tools for the selected one.
 export function PictureTools({ design }: { design: Design }) {
-  const { look, size, areas, areAreasLoading, setPicture, place } = design;
+  const { look, size, areas, areAreasLoading, selected, place } = design;
   const { side } = look;
-  const print = look.prints[side];
-
-  const openPicture = useMutation({
-    mutationFn: readPicture,
-    onSuccess: setPicture,
-  });
+  const prints = look.prints[side];
 
   return (
-    <section className="space-y-4">
-      <div className="space-y-2">
-        <label
-          className={`${print ? buttonStyles.outline : buttonStyles.gold} min-h-12.5 w-full cursor-pointer gap-2.5 px-4 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-gold`}
+    <section className="space-y-5">
+      {prints.length > 1 && (
+        <div
+          role="group"
+          aria-label={`Pictures on the ${side}`}
+          className="flex flex-wrap gap-3"
         >
-          <ImageUp size={22} aria-hidden="true" />
-          {openPicture.isPending
-            ? "Opening…"
-            : `${print ? "Change" : "Add"} the ${side} picture`}
-          <input
-            type="file"
-            accept="image/png,image/jpeg"
-            className="sr-only"
-            onChange={(event) => {
-              const file = event.target.files?.[0];
-              if (file) openPicture.mutate(file);
-              // Lets the customer pick the same file again.
-              event.target.value = "";
-            }}
-          />
-        </label>
-        {openPicture.isError ? (
-          <p role="alert" className="text-[15px] font-semibold text-error">
-            {openPicture.error.message}
-          </p>
-        ) : (
-          !print && (
-            <p className="text-sm text-muted">
-              PNG or JPG, up to 25 MB. A PNG with no background looks best.
-            </p>
-          )
-        )}
-      </div>
+          {prints.map((print, index) => (
+            <PictureThumb
+              key={print.id}
+              print={print}
+              label={`Picture ${index + 1}`}
+              isSelected={print.id === selected?.id}
+              onSelect={() => design.select(print.id)}
+            />
+          ))}
+        </div>
+      )}
+      <AddPicture design={design} />
 
-      {print && (
+      {selected && (
         <>
           <PrintSize
-            print={print}
+            print={selected}
             area={areas[side]}
             shirtSize={size}
             isLoading={areAreasLoading}
           />
-          <RangeField
-            label="Size"
-            min={minWidthPercent}
-            max={100}
-            value={print.placement.widthPercent}
-            unit="%"
-            onChange={(widthPercent) => place(side, { widthPercent })}
-          />
-          <RangeField
-            label="Turn"
-            min={-180}
-            max={180}
-            value={print.placement.rotationDegrees}
-            unit="°"
-            onChange={(rotationDegrees) => place(side, { rotationDegrees })}
-          />
-          <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={() =>
-                place(side, { centerXPercent: 50, rotationDegrees: 0 })
+          <div>
+            <RangeField
+              label="Size"
+              min={minWidthPercent}
+              max={100}
+              value={selected.placement.widthPercent}
+              unit="%"
+              onChange={(widthPercent) =>
+                place(side, selected.id, { widthPercent })
               }
-              className={`${buttonStyles.outline} min-h-11 flex-1 px-3 text-[15px]`}
-            >
-              Center it
-            </button>
+            />
+            <RangeField
+              label="Turn"
+              min={-180}
+              max={180}
+              value={selected.placement.rotationDegrees}
+              unit="°"
+              onChange={(rotationDegrees) =>
+                place(side, selected.id, { rotationDegrees })
+              }
+            />
+          </div>
+
+          <div
+            role="group"
+            aria-label="Quick places"
+            className="flex flex-wrap gap-2"
+          >
+            {quickPlaces[side].map(({ label, placement }) => (
+              <button
+                key={label}
+                type="button"
+                onClick={() => place(side, selected.id, placement)}
+                className={toolStyle}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+
+          <BackgroundTools
+            print={selected}
+            onChange={(cutOut) =>
+              design.changePrint(side, selected.id, { cutOut })
+            }
+          />
+
+          <div className="flex flex-wrap gap-2">
             <button
               type="button"
-              onClick={() => setPicture(undefined)}
-              className={`${buttonStyles.danger} min-h-11 flex-1 px-3 text-[15px]`}
+              disabled={prints.length >= maxPicturesOnSide}
+              onClick={() => design.copyPrint(selected)}
+              className={toolStyle}
             >
-              Remove it
+              Copy
+            </button>
+            {prints.length > 1 && (
+              <button
+                type="button"
+                disabled={selected === prints.at(-1)}
+                onClick={() => design.bringToFront(selected)}
+                className={toolStyle}
+              >
+                Bring to front
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => design.removePrint(selected.id)}
+              className={`${buttonStyles.danger} min-h-11 flex-auto px-3 text-[15px]`}
+            >
+              Remove
             </button>
           </div>
         </>

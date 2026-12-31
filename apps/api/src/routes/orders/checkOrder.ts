@@ -11,7 +11,12 @@ export type SentPicture = {
 
 export type SentPrint = {
   side: "front" | "back";
+  // 0 is at the bottom. Each picture on a side has its own.
+  layer: number;
+  // The file to print
   picture: SentPicture;
+  // The customer's own file, if they removed its background
+  original: SentPicture | null;
   centerXPercent: number;
   centerYPercent: number;
   widthPercent: number;
@@ -21,6 +26,7 @@ export type SentPrint = {
   areaHeightCm: number;
 };
 
+const maxPicturesOnSide = 5;
 const maxSidePx = 50_000;
 const uploadedFile = /^customer-pictures\/[0-9a-f-]{36}$/;
 
@@ -41,9 +47,13 @@ function readPicture(sent: any): SentPicture | null {
 }
 
 // The body can be anything until it is checked.
-function readPrint(side: SentPrint["side"], sent: any): SentPrint | null {
+function readPrint(sent: any): SentPrint | null {
+  const side = sent?.side;
+  if (side !== "front" && side !== "back") return null;
   const picture = readPicture(sent?.picture);
+  const original = sent?.original ? readPicture(sent.original) : null;
   const print = {
+    layer: Number(sent?.layer),
     centerXPercent: Number(sent?.centerXPercent),
     centerYPercent: Number(sent?.centerYPercent),
     widthPercent: Number(sent?.widthPercent),
@@ -52,11 +62,22 @@ function readPrint(side: SentPrint["side"], sent: any): SentPrint | null {
     areaHeightCm: Number(sent?.areaHeightCm),
   };
   const isValid =
+    (original !== null || !sent?.original) &&
+    Number.isInteger(print.layer) &&
+    isBetween(print.layer, 0, maxPicturesOnSide - 1) &&
     isBetween(print.centerXPercent, 0, 100) &&
     isBetween(print.centerYPercent, 0, 100) &&
     isBetween(print.widthPercent, 1, 100) &&
     isBetween(print.rotationDegrees, -180, 180);
-  return picture && isValid ? { side, picture, ...print } : null;
+  return picture && isValid ? { side, picture, original, ...print } : null;
+}
+
+// Answers null if any of them is wrong, or two are on the same layer.
+function readPrints(sent: any): SentPrint[] | null {
+  if (!Array.isArray(sent)) return null;
+  const prints = sent.map(readPrint).filter((print) => print !== null);
+  const places = new Set(prints.map(({ side, layer }) => `${side} ${layer}`));
+  return places.size === sent.length ? prints : null;
 }
 
 export const checkOrder = validator("json", (body, c) => {
@@ -66,22 +87,11 @@ export const checkOrder = validator("json", (body, c) => {
   const picked = checkShirtChoice(body?.shirt);
   if ("error" in picked) return c.json({ error: picked.error }, 400);
 
-  // One picture on each side, at most
-  const sent = Array.isArray(body?.prints) ? body.prints : [];
-  const prints = (["front", "back"] as const)
-    .filter((side) => sent.some((print: SentPrint) => print?.side === side))
-    .map((side) =>
-      readPrint(
-        side,
-        sent.find((print: SentPrint) => print?.side === side),
-      ),
-    )
-    .filter((print) => print !== null);
+  const prints = readPrints(body?.prints);
   const preview = readPicture(body?.preview);
-  if (!preview || prints.length === 0 || prints.length !== sent.length) {
+  if (!preview || !prints || prints.length === 0) {
     return c.json({ error: "Put a picture on the shirt first." }, 400);
   }
-
   return {
     customer: checked.customer,
     shirt: picked.choice,

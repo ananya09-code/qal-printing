@@ -1,4 +1,4 @@
-import { desc, eq, inArray } from "drizzle-orm";
+import { desc, eq, inArray, sql } from "drizzle-orm";
 import { Hono } from "hono";
 import { db } from "../../db/client.ts";
 import {
@@ -13,6 +13,38 @@ import { checkOrderChange } from "./checkOrderChange.ts";
 
 const mostOrders = 300;
 const isFinished = inArray(orders.status, ["delivered", "cancelled"]);
+
+// Without a removed background, both are the same file.
+async function createPrintLink(printId: string, version: "print" | "original") {
+  const { pictureId, originalId } = orderItemPrints;
+  const [file] = await db
+    .select({
+      fileKey: pictures.fileKey,
+      fileType: pictures.fileType,
+      side: orderItemPrints.side,
+      layer: orderItemPrints.layer,
+      orderNumber: orders.orderNumber,
+    })
+    .from(orderItemPrints)
+    .innerJoin(
+      pictures,
+      eq(
+        pictures.id,
+        version === "print"
+          ? pictureId
+          : sql`coalesce(${originalId}, ${pictureId})`,
+      ),
+    )
+    .innerJoin(orderItems, eq(orderItems.id, orderItemPrints.orderItemId))
+    .innerJoin(orders, eq(orders.id, orderItems.orderId))
+    .where(eq(orderItemPrints.id, printId));
+  if (!file) return null;
+
+  const { fileKey, fileType, side, layer, orderNumber } = file;
+  const ending = fileType === "image/png" ? "png" : "jpg";
+  const name = `QAL-${orderNumber}-${side}-${layer + 1}-${version}.${ending}`;
+  return createReadLink(fileKey, name);
+}
 
 export const adminOrderRoutes = new Hono()
   // Each order with its shirts, and each shirt with its prints. If there are too
@@ -106,23 +138,15 @@ export const adminOrderRoutes = new Hono()
     if (!file) return c.json({ error: "Picture not found." }, 404);
     return c.redirect(await createReadLink(file.fileKey));
   })
-  // Downloads the customer's own file, at full quality, to print from.
+  // Downloads the file to print, at full quality.
+  .get("/prints/:printId{[0-9a-f-]{36}}", async (c) => {
+    const link = await createPrintLink(c.req.param("printId"), "print");
+    if (!link) return c.json({ error: "Picture not found." }, 404);
+    return c.redirect(link);
+  })
+  // Downloads the customer's own file, as it was before any change.
   .get("/originals/:printId{[0-9a-f-]{36}}", async (c) => {
-    const [file] = await db
-      .select({
-        fileKey: pictures.fileKey,
-        fileType: pictures.fileType,
-        side: orderItemPrints.side,
-        orderNumber: orders.orderNumber,
-      })
-      .from(orderItemPrints)
-      .innerJoin(pictures, eq(pictures.id, orderItemPrints.pictureId))
-      .innerJoin(orderItems, eq(orderItems.id, orderItemPrints.orderItemId))
-      .innerJoin(orders, eq(orders.id, orderItems.orderId))
-      .where(eq(orderItemPrints.id, c.req.param("printId")));
-
-    if (!file) return c.json({ error: "Picture not found." }, 404);
-    const ending = file.fileType === "image/png" ? "png" : "jpg";
-    const name = `QAL-${file.orderNumber}-${file.side}.${ending}`;
-    return c.redirect(await createReadLink(file.fileKey, name));
+    const link = await createPrintLink(c.req.param("printId"), "original");
+    if (!link) return c.json({ error: "Picture not found." }, 404);
+    return c.redirect(link);
   });

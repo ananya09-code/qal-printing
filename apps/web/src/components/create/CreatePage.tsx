@@ -3,62 +3,27 @@ import { useRef, useState } from "react";
 import { allSizes } from "../../lib/adminShirts";
 import { sendOrder } from "../../lib/orders";
 import { ChoiceButtons } from "./ChoiceButtons";
+import { findDesignProblem, finishShirt } from "./finishShirt";
 import { OrderForm } from "../order/OrderForm";
 import { QuantityField } from "../order/QuantityField";
 import { PictureTools } from "./PictureTools";
+import { UndoButtons } from "./UndoButtons";
 import type { ShirtStage } from "./shirt-view/ShirtStage";
 import { ShirtView } from "./shirt-view/ShirtView";
 import type { Side } from "./shirt-view/shirtTypes";
-import { type Design, useDesign } from "./useDesign";
+import { useDesign } from "./useDesign";
 
 // The API decides what is charged, in routes/orders/index.ts. Keep them equal.
 const shirtPriceEtb = 1200;
 
 const sides: Side[] = ["front", "back"];
 
-// Why the shirt can't be ordered yet, in words for the customer
-function findProblem({ look, areas, size, areAreasLoading }: Design) {
-  const printed = sides.filter((side) => look.prints[side]);
-  if (printed.length === 0) return "Add a picture to order this shirt.";
-  if (areAreasLoading) return "Checking the print sizes…";
-  const missing = printed.find((side) => !areas[side]);
-  return missing
-    ? `We can't print on the ${missing} of ${size} yet. Pick another size.`
-    : null;
-}
-
 export function CreatePage() {
   const design = useDesign();
-  const { look, size, areas, setColor, setSize, setSide, place } = design;
+  const { look, size, setColor, setSize, setSide, select, place } = design;
   const stageRef = useRef<ShirtStage>(null);
   const [quantity, setQuantity] = useState(1);
   const navigate = useNavigate();
-
-  // Everything the order needs to know about the shirt
-  async function finishShirt() {
-    if (!stageRef.current) throw new Error("The shirt is still loading.");
-    const { blob, ...previewSize } = await stageRef.current.takePreview();
-
-    const prints = sides.flatMap((side) => {
-      const print = look.prints[side];
-      const area = areas[side];
-      if (!print || !area) return [];
-      return {
-        side,
-        ...print.placement,
-        picture: print.picture,
-        areaWidthCm: area.widthCm,
-        areaHeightCm: area.heightCm,
-      };
-    });
-    return {
-      color: look.color,
-      size,
-      quantity,
-      preview: { file: blob, ...previewSize },
-      prints,
-    };
-  }
 
   return (
     <main className="lg:grid lg:grid-cols-[minmax(0,1fr)_420px]">
@@ -67,6 +32,7 @@ export function CreatePage() {
           look={look}
           stageRef={stageRef}
           onSideChange={setSide}
+          onSelect={select}
           onPlace={place}
         />
         <div
@@ -86,6 +52,7 @@ export function CreatePage() {
             </button>
           ))}
         </div>
+        <UndoButtons design={design} />
         <p className="pointer-events-none absolute inset-x-0 bottom-2 text-center text-sm font-semibold">
           Drag the shirt to turn it
         </p>
@@ -109,10 +76,15 @@ export function CreatePage() {
         />
         <PictureTools design={design} />
         <OrderForm
-          problem={findProblem(design)}
+          problem={findDesignProblem(design)}
           totalEtb={quantity * shirtPriceEtb}
           sendingText="Sending your pictures…"
-          send={async (details) => sendOrder(details, await finishShirt())}
+          send={async (details) =>
+            sendOrder(details, {
+              ...(await finishShirt(design, stageRef.current)),
+              quantity,
+            })
+          }
           onSent={(orderId) =>
             navigate({ to: "/pay/$orderId", params: { orderId } })
           }

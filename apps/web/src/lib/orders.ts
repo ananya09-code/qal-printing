@@ -19,7 +19,10 @@ export type FileToSend = { file: Blob; widthPx: number; heightPx: number };
 
 export type ShirtToOrder = Order["shirt"] & {
   preview: FileToSend;
-  prints: (Omit<SentPrint, "picture"> & { picture: FileToSend })[];
+  prints: (Omit<SentPrint, "picture" | "original"> & {
+    picture: FileToSend;
+    original: FileToSend | null;
+  })[];
 };
 
 // Sends one file straight to storage, at full quality.
@@ -48,11 +51,20 @@ export async function sendOrder(
   customer: CustomerDetails,
   { preview, prints, ...shirt }: ShirtToOrder,
 ) {
+  // A picture that is used twice is only sent once.
+  const sent = new Map<Blob, ReturnType<typeof sendPicture>>();
+  const sendOnce = (picture: FileToSend) => {
+    const sending = sent.get(picture.file) ?? sendPicture(picture);
+    sent.set(picture.file, sending);
+    return sending;
+  };
+
   const [sentPreview, ...sentPrints] = await Promise.all([
     sendPicture(preview),
-    ...prints.map(async ({ picture, ...print }) => ({
+    ...prints.map(async ({ picture, original, ...print }) => ({
       ...print,
-      picture: await sendPicture(picture),
+      picture: await sendOnce(picture),
+      original: original && (await sendOnce(original)),
     })),
   ]);
   const res = await ordersApi.$post({
