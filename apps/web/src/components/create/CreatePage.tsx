@@ -1,29 +1,27 @@
-import { useNavigate } from "@tanstack/react-router";
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import { allSizes } from "../../lib/adminShirts";
-import { sendOrder } from "../../lib/orders";
 import { ChoiceButtons } from "./ChoiceButtons";
-import { findDesignProblem, finishShirt } from "./finishShirt";
-import { OrderForm } from "../order/OrderForm";
-import { QuantityField } from "../order/QuantityField";
+import type { DesignState } from "./designHistory";
 import { PictureTools } from "./PictureTools";
+import { SaveDesign } from "./SaveDesign";
 import { UndoButtons } from "./UndoButtons";
 import type { ShirtStage } from "./shirt-view/ShirtStage";
 import { ShirtView } from "./shirt-view/ShirtView";
 import type { Side } from "./shirt-view/shirtTypes";
 import { useDesign } from "./useDesign";
 
-// The API decides what is charged, in routes/orders/index.ts. Keep them equal.
-const shirtPriceEtb = 1200;
-
 const sides: Side[] = ["front", "back"];
 
-export function CreatePage() {
-  const design = useDesign();
+type CreatePageProps = {
+  start: DesignState;
+  // The design in the cart that is being changed, if there is one
+  editedId: string | undefined;
+};
+
+export function CreatePage({ start, editedId }: CreatePageProps) {
+  const design = useDesign(start);
   const { look, size, setColor, setSize, setSide, select, place } = design;
   const stageRef = useRef<ShirtStage>(null);
-  const [quantity, setQuantity] = useState(1);
-  const navigate = useNavigate();
 
   return (
     <main className="lg:grid lg:grid-cols-[minmax(0,1fr)_420px]">
@@ -60,7 +58,7 @@ export function CreatePage() {
 
       <div className="space-y-7 px-5 py-7 md:px-10 lg:px-7">
         <h1 className="text-[32px] leading-[1.02] font-black font-stretch-expanded tracking-[-0.03em] uppercase">
-          Make your own shirt
+          {editedId ? "Change your shirt" : "Make your own shirt"}
         </h1>
         <ChoiceButtons
           label="Shirt color"
@@ -75,22 +73,7 @@ export function CreatePage() {
           onChoose={setSize}
         />
         <PictureTools design={design} />
-        <OrderForm
-          problem={findDesignProblem(design)}
-          totalEtb={quantity * shirtPriceEtb}
-          sendingText="Sending your pictures…"
-          send={async (details) =>
-            sendOrder(details, {
-              ...(await finishShirt(design, stageRef.current)),
-              quantity,
-            })
-          }
-          onSent={(orderId) =>
-            navigate({ to: "/pay/$orderId", params: { orderId } })
-          }
-        >
-          <QuantityField quantity={quantity} onChange={setQuantity} />
-        </OrderForm>
+        <SaveDesign design={design} stageRef={stageRef} editedId={editedId} />
       </div>
     </main>
   );

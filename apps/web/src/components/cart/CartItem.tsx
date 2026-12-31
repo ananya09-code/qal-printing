@@ -1,16 +1,12 @@
 import { Link } from "@tanstack/react-router";
-import {
-  type CartLine,
-  changeQuantity,
-  removeFromCart,
-} from "../../lib/cart";
+import { type ShirtLine, changeQuantity, removeFromCart } from "../../lib/cart";
 import { formatPrice } from "../../lib/formatPrice";
 import { shirtImage } from "../../lib/shirtImage";
 import type { Shirt } from "../../lib/shirts";
 import { QuantityField } from "../order/QuantityField";
 
 type CartItemProps = {
-  line: CartLine;
+  line: ShirtLine;
   // Missing when the owner has hidden or deleted it
   shirt: Shirt | undefined;
   problem: string | null;

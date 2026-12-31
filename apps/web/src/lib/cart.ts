@@ -1,13 +1,22 @@
 import { useSyncExternalStore } from "react";
+import { keepOnlyDesigns } from "./savedDesigns";
 
-// One kind of shirt in the cart. Its name, price and photo always come from the
+// One kind of shirt from the shop. Its name, price and photo always come from the
 // shop, so the cart never shows an old price.
-export type CartLine = {
+export type ShirtLine = {
   shirtId: string;
   color: string;
   size: string;
   quantity: number;
 };
+
+// The customer's own design. The rest of it is in lib/savedDesigns.ts.
+export type DesignLine = { designId: string; quantity: number };
+
+export type CartLine = ShirtLine | DesignLine;
+
+export const isDesignLine = (line: CartLine): line is DesignLine =>
+  "designId" in line;
 
 export const maxQuantity = 20;
 
@@ -25,9 +34,10 @@ function readStorage(): CartLine[] {
     if (!Array.isArray(saved)) return emptyCart;
     return saved.filter(
       (line) =>
-        typeof line?.shirtId === "string" &&
-        typeof line.color === "string" &&
-        typeof line.size === "string" &&
+        (typeof line?.designId === "string" ||
+          (typeof line?.shirtId === "string" &&
+            typeof line.color === "string" &&
+            typeof line.size === "string")) &&
         Number.isInteger(line.quantity) &&
         line.quantity >= 1 &&
         line.quantity <= maxQuantity,
@@ -71,20 +81,43 @@ function subscribe(listener: () => void) {
 export const useCart = () =>
   useSyncExternalStore(subscribe, getCart, () => emptyCart);
 
-export const isSameLine = (a: CartLine, b: CartLine) =>
-  a.shirtId === b.shirtId && a.color === b.color && a.size === b.size;
+// Every design is its own line. The same shirt from the shop is one line for
+// each color and size.
+export const lineKey = (line: CartLine) =>
+  isDesignLine(line)
+    ? line.designId
+    : `${line.shirtId} ${line.color} ${line.size}`;
+
+const isSameLine = (a: CartLine, b: CartLine) => lineKey(a) === lineKey(b);
 
 export const countShirts = (lines: CartLine[]) =>
   lines.reduce((sum, line) => sum + line.quantity, 0);
 
 // The same shirt in the same color and size only gets a higher quantity.
-export function addToCart(added: CartLine) {
+export function addToCart(added: ShirtLine) {
   const before = getCart().find((line) => isSameLine(line, added));
   if (!before) return saveCart([...getCart(), added]);
   changeQuantity(
     before,
     Math.min(before.quantity + added.quantity, maxQuantity),
   );
+}
+
+// Adds a design, or changes how many there are of one that is in the cart.
+export function putDesignInCart(put: DesignLine) {
+  const isInCart = getCart().some((line) => isSameLine(line, put));
+  if (isInCart) changeQuantity(put, put.quantity);
+  else saveCart([...getCart(), put]);
+  deleteOldDesigns();
+}
+
+// Removes the pictures of designs that left the cart. If that fails they only
+// take up room, and the next time tries again.
+function deleteOldDesigns() {
+  const ids = getCart()
+    .filter(isDesignLine)
+    .map((line) => line.designId);
+  keepOnlyDesigns(ids).catch(console.error);
 }
 
 export const changeQuantity = (changed: CartLine, quantity: number) =>
@@ -94,7 +127,12 @@ export const changeQuantity = (changed: CartLine, quantity: number) =>
     ),
   );
 
-export const removeFromCart = (removed: CartLine) =>
+export function removeFromCart(removed: CartLine) {
   saveCart(getCart().filter((line) => !isSameLine(line, removed)));
+  deleteOldDesigns();
+}
 
-export const emptyTheCart = () => saveCart(emptyCart);
+export function emptyTheCart() {
+  saveCart(emptyCart);
+  deleteOldDesigns();
+}

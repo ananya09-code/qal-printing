@@ -1,5 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
-import { type FormEvent, type ReactNode, useState } from "react";
+import { type FormEvent, useState } from "react";
 import { formatPrice } from "../../lib/formatPrice";
 import type { CustomerDetails } from "../../lib/orders";
 import { buttonStyles } from "../buttonStyles";
@@ -23,12 +23,10 @@ type OrderFormProps = {
   // Sends the order and returns its id
   send: (details: CustomerDetails) => Promise<string>;
   onSent: (orderId: string) => void;
-  // More fields, shown after the customer's own
-  children?: ReactNode;
 };
 
 export function OrderForm(props: OrderFormProps) {
-  const { problem, totalEtb, sendingText, send, onSent, children } = props;
+  const { problem, totalEtb, sendingText, send, onSent } = props;
   const [details, setDetails] = useState(noDetails);
 
   const change = (changes: Partial<CustomerDetails>) =>
@@ -99,7 +97,6 @@ export function OrderForm(props: OrderFormProps) {
         value={details.note}
         onChange={(event) => change({ note: event.target.value })}
       />
-      {children}
 
       <p className="flex justify-between border-t border-line pt-4 text-xl font-extrabold">
         <span>Total</span>

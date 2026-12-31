@@ -1,21 +1,34 @@
-import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { emptyTheCart, useCart } from "../../lib/cart";
-import { sendCart } from "../../lib/orders";
-import { shopShirtsQuery } from "../../lib/shirts";
+import { emptyTheCart, lineKey } from "../../lib/cart";
+import { type CustomerDetails, sendCart } from "../../lib/orders";
+import { finishDesign } from "../create/finishDesign";
 import { OrderForm } from "../order/OrderForm";
 import { CartItem } from "./CartItem";
+import { DesignItem } from "./DesignItem";
 import { EmptyCart } from "./EmptyCart";
-import { findCartProblem } from "./findCartProblem";
+import { type CartItems, useCartItems } from "./useCartItems";
+
+// Shirts from the shop and the customer's own designs go in one order.
+function sendItems(customer: CustomerDetails, items: CartItems, total: number) {
+  return sendCart({
+    customer,
+    totalEtb: total,
+    shirts: items.flatMap((item) => (item.kind === "shirt" ? [item.line] : [])),
+    designs: items.flatMap((item) => {
+      if (item.kind === "shirt" || !item.design) return [];
+      const { design, line } = item;
+      return [() => finishDesign(design, line.quantity)];
+    }),
+  });
+}
 
 export function CartPage() {
-  const lines = useCart();
-  const { data: shirts, isError } = useQuery(shopShirtsQuery);
+  const { isEmpty, items, isError } = useCartItems();
   const navigate = useNavigate();
 
-  if (lines.length === 0) return <EmptyCart />;
-  // If only a refresh fails, the shirts are still here and the form stays open.
-  if (!shirts) {
+  if (isEmpty) return <EmptyCart />;
+  // If only a refresh fails, the items are still here and the form stays open.
+  if (!items) {
     return (
       <main role="status" className="page-width py-16">
         {isError
@@ -25,14 +38,8 @@ export function CartPage() {
     );
   }
 
-  const items = lines.map((line) => {
-    const shirt = shirts.find((shirt) => shirt.id === line.shirtId);
-    return { line, shirt, problem: findCartProblem(line, shirt) };
-  });
-  const totalEtb = items.reduce(
-    (sum, { line, shirt }) => sum + line.quantity * (shirt?.priceEtb ?? 0),
-    0,
-  );
+  const totalEtb = items.reduce((sum, item) => sum + item.priceEtb, 0);
+  const hasDesigns = items.some((item) => item.kind === "design");
 
   return (
     <main className="page-width grid gap-10 pt-7 pb-16 lg:grid-cols-[minmax(0,1fr)_420px] lg:gap-14 lg:pt-10">
@@ -41,24 +48,37 @@ export function CartPage() {
           Your cart
         </h1>
         <ul>
-          {items.map((item) => (
-            <CartItem
-              key={`${item.line.shirtId} ${item.line.color} ${item.line.size}`}
-              {...item}
-            />
-          ))}
+          {items.map((item) =>
+            item.kind === "shirt" ? (
+              <CartItem
+                key={lineKey(item.line)}
+                line={item.line}
+                shirt={item.shirt}
+                problem={item.problem}
+              />
+            ) : (
+              <DesignItem
+                key={lineKey(item.line)}
+                line={item.line}
+                design={item.design}
+                problem={item.problem}
+              />
+            ),
+          )}
         </ul>
       </section>
 
       <OrderForm
         problem={
           items.some((item) => item.problem)
-            ? "Remove the shirts you can't order first."
+            ? "Fix or remove the shirts you can't order first."
             : null
         }
         totalEtb={totalEtb}
-        sendingText="Sending your order…"
-        send={(customer) => sendCart({ customer, shirts: lines, totalEtb })}
+        sendingText={
+          hasDesigns ? "Sending your pictures…" : "Sending your order…"
+        }
+        send={(customer) => sendItems(customer, items, totalEtb)}
         onSent={async (orderId) => {
           await navigate({ to: "/pay/$orderId", params: { orderId } });
           emptyTheCart();
