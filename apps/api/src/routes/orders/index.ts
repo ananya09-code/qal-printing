@@ -8,9 +8,11 @@ import {
   pictures,
 } from "../../db/schema.ts";
 import { createUploadLink } from "../../storage.ts";
+import { checkCart } from "./checkCart.ts";
 import { checkOrder } from "./checkOrder.ts";
 import { checkUpload } from "./checkUpload.ts";
 import { findAreaProblem } from "./findAreaProblem.ts";
+import { readCart } from "./readCart.ts";
 import { readPictures } from "./readPictures.ts";
 
 // The shirt that customers put their own picture on
@@ -69,6 +71,25 @@ export const orderRoutes = new Hono()
           pictureId: idOf(picture),
         })),
       );
+      return order.orderNumber;
+    });
+
+    return c.json({ orderNumber }, 201);
+  })
+  // Ready-made shirts from the cart. Their pictures are already in storage.
+  .post("/cart", checkCart, async (c) => {
+    const { customer, shirts, totalEtb } = c.req.valid("json");
+
+    const cart = await readCart(shirts, totalEtb);
+    if ("error" in cart) return c.json({ error: cart.error }, 409);
+
+    const orderNumber = await db.transaction(async (tx) => {
+      const [order] = await tx.insert(orders).values(customer).returning();
+      if (!order) throw new Error("The order was not saved");
+
+      await tx
+        .insert(orderItems)
+        .values(cart.items.map((item) => ({ ...item, orderId: order.id })));
       return order.orderNumber;
     });
 

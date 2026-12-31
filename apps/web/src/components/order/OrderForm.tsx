@@ -1,18 +1,10 @@
 import { useMutation } from "@tanstack/react-query";
-import { type FormEvent, useState } from "react";
-import { formatPrice } from "../../../lib/formatPrice";
-import {
-  type CustomerDetails,
-  type ShirtToOrder,
-  sendOrder,
-} from "../../../lib/orders";
-import { buttonStyles } from "../../buttonStyles";
-import { TextField } from "../../TextField";
-import { QuantityField } from "./QuantityField";
+import { type FormEvent, type ReactNode, useState } from "react";
+import { formatPrice } from "../../lib/formatPrice";
+import type { CustomerDetails } from "../../lib/orders";
+import { buttonStyles } from "../buttonStyles";
+import { TextField } from "../TextField";
 import { subCities } from "./subCities";
-
-// The API decides what is charged, in routes/orders/index.ts. Keep them equal.
-const shirtPriceEtb = 1200;
 
 const noDetails: CustomerDetails = {
   customerName: "",
@@ -23,22 +15,27 @@ const noDetails: CustomerDetails = {
 };
 
 type OrderFormProps = {
-  // Why this shirt can't be ordered yet, if there is a reason
+  // Why this can't be ordered yet, if there is a reason
   problem: string | null;
-  finishShirt: () => Promise<Omit<ShirtToOrder, "quantity">>;
+  totalEtb: number;
+  // What the button says while the order is on its way
+  sendingText: string;
+  // Sends the order and returns its number
+  send: (details: CustomerDetails) => Promise<number>;
   onSent: (orderNumber: number) => void;
+  // More fields, shown after the customer's own
+  children?: ReactNode;
 };
 
-export function OrderForm({ problem, finishShirt, onSent }: OrderFormProps) {
+export function OrderForm(props: OrderFormProps) {
+  const { problem, totalEtb, sendingText, send, onSent, children } = props;
   const [details, setDetails] = useState(noDetails);
-  const [quantity, setQuantity] = useState(1);
 
   const change = (changes: Partial<CustomerDetails>) =>
     setDetails({ ...details, ...changes });
 
   const sendMutation = useMutation({
-    mutationFn: async () =>
-      sendOrder(details, { ...(await finishShirt()), quantity }),
+    mutationFn: () => send(details),
     onSuccess: onSent,
   });
 
@@ -102,11 +99,11 @@ export function OrderForm({ problem, finishShirt, onSent }: OrderFormProps) {
         value={details.note}
         onChange={(event) => change({ note: event.target.value })}
       />
-      <QuantityField quantity={quantity} onChange={setQuantity} />
+      {children}
 
       <p className="flex justify-between border-t border-line pt-4 text-xl font-extrabold">
         <span>Total</span>
-        <span>{formatPrice(quantity * shirtPriceEtb)}</span>
+        <span>{formatPrice(totalEtb)}</span>
       </p>
       <p className="text-sm text-muted">
         You don't pay now. We call you to confirm the order and the delivery
@@ -124,7 +121,7 @@ export function OrderForm({ problem, finishShirt, onSent }: OrderFormProps) {
         disabled={problem !== null || sendMutation.isPending}
         className={`${buttonStyles.gold} min-h-13 w-full px-6 text-lg disabled:opacity-45`}
       >
-        {sendMutation.isPending ? "Sending your pictures…" : "Send my order"}
+        {sendMutation.isPending ? sendingText : "Send my order"}
       </button>
     </form>
   );

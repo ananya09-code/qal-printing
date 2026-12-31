@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { Menu, X } from "lucide-react";
 import { useState } from "react";
+import { countShirts, useCart } from "../../lib/cart";
 import { Logo } from "./Logo";
 
 const linkStyle = "flex min-h-11 items-center font-semibold hover:text-gold";
@@ -25,12 +26,12 @@ function BagIcon() {
   );
 }
 
-// Track order, Sign in and Cart are plain <a> links for now.
+// Track order and Sign in are plain <a> links for now.
 // When you make each page, change its link to <Link to="...">.
 export function Header() {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
-  const cartCount = 0; // later: the number of shirts in the cart
+  const cartCount = countShirts(useCart());
 
   return (
     <header
@@ -69,14 +70,15 @@ export function Header() {
           <a href="/sign-in" className={`${linkStyle} max-md:hidden`}>
             Sign in
           </a>
-          <a
-            href="/cart"
-            aria-label={`Cart, ${cartCount} shirts`}
+          <Link
+            to="/cart"
+            onClick={close}
+            aria-label={`Cart, ${cartCount} ${cartCount === 1 ? "shirt" : "shirts"}`}
             className={`${linkStyle} gap-1.5`}
           >
             <BagIcon />
             {cartCount > 0 && cartCount}
-          </a>
+          </Link>
           <button
             type="button"
             className="-mr-2.5 flex size-11 cursor-pointer items-center justify-center md:hidden"

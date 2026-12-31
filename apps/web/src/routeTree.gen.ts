@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteRouteImport } from './routes/admin/route'
 import { Route as AdminSignInRouteImport } from './routes/admin-sign-in'
+import { Route as CartRouteImport } from './routes/cart'
 import { Route as CreateRouteImport } from './routes/create'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AdminOrdersRouteImport } from './routes/admin/orders'
@@ -35,6 +36,11 @@ const AdminRouteRoute = AdminRouteRouteImport.update({
 const AdminSignInRoute = AdminSignInRouteImport.update({
   id: '/admin-sign-in',
   path: '/admin-sign-in',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CartRoute = CartRouteImport.update({
+  id: '/cart',
+  path: '/cart',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CreateRoute = CreateRouteImport.update({
@@ -87,6 +93,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteRouteWithChildren
   '/admin-sign-in': typeof AdminSignInRoute
+  '/cart': typeof CartRoute
   '/create': typeof CreateRoute
   '/admin/orders': typeof AdminOrdersRoute
   '/admin/sizes': typeof AdminSizesRoute
@@ -100,6 +107,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin-sign-in': typeof AdminSignInRoute
+  '/cart': typeof CartRoute
   '/create': typeof CreateRoute
   '/admin/orders': typeof AdminOrdersRoute
   '/admin/sizes': typeof AdminSizesRoute
@@ -115,6 +123,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteRouteWithChildren
   '/admin-sign-in': typeof AdminSignInRoute
+  '/cart': typeof CartRoute
   '/create': typeof CreateRoute
   '/admin/orders': typeof AdminOrdersRoute
   '/admin/sizes': typeof AdminSizesRoute
@@ -131,6 +140,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/admin-sign-in'
+    | '/cart'
     | '/create'
     | '/admin/orders'
     | '/admin/sizes'
@@ -144,6 +154,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/admin-sign-in'
+    | '/cart'
     | '/create'
     | '/admin/orders'
     | '/admin/sizes'
@@ -158,6 +169,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/admin-sign-in'
+    | '/cart'
     | '/create'
     | '/admin/orders'
     | '/admin/sizes'
@@ -173,6 +185,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRouteRoute: typeof AdminRouteRouteWithChildren
   AdminSignInRoute: typeof AdminSignInRoute
+  CartRoute: typeof CartRoute
   CreateRoute: typeof CreateRoute
   ShirtsSlugRoute: typeof ShirtsSlugRoute
   ShirtsIndexRoute: typeof ShirtsIndexRoute
@@ -199,6 +212,13 @@ declare module '@tanstack/react-router' {
       path: '/admin-sign-in'
       fullPath: '/admin-sign-in'
       preLoaderRoute: typeof AdminSignInRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cart': {
+      id: '/cart'
+      path: '/cart'
+      fullPath: '/cart'
+      preLoaderRoute: typeof CartRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/create': {
@@ -293,6 +313,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRouteRoute: AdminRouteRouteWithChildren,
   AdminSignInRoute: AdminSignInRoute,
+  CartRoute: CartRoute,
   CreateRoute: CreateRoute,
   ShirtsSlugRoute: ShirtsSlugRoute,
   ShirtsIndexRoute: ShirtsIndexRoute,

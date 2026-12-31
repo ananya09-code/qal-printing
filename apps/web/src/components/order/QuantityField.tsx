@@ -1,6 +1,6 @@
 import { Minus, Plus } from "lucide-react";
+import { maxQuantity } from "../../lib/cart";
 
-const maxQuantity = 20;
 const buttonStyle =
   "flex size-12.5 items-center justify-center disabled:opacity-40";
 

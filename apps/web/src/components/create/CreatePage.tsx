@@ -1,13 +1,18 @@
 import { useRef, useState } from "react";
 import { allSizes } from "../../lib/adminShirts";
+import { sendOrder } from "../../lib/orders";
 import { ChoiceButtons } from "./ChoiceButtons";
-import { OrderForm } from "./order/OrderForm";
-import { OrderSent } from "./order/OrderSent";
+import { OrderForm } from "../order/OrderForm";
+import { OrderSent } from "../order/OrderSent";
+import { QuantityField } from "../order/QuantityField";
 import { PictureTools } from "./PictureTools";
 import type { ShirtStage } from "./shirt-view/ShirtStage";
 import { ShirtView } from "./shirt-view/ShirtView";
 import type { Side } from "./shirt-view/shirtTypes";
 import { type Design, useDesign } from "./useDesign";
+
+// The API decides what is charged, in routes/orders/index.ts. Keep them equal.
+const shirtPriceEtb = 1200;
 
 const sides: Side[] = ["front", "back"];
 
@@ -26,6 +31,7 @@ export function CreatePage() {
   const design = useDesign();
   const { look, size, areas, setColor, setSize, setSide, place } = design;
   const stageRef = useRef<ShirtStage>(null);
+  const [quantity, setQuantity] = useState(1);
   const [orderNumber, setOrderNumber] = useState<number>();
 
   // Everything the order needs to know about the shirt
@@ -48,12 +54,15 @@ export function CreatePage() {
     return {
       color: look.color,
       size,
+      quantity,
       preview: { file: blob, ...previewSize },
       prints,
     };
   }
 
-  if (orderNumber) return <OrderSent orderNumber={orderNumber} />;
+  if (orderNumber) {
+    return <OrderSent title="We got your design" orderNumber={orderNumber} />;
+  }
 
   return (
     <main className="lg:grid lg:grid-cols-[minmax(0,1fr)_420px]">
@@ -105,12 +114,16 @@ export function CreatePage() {
         <PictureTools design={design} />
         <OrderForm
           problem={findProblem(design)}
-          finishShirt={finishShirt}
+          totalEtb={quantity * shirtPriceEtb}
+          sendingText="Sending your pictures…"
+          send={async (details) => sendOrder(details, await finishShirt())}
           onSent={(orderNumber) => {
             setOrderNumber(orderNumber);
             window.scrollTo(0, 0);
           }}
-        />
+        >
+          <QuantityField quantity={quantity} onChange={setQuantity} />
+        </OrderForm>
       </div>
     </main>
   );

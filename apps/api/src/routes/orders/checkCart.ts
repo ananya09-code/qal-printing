@@ -1,0 +1,42 @@
+import { validator } from "hono/validator";
+import { checkCustomer } from "./checkCustomer.ts";
+import { checkShirtChoice } from "./checkShirtChoice.ts";
+
+export type CartShirt = {
+  shirtId: string;
+  color: string;
+  size: string;
+  quantity: number;
+};
+
+const maxLines = 30;
+const uuid = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+
+export const checkCart = validator("json", (body, c) => {
+  const checked = checkCustomer(body?.customer);
+  if ("error" in checked) return c.json({ error: checked.error }, 400);
+
+  const sent: any[] = Array.isArray(body?.shirts) ? body.shirts : [];
+  if (sent.length === 0) return c.json({ error: "Your cart is empty." }, 400);
+  if (sent.length > maxLines) {
+    const error = `Order up to ${maxLines} different shirts at a time.`;
+    return c.json({ error }, 400);
+  }
+
+  const cart: CartShirt[] = [];
+  for (const shirt of sent) {
+    const shirtId = String(shirt?.shirtId);
+    if (!uuid.test(shirtId)) return c.json({ error: "Shirt not found." }, 400);
+
+    const picked = checkShirtChoice(shirt);
+    if ("error" in picked) return c.json({ error: picked.error }, 400);
+    cart.push({ shirtId, ...picked.choice });
+  }
+
+  return {
+    customer: checked.customer,
+    shirts: cart,
+    // Only compared with the real total. It never decides what is charged.
+    totalEtb: Number(body?.totalEtb),
+  };
+});
