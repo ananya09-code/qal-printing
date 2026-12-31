@@ -4,6 +4,7 @@ import { api } from "./api";
 const ordersApi = api.api.orders;
 
 type Order = InferRequestType<typeof ordersApi.$post>["json"];
+type CartOrder = InferRequestType<typeof ordersApi.cart.$post>["json"];
 type SentPrint = Order["prints"][number];
 
 export type CustomerDetails = {
@@ -57,6 +58,14 @@ export async function sendOrder(
   const res = await ordersApi.$post({
     json: { customer, shirt, preview: sentPreview, prints: sentPrints },
   });
+  if (!res.ok) throw new Error((await res.json()).error);
+  return (await res.json()).orderNumber;
+}
+
+// Orders ready-made shirts. The API works out the total itself, and refuses the
+// order if the customer saw another one. Returns the order's number.
+export async function sendCart(order: CartOrder) {
+  const res = await ordersApi.cart.$post({ json: order });
   if (!res.ok) throw new Error((await res.json()).error);
   return (await res.json()).orderNumber;
 }
