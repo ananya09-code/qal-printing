@@ -4,6 +4,7 @@ import { Link, type LinkProps } from "@tanstack/react-router";
 const pages: { to: LinkProps["to"]; label: string }[] = [
   { to: "/admin/orders", label: "Orders" },
   { to: "/admin/shirts", label: "Shirts" },
+  { to: "/admin/prices", label: "Prices" },
   { to: "/admin/sizes", label: "Sizes" },
   { to: "/admin/customers", label: "Customers" },
 ];

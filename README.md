@@ -112,6 +112,9 @@ same email. That sets a new one and signs out every browser.
 - **New page:** add a file in `apps/web/src/routes` while `pnpm dev` is running.
 - **Phone number, opening hours, Instagram or TikTok:** fill them in in
   `apps/web/src/lib/shopContact.ts`. The site leaves out what is `null`.
+- **Prices:** the owner changes them on `/admin/prices`, or for one shirt on
+  `/admin/shirts`. Never write a price in the code. The API works out every total
+  from the database, and orders keep the price they were placed at.
 - **New endpoint:** add it in `apps/api/src/routes` and chain it in `app.ts`.
   The React client gets its types from there.
 - **Change a table:** edit `schema.ts`, then run `pnpm db:generate` and

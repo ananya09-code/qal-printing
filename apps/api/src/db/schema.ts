@@ -70,6 +70,24 @@ export const shirts = pgTable("shirts", {
   createdAt,
 });
 
+// What a shirt with the customer's own pictures costs, in whole Ethiopian birr.
+// Always one row, added by its migration. The owner changes it on /admin/prices.
+export const prices = pgTable(
+  "prices",
+  {
+    id: integer().primaryKey().default(1),
+    // With pictures on one side
+    designPriceEtb: integer("design_price_etb").notNull(),
+    // Added when there are pictures on both sides. 0 means no extra.
+    secondSideEtb: integer("second_side_etb").notNull(),
+  },
+  (table) => [
+    check("prices_has_one_row", sql`${table.id} = 1`),
+    check("design_price_is_positive", sql`${table.designPriceEtb} > 0`),
+    check("second_side_is_not_negative", sql`${table.secondSideEtb} >= 0`),
+  ],
+);
+
 // Where a picture sits on a shirt, as percentages of the printable area
 const placement = {
   pictureId: uuid("picture_id")

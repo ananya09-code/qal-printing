@@ -61,6 +61,7 @@ export function CartPage() {
                 key={lineKey(item.line)}
                 line={item.line}
                 design={item.design}
+                priceEtb={item.priceEtb}
                 problem={item.problem}
               />
             ),

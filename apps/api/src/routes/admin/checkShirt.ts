@@ -4,6 +4,9 @@ export const allColors = ["black", "white"];
 export const allSizes = ["S", "M", "L", "XL", "XXL"];
 const maxPrice = 1_000_000;
 
+export const isPriceValid = (etb: number) =>
+  Number.isInteger(etb) && etb > 0 && etb <= maxPrice;
+
 // Keeps only the options we know, always in the same order.
 const pick = (options: string[], chosen: unknown) =>
   Array.isArray(chosen) ? options.filter((o) => chosen.includes(o)) : [];
@@ -20,16 +23,11 @@ export const checkShirt = validator("json", (body, c) => {
     isInStock: body.isInStock === true,
   };
 
-  const isPriceValid =
-    Number.isInteger(shirt.priceEtb) &&
-    shirt.priceEtb > 0 &&
-    shirt.priceEtb <= maxPrice;
-
   // The name becomes the web address, so it needs a letter or a number.
   if (!/[\p{L}\p{N}]/u.test(shirt.name)) {
     return c.json({ error: "Give the shirt a name." }, 400);
   }
-  if (!isPriceValid) {
+  if (!isPriceValid(shirt.priceEtb)) {
     return c.json({ error: "Enter a price in whole birr." }, 400);
   }
   if (shirt.colors.length === 0) {
