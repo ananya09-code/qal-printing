@@ -6,6 +6,7 @@ import { AdminHeading } from "../AdminHeading";
 import { isOrderFound } from "./isOrderFound";
 import { OrderFilter } from "./OrderFilter";
 import { OrderRow } from "./OrderRow";
+import { TelegramTest } from "./TelegramTest";
 
 const route = getRouteApi("/admin/orders");
 
@@ -35,6 +36,7 @@ export function OrdersPage() {
         <p className="text-muted">
           No orders yet. Orders that customers send will show here.
         </p>
+        <TelegramTest />
       </>
     );
   }
@@ -69,6 +71,7 @@ export function OrdersPage() {
           />
         ))}
       </ul>
+      <TelegramTest />
     </>
   );
 }

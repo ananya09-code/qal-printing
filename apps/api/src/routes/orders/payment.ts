@@ -1,6 +1,7 @@
-import { and, eq, lt, sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { Hono } from "hono";
 import { validator } from "hono/validator";
+import { alertPayment } from "../../alerts/alertOwner.ts";
 import { db } from "../../db/client.ts";
 import { orderItems, orders, payments } from "../../db/schema.ts";
 import { env } from "../../env.ts";
@@ -10,6 +11,9 @@ import { savePayment } from "../../payments/savePayment.ts";
 
 // Each check can cost money. After these, the owner checks by hand.
 const maxChecks = 5;
+// After these, new numbers are saved but the owner gets no more alerts, so nobody
+// can fill the owner's Telegram.
+const maxAlerts = 10;
 
 const payTo =
   env.TELEBIRR_NAME && env.TELEBIRR_NUMBER
@@ -60,13 +64,13 @@ async function readPaymentPage(orderId: string) {
   };
 }
 
-// Counts the check first, so sending many at once can't pass the limit.
-async function startCheck(orderId: string) {
+// Counts the try first, so sending many at once can't pass the limits.
+async function countTry(orderId: string) {
   const [order] = await db
     .update(orders)
     .set({ paymentChecks: sql`${orders.paymentChecks} + 1` })
-    .where(and(eq(orders.id, orderId), lt(orders.paymentChecks, maxChecks)))
-    .returning({ orderedAt: orders.createdAt });
+    .where(eq(orders.id, orderId))
+    .returning({ tries: orders.paymentChecks, orderedAt: orders.createdAt });
   return order;
 }
 
@@ -88,16 +92,19 @@ export const paymentRoutes = new Hono()
       return c.json({ error: "This order can't be paid here." }, 409);
     }
 
-    const order = await startCheck(id);
-    const checked = order
-      ? await checkReceipt(receiptNo, {
-          receiverName: page.payTo.name,
-          receiverAccount: page.payTo.number,
-          amountEtb: page.totalEtb,
-          orderedAt: order.orderedAt,
-        })
-      : ({ receiptNo, problem: "not_checked", paidEtb: null } as const);
-    await savePayment(id, checked);
+    const order = await countTry(id);
+    if (!order) return c.json({ error: "Order not found." }, 404);
+    const checked =
+      order.tries <= maxChecks
+        ? await checkReceipt(receiptNo, {
+            receiverName: page.payTo.name,
+            receiverAccount: page.payTo.number,
+            amountEtb: page.totalEtb,
+            orderedAt: order.orderedAt,
+          })
+        : ({ receiptNo, problem: "not_checked", paidEtb: null } as const);
+    const saved = await savePayment(id, checked);
+    if (saved && order.tries <= maxAlerts) alertPayment(page, saved);
 
     const updated = await readPaymentPage(id);
     if (!updated) return c.json({ error: "Order not found." }, 404);
