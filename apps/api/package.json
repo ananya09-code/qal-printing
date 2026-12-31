@@ -13,6 +13,7 @@
     "db:migrate": "drizzle-kit migrate",
     "db:seed": "node src/db/seed.ts",
     "db:create-admin": "node src/db/createAdmin.ts",
+    "add-prints": "node src/scripts/addPrints.ts",
     "db:studio": "drizzle-kit studio"
   },
   "dependencies": {
