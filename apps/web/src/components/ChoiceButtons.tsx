@@ -1,7 +1,8 @@
 type ChoiceButtonsProps<Option extends string> = {
   label: string;
   options: readonly Option[];
-  chosen: Option;
+  // Nothing, until the customer picks
+  chosen: Option | undefined;
   onChoose: (option: Option) => void;
 };
 
