@@ -24,9 +24,9 @@ export function HeroSection({ isMoving, onToggleMoving }: HeroSectionProps) {
       />
 
       <div className="page-width flex justify-center gap-3 pt-2 pb-16 md:gap-4 md:pb-27.5">
-        <a href="/create" className={`${buttonStyles.gold} ${buttonSize}`}>
+        <Link to="/create" className={`${buttonStyles.gold} ${buttonSize}`}>
           Design yours
-        </a>
+        </Link>
         {pickedShirt ? (
           <Link
             to="/shirts/$slug"

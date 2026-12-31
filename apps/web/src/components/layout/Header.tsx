@@ -25,7 +25,7 @@ function BagIcon() {
   );
 }
 
-// Create, Track order, Sign in and Cart are plain <a> links for now.
+// Track order, Sign in and Cart are plain <a> links for now.
 // When you make each page, change its link to <Link to="...">.
 export function Header() {
   const [open, setOpen] = useState(false);
@@ -51,9 +51,15 @@ export function Header() {
           >
             Shop
           </Link>
-          <a href="/create" className={linkStyle}>
+          <Link
+            to="/create"
+            className={linkStyle}
+            activeProps={{
+              className: "shadow-[inset_0_-3px_0_var(--color-gold)]",
+            }}
+          >
             Create
-          </a>
+          </Link>
           <a href="/track" className={linkStyle}>
             Track order
           </a>
@@ -88,9 +94,9 @@ export function Header() {
           <Link to="/shirts" className={menuStyle} onClick={close}>
             Shop
           </Link>
-          <a href="/create" className={menuStyle}>
+          <Link to="/create" className={menuStyle} onClick={close}>
             Create
-          </a>
+          </Link>
           <a href="/track" className={menuStyle}>
             Track order
           </a>

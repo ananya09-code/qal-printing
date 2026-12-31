@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import { logger } from "hono/logger";
 import { adminRoutes } from "./routes/admin/index.ts";
+import { orderRoutes } from "./routes/orders/index.ts";
 import { printAreaRoutes } from "./routes/printAreas.ts";
 import { shirtPhotoRoutes } from "./routes/shirtPhotos.ts";
 import { shirtRoutes } from "./routes/shirts.ts";
@@ -20,6 +21,7 @@ const routes = app
   .route("/api/shirts", shirtRoutes)
   .route("/api/shirt-photos", shirtPhotoRoutes)
   .route("/api/print-areas", printAreaRoutes)
+  .route("/api/orders", orderRoutes)
   .route("/api/admin", adminRoutes);
 
 export type AppType = typeof routes;

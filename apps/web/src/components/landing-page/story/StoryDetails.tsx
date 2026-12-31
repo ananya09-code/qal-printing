@@ -46,7 +46,7 @@ export function StoryDetails(props: StoryDetailsProps) {
       </div>
 
       <p>
-        Heavy cotton, drop shoulders, small to XXL. {" "}
+        Heavy cotton, drop shoulders, small to XXL.{" "}
         <b>{formatPrice(story.shirt.priceEtb)}</b> with your print.
       </p>
 
@@ -58,12 +58,12 @@ export function StoryDetails(props: StoryDetailsProps) {
         >
           Use this print
         </Link>
-        <a
-          href="/create"
+        <Link
+          to="/create"
           className={`${buttonStyles.inkOutline} ${buttonSize}`}
         >
           Tell your own
-        </a>
+        </Link>
       </div>
     </div>
   );

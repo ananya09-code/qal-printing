@@ -1,4 +1,4 @@
-import { TextField } from "../TextField";
+import { TextField } from "../../TextField";
 import type { AreaInput } from "./areaInputs";
 
 type AreaFieldsProps = {

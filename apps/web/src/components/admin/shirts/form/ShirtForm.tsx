@@ -11,7 +11,7 @@ import {
 } from "../../../../lib/adminShirts";
 import { uploadPicture } from "../../../../lib/pictures";
 import { buttonStyles } from "../../../buttonStyles";
-import { TextField } from "../../TextField";
+import { TextField } from "../../../TextField";
 import { CheckboxField } from "./CheckboxField";
 import { ChoiceChips } from "./ChoiceChips";
 import { PhotoField } from "./PhotoField";

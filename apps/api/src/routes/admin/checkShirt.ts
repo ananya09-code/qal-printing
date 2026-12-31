@@ -1,6 +1,6 @@
 import { validator } from "hono/validator";
 
-const allColors = ["black", "white"];
+export const allColors = ["black", "white"];
 export const allSizes = ["S", "M", "L", "XL", "XXL"];
 const maxPrice = 1_000_000;
 

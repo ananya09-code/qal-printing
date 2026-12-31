@@ -1,0 +1,65 @@
+import type { InferRequestType } from "hono/client";
+import { api } from "./api";
+
+const ordersApi = api.api.orders;
+
+type Order = InferRequestType<typeof ordersApi.$post>["json"];
+type SentPrint = Order["prints"][number];
+
+export type CustomerDetails = {
+  customerName: string;
+  phone: string;
+  subCity: string;
+  landmark: string;
+  note: string;
+};
+
+export type FileToSend = { file: Blob; widthPx: number; heightPx: number };
+
+export type ShirtToOrder = Order["shirt"] & {
+  preview: FileToSend;
+  prints: (Omit<SentPrint, "picture"> & { picture: FileToSend })[];
+};
+
+// Sends one file straight to storage, at full quality.
+async function sendPicture({ file, widthPx, heightPx }: FileToSend) {
+  const res = await ordersApi.pictures.$post({
+    json: { fileType: file.type, sizeBytes: file.size },
+  });
+  if (!res.ok) throw new Error((await res.json()).error);
+
+  const { fileKey, uploadUrl } = await res.json();
+  const upload = await fetch(uploadUrl, {
+    method: "PUT",
+    headers: { "Content-Type": file.type },
+    body: file,
+  }).catch(() => null);
+  if (!upload?.ok) {
+    throw new Error(
+      "Your picture could not be sent. Check your internet and try again.",
+    );
+  }
+  return { fileKey, widthPx, heightPx };
+}
+
+// Sends the pictures first, then the order. Returns the order's number.
+export async function sendOrder(
+  customer: CustomerDetails,
+  { preview, prints, ...shirt }: ShirtToOrder,
+) {
+  const [sentPreview, ...sentPrints] = await Promise.all([
+    sendPicture(preview),
+    ...prints.map(async ({ picture, ...print }) => ({
+      ...print,
+      picture: await sendPicture(picture),
+    })),
+  ]);
+  const res = await ordersApi.$post({
+    json: { customer, shirt, preview: sentPreview, prints: sentPrints },
+  });
+  if (!res.ok) throw new Error((await res.json()).error);
+  return (await res.json()).orderNumber;
+}
+
+// 1001 becomes "QAL-1001".
+export const formatOrderNumber = (orderNumber: number) => `QAL-${orderNumber}`;
