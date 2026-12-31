@@ -1,4 +1,8 @@
-import { type OrderPrint, originalPictureLink } from "../../../lib/adminOrders";
+import {
+  type OrderPrint,
+  originalPictureLink,
+  printFileLink,
+} from "../../../lib/adminOrders";
 import {
   formatCm,
   printedSize,
@@ -6,9 +10,21 @@ import {
 } from "../../../lib/placement";
 import { buttonStyles } from "../../buttonStyles";
 
-// How to print one side. The cm come from the print area as it was when the
+const buttonStyle = `${buttonStyles.outline} min-h-11 px-4 text-[15px]`;
+
+const placeInPile = (layer: number, count: number) =>
+  layer === 0 ? " (at the bottom)" : layer === count - 1 ? " (on top)" : "";
+
+type PrintInstructionsProps = {
+  print: OrderPrint;
+  // How many pictures are on the same side
+  countOnSide: number;
+};
+
+// How to print one picture. The cm come from the print area as it was when the
 // customer ordered, so changing the Sizes page never changes an order.
-export function PrintInstructions({ print }: { print: OrderPrint }) {
+export function PrintInstructions(props: PrintInstructionsProps) {
+  const { print, countOnSide } = props;
   const { areaWidthCm, areaHeightCm, widthPercent, rotationDegrees } = print;
   const size = printedSize(print, print, areaWidthCm);
   const fromLeft = (areaWidthCm * print.centerXPercent) / 100;
@@ -17,7 +33,11 @@ export function PrintInstructions({ print }: { print: OrderPrint }) {
 
   return (
     <div className="space-y-2 border-t border-line pt-4">
-      <h3 className="font-bold capitalize">{print.side}</h3>
+      <h3 className="font-bold">
+        <span className="capitalize">{print.side}</span>
+        {countOnSide > 1 &&
+          `, picture ${print.layer + 1} of ${countOnSide}${placeInPile(print.layer, countOnSide)}`}
+      </h3>
       <p className="text-xl font-extrabold">
         {formatCm(size.widthCm)} × {formatCm(size.heightCm)} cm
       </p>
@@ -45,12 +65,21 @@ export function PrintInstructions({ print }: { print: OrderPrint }) {
           This picture is small and may print blurry.
         </p>
       )}
-      <a
-        href={originalPictureLink(print.id)}
-        className={`${buttonStyles.outline} min-h-11 px-4 text-[15px]`}
-      >
-        Download the original
-      </a>
+      {print.originalId && (
+        <p className="text-[15px]">
+          The customer removed the background. Print the cut-out.
+        </p>
+      )}
+      <div className="flex flex-wrap gap-3">
+        {print.originalId && (
+          <a href={printFileLink(print.id)} className={buttonStyle}>
+            Download the cut-out
+          </a>
+        )}
+        <a href={originalPictureLink(print.id)} className={buttonStyle}>
+          Download the original
+        </a>
+      </div>
     </div>
   );
 }

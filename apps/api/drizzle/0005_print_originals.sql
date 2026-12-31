@@ -1,0 +1,2 @@
+ALTER TABLE "order_item_prints" ADD COLUMN "original_id" uuid;--> statement-breakpoint
+ALTER TABLE "order_item_prints" ADD CONSTRAINT "order_item_prints_original_id_pictures_id_fk" FOREIGN KEY ("original_id") REFERENCES "public"."pictures"("id") ON DELETE no action ON UPDATE no action;

@@ -200,7 +200,10 @@ export const orderItemPrints = pgTable(
     orderItemId: uuid("order_item_id")
       .notNull()
       .references(() => orderItems.id, { onDelete: "cascade" }),
+    // The picture_id here is the file to print.
     ...placement,
+    // The customer's own file, if they removed its background. Empty otherwise.
+    originalId: uuid("original_id").references(() => pictures.id),
     // Copied from print_areas, so the size in cm never changes later
     areaWidthCm: real("area_width_cm").notNull(),
     areaHeightCm: real("area_height_cm").notNull(),

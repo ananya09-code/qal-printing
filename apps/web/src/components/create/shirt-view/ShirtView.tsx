@@ -16,7 +16,8 @@ type ShirtViewProps = {
   // Lets the page take a picture of the finished shirt
   stageRef: RefObject<ShirtStage | null>;
   onSideChange: (side: Side) => void;
-  onPlace: (side: Side, change: Partial<Placement>) => void;
+  onSelect: (id: string) => void;
+  onPlace: (side: Side, id: string, change: Partial<Placement>) => void;
 };
 
 const arrowMoves: Record<string, [x: number, y: number]> = {
@@ -27,7 +28,7 @@ const arrowMoves: Record<string, [x: number, y: number]> = {
 };
 
 export function ShirtView(props: ShirtViewProps) {
-  const { look, stageRef, onSideChange, onPlace } = props;
+  const { look, stageRef, onSideChange, onSelect, onPlace } = props;
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [is3d, setIs3d] = useState(true);
   const [status, setStatus] = useState<"loading" | "ready" | "failed">(
@@ -35,12 +36,14 @@ export function ShirtView(props: ShirtViewProps) {
   );
 
   const handleSideChange = useEffectEvent(onSideChange);
+  const handleSelect = useEffectEvent(onSelect);
   const handlePlace = useEffectEvent(onPlace);
   const startStage = useEffectEvent(
     (canvas: HTMLCanvasElement, shirt: ShirtDrawing) => {
       stageRef.current = new ShirtStage(canvas, shirt, look, {
         onSideChange: (side) => handleSideChange(side),
-        onPlace: (side, change) => handlePlace(side, change),
+        onSelect: (id) => handleSelect(id),
+        onPlace: (side, id, change) => handlePlace(side, id, change),
       });
       setStatus("ready");
     },
@@ -76,10 +79,13 @@ export function ShirtView(props: ShirtViewProps) {
 
   function handleKeyDown(event: KeyboardEvent) {
     const move = arrowMoves[event.key];
-    const placement = look.prints[look.side]?.placement;
-    if (!move || !placement) return;
+    const print = look.prints[look.side].find(
+      (print) => print.id === look.selectedId,
+    );
+    if (!move || !print) return;
+    const { id, placement } = print;
     event.preventDefault();
-    onPlace(look.side, {
+    onPlace(look.side, id, {
       centerXPercent: placement.centerXPercent + move[0],
       centerYPercent: placement.centerYPercent + move[1],
     });
@@ -93,7 +99,7 @@ export function ShirtView(props: ShirtViewProps) {
         ref={canvasRef}
         tabIndex={0}
         role="img"
-        aria-label={`The ${look.side} of a ${look.color} shirt with your picture. Drag the picture or use the arrow keys to move it.`}
+        aria-label={`The ${look.side} of a ${look.color} shirt with your pictures. Drag a picture or use the arrow keys to move it.`}
         onKeyDown={handleKeyDown}
         className="absolute inset-0 size-full cursor-grab touch-pan-y active:cursor-grabbing"
       />

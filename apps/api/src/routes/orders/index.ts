@@ -37,7 +37,9 @@ export const orderRoutes = new Hono()
 
     const files = await readPictures([
       preview,
-      ...prints.map((print) => print.picture),
+      ...prints.flatMap(({ picture, original }) =>
+        original ? [picture, original] : [picture],
+      ),
     ]);
     if (!files) {
       const error = "A picture did not arrive. Please send your design again.";
@@ -67,10 +69,11 @@ export const orderRoutes = new Hono()
       if (!item) throw new Error("The shirt was not saved");
 
       await tx.insert(orderItemPrints).values(
-        prints.map(({ picture, ...placement }) => ({
+        prints.map(({ picture, original, ...placement }) => ({
           ...placement,
           orderItemId: item.id,
           pictureId: idOf(picture),
+          originalId: original && idOf(original),
         })),
       );
       return { id: order.id, orderNumber: order.orderNumber };

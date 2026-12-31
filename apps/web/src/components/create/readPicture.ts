@@ -1,7 +1,5 @@
-import type { Placement } from "../../lib/placement";
-
 const allowedTypes = ["image/png", "image/jpeg"];
-const maxBytes = 25 * 1024 * 1024;
+export const maxPictureBytes = 25 * 1024 * 1024;
 // Enough for the screen. The original file is what gets printed.
 const maxViewPx = 1400;
 
@@ -14,13 +12,11 @@ export type Picture = {
   view: HTMLCanvasElement;
 };
 
-export type Print = { picture: Picture; placement: Placement };
-
 export async function readPicture(file: File): Promise<Picture> {
   if (!allowedTypes.includes(file.type)) {
     throw new Error("Use a PNG or JPG picture.");
   }
-  if (file.size > maxBytes) {
+  if (file.size > maxPictureBytes) {
     throw new Error("This picture is over 25 MB. Use a smaller file.");
   }
   const image = await createImageBitmap(file).catch(() => {
