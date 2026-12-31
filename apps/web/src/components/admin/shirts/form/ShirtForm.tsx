@@ -8,10 +8,12 @@ import {
   type ShirtDetails,
   updateShirt,
 } from "../../../../lib/adminShirts";
+import { uploadPicture } from "../../../../lib/pictures";
 import { buttonStyles } from "../../../buttonStyles";
 import { TextField } from "../../TextField";
 import { CheckboxField } from "./CheckboxField";
 import { ChoiceChips } from "./ChoiceChips";
+import { PhotoField } from "./PhotoField";
 import { ShirtPreview } from "./ShirtPreview";
 
 const newShirt: ShirtDetails = {
@@ -20,12 +22,14 @@ const newShirt: ShirtDetails = {
   priceEtb: 1200,
   colors: ["black"],
   sizes: ["S", "M", "L", "XL", "XXL"],
+  photoId: null,
   isVisible: true,
   isInStock: true,
 };
 
 export function ShirtForm({ shirt }: { shirt?: AdminShirt }) {
   const [details, setDetails] = useState<ShirtDetails>(shirt ?? newShirt);
+  const [newPhoto, setNewPhoto] = useState<{ file: File; url: string }>();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
 
@@ -33,8 +37,13 @@ export function ShirtForm({ shirt }: { shirt?: AdminShirt }) {
     setDetails({ ...details, ...changes });
 
   const saveMutation = useMutation({
-    mutationFn: () =>
-      shirt ? updateShirt(shirt.slug, details) : addShirt(details),
+    mutationFn: async () => {
+      const photoId = newPhoto
+        ? await uploadPicture(newPhoto.file)
+        : details.photoId;
+      const toSave = { ...details, photoId };
+      await (shirt ? updateShirt(shirt.slug, toSave) : addShirt(toSave));
+    },
     onSuccess: async () => {
       await queryClient.invalidateQueries(adminShirtsQuery);
       await navigate({ to: "/admin/shirts" });
@@ -101,7 +110,13 @@ export function ShirtForm({ shirt }: { shirt?: AdminShirt }) {
       </div>
 
       <div className="space-y-4.5">
-        <ShirtPreview details={details} />
+        <ShirtPreview details={details} newPhotoUrl={newPhoto?.url} />
+        <PhotoField
+          hasPhoto={Boolean(newPhoto || details.photoId)}
+          onChoose={(file) =>
+            setNewPhoto({ file, url: URL.createObjectURL(file) })
+          }
+        />
         {saveMutation.isError && (
           <p role="alert" className="text-[15px] font-semibold text-error">
             {saveMutation.error.message}

@@ -1,14 +1,14 @@
 import { Link } from "@tanstack/react-router";
 import type { AdminShirt } from "../../../../lib/adminShirts";
-import { blankShirtFor } from "../../../../lib/blankShirts";
 import { formatPrice } from "../../../../lib/formatPrice";
+import { shirtImage } from "../../../../lib/shirtImage";
 import { ShirtSwitches } from "./ShirtSwitches";
 
 const tagStyle =
   "inline-flex min-h-7 items-center rounded bg-charcoal px-2.5 text-sm font-bold whitespace-nowrap";
 
 export function ShirtRow({ shirt }: { shirt: AdminShirt }) {
-  const { image, background } = blankShirtFor(shirt.colors);
+  const { image, background } = shirtImage(shirt);
 
   return (
     <li className="flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-line py-3.5">
@@ -20,7 +20,7 @@ export function ShirtRow({ shirt }: { shirt: AdminShirt }) {
         <img
           src={image}
           alt=""
-          className={`aspect-5/6 w-14 shrink-0 p-1 ${background}`}
+          className={`aspect-5/6 w-14 shrink-0 object-contain p-1 ${background}`}
         />
         <span className="min-w-0">
           <b className="block wrap-anywhere group-hover:underline">
