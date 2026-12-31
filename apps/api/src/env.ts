@@ -22,4 +22,12 @@ export const env = {
   TELEBIRR_NUMBER: process.env.TELEBIRR_NUMBER?.trim(),
   // Without it, the owner checks every payment by hand.
   LINKS_ET_API_KEY: process.env.LINKS_ET_API_KEY?.trim(),
+  // Where the owner gets alerts. Without both, no alerts are sent.
+  TELEGRAM_BOT_TOKEN: process.env.TELEGRAM_BOT_TOKEN?.trim(),
+  TELEGRAM_CHAT_ID: process.env.TELEGRAM_CHAT_ID?.trim(),
+  // Vercel fills these in. "production" is the live site.
+  VERCEL_ENV: process.env.VERCEL_ENV,
+  VERCEL_URL: process.env.VERCEL_URL,
+  VERCEL_BRANCH_URL: process.env.VERCEL_BRANCH_URL,
+  VERCEL_PROJECT_PRODUCTION_URL: process.env.VERCEL_PROJECT_PRODUCTION_URL,
 };
