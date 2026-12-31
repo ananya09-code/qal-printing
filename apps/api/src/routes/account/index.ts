@@ -1,5 +1,6 @@
-import { and, eq, isNull } from "drizzle-orm";
+import { eq, isNull } from "drizzle-orm";
 import { Hono } from "hono";
+import { countTry, forgetTries, tooManyTries } from "../../auth/countTry.ts";
 import {
   clearCustomerCookie,
   readCustomerCookie,
@@ -7,43 +8,78 @@ import {
 } from "../../auth/customerCookie.ts";
 import {
   createCustomerSession,
+  type Customer,
   deleteCustomerSession,
+  deleteCustomerSessions,
   findSignedInCustomer,
 } from "../../auth/customerSessions.ts";
-import { countSignIn } from "../../auth/countSignIn.ts";
+import { hashPassword, isPasswordCorrect } from "../../auth/password.ts";
 import { requireCustomer } from "../../auth/requireCustomer.ts";
 import { db } from "../../db/client.ts";
 import { customers } from "../../db/schema.ts";
-import { checkAge } from "./checkAge.ts";
-import { checkPhone } from "./checkPhone.ts";
+import { checkDetails } from "./checkDetails.ts";
+import { checkSignIn } from "./checkSignIn.ts";
+import { checkSignUp } from "./checkSignUp.ts";
 import { readCustomerOrders } from "./readCustomerOrders.ts";
 
-// What the browser may know. A saved age is never sent back, because anyone who
-// types this phone number would see it.
-const describe = (customer: typeof customers.$inferSelect) => ({
-  phone: customer.phone,
-  // True until they answer or skip the question
-  askAge: customer.ageAskedAt === null,
-});
+// What the browser may know about the customer who is signed in
+const describe = ({ id, ...details }: Customer) => details;
 
 export const accountRoutes = new Hono()
-  // A new number makes an account. To check numbers with a code later, send the
-  // code here, and only create the session once the code is right.
-  .post("/sign-in", checkPhone, async (c) => {
-    if (!(await countSignIn(c))) {
-      const error = "Too many tries. Please wait 10 minutes and try again.";
-      return c.json({ error }, 429);
+  // Makes an account, or finishes one that has no password.
+  .post("/sign-up", checkSignUp, async (c) => {
+    const { password, ...sent } = c.req.valid("json");
+    if (!(await countTry(c, sent.phone))) {
+      return c.json({ error: tooManyTries }, 429);
     }
 
-    const { phone } = c.req.valid("json");
-    await db.insert(customers).values({ phone }).onConflictDoNothing();
+    const account = {
+      ...sent,
+      passwordHash: await hashPassword(password),
+      ageAskedAt: new Date(),
+    };
     const [customer] = await db
-      .select()
+      .insert(customers)
+      .values(account)
+      .onConflictDoUpdate({
+        target: customers.phone,
+        set: account,
+        setWhere: isNull(customers.passwordHash),
+      })
+      .returning({ id: customers.id });
+    if (!customer) {
+      const error = "This number already has an account. Sign in instead.";
+      return c.json({ error }, 409);
+    }
+
+    await deleteCustomerSessions(customer.id);
+    saveCustomerCookie(c, await createCustomerSession(customer.id));
+    const { phone, name, subCity, landmark } = sent;
+    return c.json({ phone, name, subCity, landmark }, 200);
+  })
+  .post("/sign-in", checkSignIn, async (c) => {
+    const { phone, password } = c.req.valid("json");
+    if (!(await countTry(c, phone))) {
+      return c.json({ error: tooManyTries }, 429);
+    }
+
+    const [saved] = await db
+      .select({ id: customers.id, passwordHash: customers.passwordHash })
       .from(customers)
       .where(eq(customers.phone, phone));
-    if (!customer) throw new Error("The account was not saved");
+    if (!saved?.passwordHash) {
+      const error = "This number has no account yet. Sign up first.";
+      return c.json({ error }, 401);
+    }
+    if (!(await isPasswordCorrect(password, saved.passwordHash))) {
+      return c.json({ error: "Wrong phone number or password." }, 401);
+    }
 
-    saveCustomerCookie(c, await createCustomerSession(customer.id));
+    await forgetTries(phone);
+    const token = await createCustomerSession(saved.id);
+    const customer = await findSignedInCustomer(token);
+    if (!customer) throw new Error("The customer was not signed in");
+    saveCustomerCookie(c, token);
     return c.json(describe(customer), 200);
   })
   // The signed-in customer, or null for everyone else
@@ -63,16 +99,13 @@ export const accountRoutes = new Hono()
   .get("/orders", async (c) =>
     c.json(await readCustomerOrders(c.get("customer").phone), 200),
   )
-  // Saved once. Later answers are ignored, so nobody else can change it.
-  .post("/age", checkAge, async (c) => {
+  // For the next orders. Old orders keep the address they were sent with.
+  .put("/details", checkDetails, async (c) => {
+    const customer = c.get("customer");
+    const details = c.req.valid("json");
     await db
       .update(customers)
-      .set({ ...c.req.valid("json"), ageAskedAt: new Date() })
-      .where(
-        and(
-          eq(customers.id, c.get("customer").id),
-          isNull(customers.ageAskedAt),
-        ),
-      );
-    return c.json({ ok: true }, 200);
+      .set(details)
+      .where(eq(customers.id, customer.id));
+    return c.json(describe({ ...customer, ...details }), 200);
   });

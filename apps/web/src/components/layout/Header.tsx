@@ -1,10 +1,9 @@
-import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Menu, X } from "lucide-react";
 import { useState } from "react";
-import { accountQuery } from "../../lib/account";
 import { countShirts, useCart } from "../../lib/cart";
-import { InfoLinks } from "./InfoLinks";
+import { AccountDropdown } from "./AccountDropdown";
+import { AccountLinks } from "./AccountLinks";
 import { Logo } from "./Logo";
 
 const linkStyle = "flex min-h-11 items-center font-semibold hover:text-gold";
@@ -32,7 +31,6 @@ function BagIcon() {
 export function Header() {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
-  const { data: account } = useQuery(accountQuery);
   const cartCount = countShirts(useCart());
 
   return (
@@ -44,7 +42,7 @@ export function Header() {
           <Logo />
         </Link>
 
-        <nav aria-label="Main" className="ml-3 hidden gap-5 md:flex lg:gap-7">
+        <nav aria-label="Main" className="ml-3 hidden gap-7 md:flex">
           <Link
             to="/shirts"
             className={linkStyle}
@@ -64,24 +62,18 @@ export function Header() {
             Create
           </Link>
           <Link
-            to="/account"
+            to="/about"
             className={linkStyle}
             activeProps={{
               className: "shadow-[inset_0_-3px_0_var(--color-gold)]",
             }}
           >
-            Track order
+            About
           </Link>
-          <InfoLinks className={linkStyle} />
         </nav>
 
         <div className="ml-auto flex items-center gap-4.5">
-          <Link
-            to={account ? "/account" : "/sign-in"}
-            className={`${linkStyle} max-md:hidden`}
-          >
-            {account ? "My account" : "Sign in"}
-          </Link>
+          <AccountDropdown />
           <Link
             to="/cart"
             onClick={close}
@@ -111,17 +103,13 @@ export function Header() {
           <Link to="/create" className={menuStyle} onClick={close}>
             Create
           </Link>
-          <Link to="/account" className={menuStyle} onClick={close}>
-            Track order
+          <Link to="/about" className={menuStyle} onClick={close}>
+            About
           </Link>
-          <InfoLinks className={menuStyle} onClick={close} />
-          <Link
-            to={account ? "/account" : "/sign-in"}
-            className={menuStyle}
-            onClick={close}
-          >
-            {account ? "My account" : "Sign in"}
-          </Link>
+          <div className="mt-3 border-t border-line pt-3">
+            <p className="text-sm font-semibold text-muted">Account</p>
+            <AccountLinks className={menuStyle} onClick={close} />
+          </div>
         </nav>
       )}
     </header>

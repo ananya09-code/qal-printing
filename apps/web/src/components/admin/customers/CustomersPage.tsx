@@ -2,6 +2,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { ageGroups } from "../../../lib/account";
 import { customerAgesQuery } from "../../../lib/adminCustomers";
 import { AdminHeading } from "../AdminHeading";
+import { ResetPasswordForm } from "./ResetPasswordForm";
 
 export function CustomersPage() {
   const { data } = useSuspenseQuery(customerAgesQuery);
@@ -14,8 +15,8 @@ export function CustomersPage() {
       <section className="max-w-160 space-y-4">
         <h2 className="text-xl font-extrabold">Age groups</h2>
         <p className="text-muted">
-          We ask each customer once, when they make an account, and they can
-          skip it. {answered} of {accounts}{" "}
+          We ask each customer once, when they sign up. They can say they'd
+          rather not tell. {answered} of {accounts}{" "}
           {accounts === 1 ? "account" : "accounts"} told us.
         </p>
         <dl className="space-y-3">
@@ -36,6 +37,7 @@ export function CustomersPage() {
           ))}
         </dl>
       </section>
+      <ResetPasswordForm />
     </>
   );
 }

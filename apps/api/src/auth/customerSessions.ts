@@ -17,9 +17,10 @@ export async function createCustomerSession(customerId: string) {
   return token;
 }
 
+// Only customers who finished signing up, so their details are never empty.
 export async function findSignedInCustomer(token: string) {
   const [row] = await db
-    .select({ customer: customers })
+    .select()
     .from(customerSessions)
     .innerJoin(customers, eq(customers.id, customerSessions.customerId))
     .where(
@@ -28,11 +29,27 @@ export async function findSignedInCustomer(token: string) {
         gt(customerSessions.expiresAt, new Date()),
       ),
     );
-  return row?.customer;
+  const { id, phone, passwordHash, name, subCity, landmark } =
+    row?.customers ?? {};
+  if (!id || !phone || !passwordHash || !name || !subCity || !landmark) {
+    return null;
+  }
+  return { id, phone, name, subCity, landmark };
 }
+
+export type Customer = NonNullable<
+  Awaited<ReturnType<typeof findSignedInCustomer>>
+>;
 
 export async function deleteCustomerSession(token: string) {
   await db
     .delete(customerSessions)
     .where(eq(customerSessions.tokenHash, hashToken(token)));
+}
+
+// Signs the customer out of every browser.
+export async function deleteCustomerSessions(customerId: string) {
+  await db
+    .delete(customerSessions)
+    .where(eq(customerSessions.customerId, customerId));
 }

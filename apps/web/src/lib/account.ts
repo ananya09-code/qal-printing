@@ -8,9 +8,13 @@ export type CustomerOrder = InferResponseType<
   typeof accountApi.orders.$get,
   200
 >[number];
-export type AgeGroup = NonNullable<
-  InferRequestType<typeof accountApi.age.$post>["json"]["ageGroup"]
->;
+export type SignUp = InferRequestType<
+  (typeof accountApi)["sign-up"]["$post"]
+>["json"];
+export type AgeGroup = NonNullable<SignUp["ageGroup"]>;
+// What a customer can change later
+export type Details = Pick<SignUp, "name" | "subCity" | "landmark">;
+export type Account = Details & { phone: string };
 
 export const ageGroups: Record<AgeGroup, string> = {
   under_18: "Under 18",
@@ -41,8 +45,14 @@ export const accountOrdersQuery = queryOptions({
   },
 });
 
-export async function signIn(phone: string) {
-  const res = await accountApi["sign-in"].$post({ json: { phone } });
+export async function signUp(form: SignUp) {
+  const res = await accountApi["sign-up"].$post({ json: form });
+  if (!res.ok) throw new Error((await res.json()).error);
+  return res.json();
+}
+
+export async function signIn(login: { phone: string; password: string }) {
+  const res = await accountApi["sign-in"].$post({ json: login });
   if (!res.ok) throw new Error((await res.json()).error);
   return res.json();
 }
@@ -52,10 +62,11 @@ export async function signOut() {
   if (!res.ok) throw new Error("Could not sign out");
 }
 
-// Null means the customer skipped the question.
-export async function sendAge(ageGroup: AgeGroup | null) {
-  const res = await accountApi.age.$post({ json: { ageGroup } });
-  if (!res.ok) throw new Error("Could not save it. Please try again.");
+// Saves the name and address, and answers the whole account.
+export async function saveDetails(details: Details) {
+  const res = await accountApi.details.$put({ json: details });
+  if (!res.ok) throw new Error((await res.json()).error);
+  return res.json();
 }
 
 // "+251911223344" becomes "0911 22 33 44".

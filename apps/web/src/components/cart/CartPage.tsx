@@ -1,17 +1,20 @@
+import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
+import { accountQuery } from "../../lib/account";
 import { emptyTheCart, lineKey } from "../../lib/cart";
-import { type CustomerDetails, sendCart } from "../../lib/orders";
+import { sendCart } from "../../lib/orders";
 import { finishDesign } from "../create/finishDesign";
 import { OrderForm } from "../order/OrderForm";
 import { CartItem } from "./CartItem";
+import { CartSignUp } from "./CartSignUp";
 import { DesignItem } from "./DesignItem";
 import { EmptyCart } from "./EmptyCart";
 import { type CartItems, useCartItems } from "./useCartItems";
 
 // Shirts from the shop and the customer's own designs go in one order.
-function sendItems(customer: CustomerDetails, items: CartItems, total: number) {
+function sendItems(note: string, items: CartItems, total: number) {
   return sendCart({
-    customer,
+    note,
     totalEtb: total,
     shirts: items.flatMap((item) => (item.kind === "shirt" ? [item.line] : [])),
     designs: items.flatMap((item) => {
@@ -24,6 +27,7 @@ function sendItems(customer: CustomerDetails, items: CartItems, total: number) {
 
 export function CartPage() {
   const { isEmpty, items, isError } = useCartItems();
+  const { data: account } = useQuery(accountQuery);
   const navigate = useNavigate();
 
   if (isEmpty) return <EmptyCart />;
@@ -69,22 +73,26 @@ export function CartPage() {
         </ul>
       </section>
 
-      <OrderForm
-        problem={
-          items.some((item) => item.problem)
-            ? "Fix or remove the shirts you can't order first."
-            : null
-        }
-        totalEtb={totalEtb}
-        sendingText={
-          hasDesigns ? "Sending your pictures…" : "Sending your order…"
-        }
-        send={(customer) => sendItems(customer, items, totalEtb)}
-        onSent={async (orderId) => {
-          await navigate({ to: "/pay/$orderId", params: { orderId } });
-          emptyTheCart();
-        }}
-      />
+      {account && (
+        <OrderForm
+          account={account}
+          problem={
+            items.some((item) => item.problem)
+              ? "Fix or remove the shirts you can't order first."
+              : null
+          }
+          totalEtb={totalEtb}
+          sendingText={
+            hasDesigns ? "Sending your pictures…" : "Sending your order…"
+          }
+          send={(note) => sendItems(note, items, totalEtb)}
+          onSent={async (orderId) => {
+            await navigate({ to: "/pay/$orderId", params: { orderId } });
+            emptyTheCart();
+          }}
+        />
+      )}
+      {account === null && <CartSignUp />}
     </main>
   );
 }

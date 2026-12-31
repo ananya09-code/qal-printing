@@ -1,11 +1,8 @@
 import { defineMiddleware } from "hono/handler";
-import type { customers } from "../db/schema.ts";
 import { readCustomerCookie } from "./customerCookie.ts";
-import { findSignedInCustomer } from "./customerSessions.ts";
+import { type Customer, findSignedInCustomer } from "./customerSessions.ts";
 
-export type SignedInCustomer = {
-  Variables: { customer: typeof customers.$inferSelect };
-};
+export type SignedInCustomer = { Variables: { customer: Customer } };
 
 // Stops the request unless it comes from a signed-in customer.
 export const requireCustomer = defineMiddleware<SignedInCustomer>(

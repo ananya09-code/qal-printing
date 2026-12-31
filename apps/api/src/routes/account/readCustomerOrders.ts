@@ -5,7 +5,7 @@ import { orderItems, orders, shirts } from "../../db/schema.ts";
 const mostOrders = 50;
 
 // The orders with this phone number, newest first.
-// Anyone can type a phone number, so pick each field by hand. Never add the
+// Nobody proves that a number is theirs, so pick each field by hand. Never add the
 // name, address, note, payment or uploaded pictures. The order's id stays out
 // too, because it opens the payment page.
 export async function readCustomerOrders(phone: string) {

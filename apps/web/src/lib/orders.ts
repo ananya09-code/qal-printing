@@ -7,14 +7,6 @@ type CartOrder = InferRequestType<typeof ordersApi.cart.$post>["json"];
 type SentDesign = CartOrder["designs"][number];
 type SentPrint = SentDesign["prints"][number];
 
-export type CustomerDetails = {
-  customerName: string;
-  phone: string;
-  subCity: string;
-  landmark: string;
-  note: string;
-};
-
 export type FileToSend = { file: Blob; widthPx: number; heightPx: number };
 
 export type DesignToSend = Omit<SentDesign, "preview" | "prints"> & {

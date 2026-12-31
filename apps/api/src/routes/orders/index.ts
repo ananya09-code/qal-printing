@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { Hono } from "hono";
+import { requireCustomer } from "../../auth/requireCustomer.ts";
 import { db } from "../../db/client.ts";
 import { orderItems, orders } from "../../db/schema.ts";
 import { createUploadLink } from "../../storage.ts";
@@ -23,8 +24,10 @@ export const orderRoutes = new Hono()
   })
   // Step 2: with the pictures in storage, it sends the whole cart. Shirts from
   // the shop and the customer's own designs become one order with one total.
-  .post("/cart", checkCart, async (c) => {
-    const { customer, shirts, designs, totalEtb } = c.req.valid("json");
+  // The name, phone and address come from the signed-in customer's account.
+  .post("/cart", requireCustomer, checkCart, async (c) => {
+    const { phone, name, subCity, landmark } = c.get("customer");
+    const { note, shirts, designs, totalEtb } = c.req.valid("json");
 
     const cart = await readCart(shirts);
     if ("error" in cart) return c.json({ error: cart.error }, 409);
@@ -51,7 +54,10 @@ export const orderRoutes = new Hono()
     }
 
     const sentOrder = await db.transaction(async (tx) => {
-      const [order] = await tx.insert(orders).values(customer).returning();
+      const [order] = await tx
+        .insert(orders)
+        .values({ customerName: name, phone, subCity, landmark, note })
+        .returning();
       if (!order) throw new Error("The order was not saved");
 
       if (cart.items.length > 0) {

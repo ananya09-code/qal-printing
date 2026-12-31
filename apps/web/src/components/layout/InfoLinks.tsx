@@ -7,18 +7,11 @@ const sections = [
   { hash: "help", label: "Help" },
 ];
 
-type InfoLinksProps = { className: string; onClick?: () => void };
-
-// The same links for the menu and the footer.
-export function InfoLinks({ className, onClick }: InfoLinksProps) {
+// The links in the footer. The menu only links to the top of the page.
+export function InfoLinks({ className }: { className: string }) {
   // The router doesn't scroll if the address already ends with this section.
-  // The next frame comes after the phone menu has closed.
-  function handleClick(hash: string) {
-    onClick?.();
-    requestAnimationFrame(() =>
-      document.getElementById(hash)?.scrollIntoView(),
-    );
-  }
+  const scrollTo = (hash: string) =>
+    document.getElementById(hash)?.scrollIntoView();
 
   return sections.map(({ hash, label }) => (
     <Link
@@ -27,7 +20,7 @@ export function InfoLinks({ className, onClick }: InfoLinksProps) {
       hash={hash}
       activeOptions={{ includeHash: true }}
       className={className}
-      onClick={() => handleClick(hash)}
+      onClick={() => scrollTo(hash)}
     >
       {label}
     </Link>

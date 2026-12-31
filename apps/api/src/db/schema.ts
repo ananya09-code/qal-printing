@@ -255,16 +255,23 @@ export const adminSessions = pgTable("admin_sessions", {
   expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
 });
 
-// Customers sign in with only a phone number, so anyone can open the account of
-// a number they know. Never show private details there. Their orders are the
-// ones with the same phone, so orders sent before the first sign-in count too.
+// Customers sign up once, so they don't type their address for every order.
+// Nobody proves that the phone number is theirs. Their orders are the ones with
+// the same phone, also older ones, so never show private details of an order.
 export const customers = pgTable("customers", {
   id: uuid().primaryKey().defaultRandom(),
   // Saved as +251…, the same as on orders
   phone: text().notNull().unique(),
-  // Asked once, so the owner knows the age range. Empty if they skipped it.
+  // Never the password itself. Without one, nobody can sign in, and signing up
+  // with this phone fills in the account again.
+  passwordHash: text("password_hash"),
+  // Empty until they sign up
+  name: text(),
+  subCity: text("sub_city"),
+  landmark: text(),
+  // So the owner knows the age range. Empty if they'd rather not say.
   ageGroup: ageGroup("age_group"),
-  // When they answered or skipped it. Empty until then.
+  // When they answered. Empty until then.
   ageAskedAt: timestamp("age_asked_at", { withTimezone: true }),
   createdAt,
 });
@@ -279,11 +286,12 @@ export const customerSessions = pgTable("customer_sessions", {
   expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
 });
 
-// Counts recent customer sign-ins from each internet address, so nobody can
-// quickly go through many phone numbers. Rows are deleted after a few minutes.
+// Counts recent tries to sign in or sign up, for each internet address and each
+// phone, so nobody can guess passwords or go through many numbers. Rows are
+// deleted after a few minutes.
 export const signInCounts = pgTable("sign_in_counts", {
-  // A hash of the address
-  addressHash: text("address_hash").primaryKey(),
+  // A hash of the address or the phone
+  keyHash: text("address_hash").primaryKey(),
   count: integer().notNull().default(1),
   startedAt: timestamp("started_at", { withTimezone: true })
     .notNull()

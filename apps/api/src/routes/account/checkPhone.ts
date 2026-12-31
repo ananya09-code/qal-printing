@@ -1,5 +1,5 @@
 import { validator } from "hono/validator";
-import { phoneProblem, readPhone } from "../orders/checkCustomer.ts";
+import { phoneProblem, readPhone } from "./readDetails.ts";
 
 export const checkPhone = validator("json", (body, c) => {
   const phone = readPhone(body?.phone);

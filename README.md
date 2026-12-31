@@ -63,18 +63,20 @@ fit, and the receipt wasn't used before. Each order gets five automatic checks.
 
 ## Customer accounts
 
-Customers sign in at `/sign-in` with only a phone number. A new number makes an
-account. `/account` shows every order with that number, also orders sent before
-the first sign-in.
+Customers sign up once at `/sign-up`, or in the cart, with their phone number,
+name, address, age group and a password. After that, the cart uses the saved
+details, so they only press one button to order. `/account` shows every order with
+their number, also older ones.
 
-**There is no code to prove the number is theirs**, so anyone can open the
-account of a number they know. That is why it never shows names, addresses,
-notes, payment details, uploaded pictures or the saved age, and nothing there can
-change an order. To show more, first add a code by Telegram or SMS, in
+**Nobody proves that a phone number is theirs**, because we send no code. So
+`/account` never shows the name, address, note, payment details or pictures of an
+order. To show more, first add a code by Telegram or SMS to the sign-up in
 `apps/api/src/routes/account/index.ts`.
 
-Each internet address can sign in 30 times in 10 minutes. The age question is
-asked once, and `/admin/customers` shows only the totals.
+Each phone number gets 10 tries in 10 minutes, and each internet address 100. If a
+customer forgets their password, the owner resets it at `/admin/customers`, and
+the customer signs up again with the same number. That page also shows how many
+customers are in each age group.
 
 ## The owner's login
 
