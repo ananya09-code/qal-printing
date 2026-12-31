@@ -23,7 +23,11 @@ export function OrderRow(props: { order: AdminOrder; isOpen: boolean }) {
   const [firstItem] = order.items;
 
   return (
-    <li className="border-b border-line">
+    <li
+      // Links in Telegram alerts scroll to this.
+      id={`order-${order.orderNumber}`}
+      className="scroll-mt-20 border-b border-line"
+    >
       <Link
         to="/admin/orders"
         search={({ status }) => ({

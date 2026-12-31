@@ -147,7 +147,8 @@ export const orders = pgTable("orders", {
   note: text(),
   // Empty until the owner agrees it with the customer by phone
   deliveryFeeEtb: integer("delivery_fee_etb"),
-  // How many times we asked links.et about this order. Each one may cost money.
+  // How many times the customer sent a transaction number. We only ask links.et
+  // about the first ones, because each check may cost money.
   paymentChecks: integer("payment_checks").notNull().default(0),
   createdAt,
 });
