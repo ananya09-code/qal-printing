@@ -1,5 +1,5 @@
 import goldWall from "../../../assets/gold-wall.webp";
-import { prints } from "../../../lib/prints";
+import { ShirtPhoto } from "../../ShirtPhoto";
 import { TibebStrip } from "../../TibebStrip";
 import { SignInForm } from "./SignInForm";
 
@@ -11,10 +11,9 @@ export function SignInPage() {
           className="flex items-center justify-center bg-size-[auto_100%] bg-center bg-no-repeat px-[24%] pt-22.5 pb-27.5 md:order-2 md:bg-size-[100%_100%] md:px-[12%] md:pt-27.5 md:pb-35"
           style={{ backgroundImage: `url(${goldWall})` }}
         >
-          <img
-            src={prints.gigi.image}
+          <ShirtPhoto
+            slug="gigi"
             alt="Black oversized tee with the Gigi print"
-            className="aspect-5/6 w-full"
           />
         </div>
 

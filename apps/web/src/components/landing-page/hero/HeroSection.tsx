@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { type Print, studioLink } from "../../../lib/prints";
+import type { Shirt } from "../../../lib/shirts";
 import { buttonStyles } from "../../buttonStyles";
 import { ShirtRing } from "./ShirtRing";
 
@@ -9,7 +9,7 @@ const buttonSize = "min-h-14.5 max-w-65 flex-1 px-3 text-[17px]";
 type HeroSectionProps = { isMoving: boolean; onToggleMoving: () => void };
 
 export function HeroSection({ isMoving, onToggleMoving }: HeroSectionProps) {
-  const [pickedPrint, setPickedPrint] = useState<Print | null>(null);
+  const [pickedShirt, setPickedShirt] = useState<Shirt | null>(null);
 
   return (
     <section className="relative isolate">
@@ -20,20 +20,21 @@ export function HeroSection({ isMoving, onToggleMoving }: HeroSectionProps) {
       <ShirtRing
         isMoving={isMoving}
         onToggleMoving={onToggleMoving}
-        onPickPrint={setPickedPrint}
+        onPickShirt={setPickedShirt}
       />
 
       <div className="page-width flex justify-center gap-3 pt-2 pb-16 md:gap-4 md:pb-27.5">
         <a href="/create" className={`${buttonStyles.gold} ${buttonSize}`}>
           Design yours
         </a>
-        {pickedPrint ? (
-          <a
-            href={studioLink(pickedPrint)}
+        {pickedShirt ? (
+          <Link
+            to="/shirts/$slug"
+            params={{ slug: pickedShirt.slug }}
             className={`${buttonStyles.outline} ${buttonSize}`}
           >
             Use this print
-          </a>
+          </Link>
         ) : (
           <Link
             to="/shirts"
