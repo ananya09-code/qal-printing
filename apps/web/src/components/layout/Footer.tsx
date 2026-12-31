@@ -1,6 +1,6 @@
+import { Link } from "@tanstack/react-router";
 import { shopContact } from "../../lib/shopContact";
 import { PhoneLink } from "../PhoneLink";
-import { InfoLinks } from "./InfoLinks";
 import { Logo } from "./Logo";
 
 const linkStyle = "flex min-h-10 items-center hover:underline";
@@ -12,7 +12,7 @@ export function Footer() {
 
   return (
     <footer className="relative border-t border-line bg-black pt-11 pb-8">
-      <div className="page-width grid gap-5 md:grid-cols-4 md:gap-7">
+      <div className="page-width grid gap-5 md:grid-cols-3 md:gap-7">
         <div className="space-y-3">
           <Logo height="h-8.5" />
           <p className="text-sm text-pretty">
@@ -20,21 +20,21 @@ export function Footer() {
           </p>
         </div>
 
-        <nav
-          aria-label="Footer"
-          className="grid grid-cols-2 gap-5 md:col-span-2"
-        >
-          <div>
-            <InfoLinks className={linkStyle} />
-          </div>
-          <div>
-            <a href="/size-guide" className={linkStyle}>
-              Size guide
-            </a>
-            <a href="/offers" className={linkStyle}>
-              Offers
-            </a>
-          </div>
+        <nav aria-label="Footer">
+          {/* The router doesn't scroll if this page is already open. */}
+          <Link
+            to="/about"
+            className={linkStyle}
+            onClick={() => window.scrollTo(0, 0)}
+          >
+            About
+          </Link>
+          <a href="/size-guide" className={linkStyle}>
+            Size guide
+          </a>
+          <a href="/offers" className={linkStyle}>
+            Offers
+          </a>
         </nav>
 
         <div className="text-sm">
