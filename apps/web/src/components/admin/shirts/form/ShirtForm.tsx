@@ -116,6 +116,10 @@ export function ShirtForm({ shirt }: { shirt?: AdminShirt }) {
           onChoose={(file) =>
             setNewPhoto({ file, url: URL.createObjectURL(file) })
           }
+          onRemove={() => {
+            setNewPhoto(undefined);
+            change({ photoId: null });
+          }}
         />
         {saveMutation.isError && (
           <p role="alert" className="text-[15px] font-semibold text-error">

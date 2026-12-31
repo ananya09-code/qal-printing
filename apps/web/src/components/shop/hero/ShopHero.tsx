@@ -1,11 +1,16 @@
+import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import goldWall from "../../../assets/gold-wall.webp";
+import { shopShirtsQuery } from "../../../lib/shirts";
 import { buttonStyles } from "../../buttonStyles";
 import { ShirtPhoto } from "../../ShirtPhoto";
 
 const buttonSize = "min-h-12.5 px-5.5";
 
 export function ShopHero() {
+  const { data: shirts } = useQuery(shopShirtsQuery);
+  const firstShirt = shirts?.[0];
+
   return (
     <section
       className="bg-size-[auto_100%] bg-center bg-no-repeat pt-[31cqw] pb-[40cqw] text-ink md:bg-size-[100%_100%] md:pt-32.5 md:pb-41"
@@ -22,13 +27,15 @@ export function ShopHero() {
             Heavy oversized tee, black or white. 1,200 ETB with your print.
           </p>
           <div className="flex flex-wrap gap-3">
-            <Link
-              to="/shirts/$slug"
-              params={{ slug: "oversized-tee" }}
-              className={`${buttonStyles.ink} ${buttonSize}`}
-            >
-              See the shirt
-            </Link>
+            {firstShirt && (
+              <Link
+                to="/shirts/$slug"
+                params={{ slug: firstShirt.slug }}
+                className={`${buttonStyles.ink} ${buttonSize}`}
+              >
+                See the shirt
+              </Link>
+            )}
             <a
               href="/create"
               className={`${buttonStyles.inkOutline} ${buttonSize}`}

@@ -43,3 +43,11 @@ export async function readFile(fileKey: string) {
   }
   return res.body;
 }
+
+export async function deleteFile(fileKey: string) {
+  const { client, bucketUrl } = connect();
+  const res = await client.fetch(`${bucketUrl}/${fileKey}`, {
+    method: "DELETE",
+  });
+  if (!res.ok) throw new Error(`R2 kept the file: ${await res.text()}`);
+}
