@@ -115,7 +115,9 @@ request gets its own preview link, and merging to `main` updates the live site.
 - **Merging runs migrations on the live database**, so check any that delete or
   rename something in the PR's preview first.
 - **New environment variables:** add them in Vercel under **Settings >
-  Environment Variables**, for both Production and Preview.
+  Environment Variables**, for both Production and Preview. A new or changed
+  value, such as `TELEBIRR_NAME`, `TELEBIRR_NUMBER` or `LINKS_ET_API_KEY`, only
+  works after the next deployment.
 - **pnpm version:** Vercel needs `ENABLE_EXPERIMENTAL_COREPACK=1` to use the
   version in `package.json`. Its default can't read our lockfile.
 
