@@ -12,6 +12,7 @@ const dailyPages: Page[] = [
   { to: "/admin/shirts", label: "Shirts" },
 ];
 const otherPages: Page[] = [
+  { to: "/admin/sales", label: "Sales" },
   { to: "/admin/prices", label: "Prices" },
   { to: "/admin/sizes", label: "Sizes" },
   { to: "/admin/customers", label: "Customers" },
