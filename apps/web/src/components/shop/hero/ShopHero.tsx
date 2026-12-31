@@ -36,12 +36,12 @@ export function ShopHero() {
                 See the shirt
               </Link>
             )}
-            <a
-              href="/create"
+            <Link
+              to="/create"
               className={`${buttonStyles.inkOutline} ${buttonSize}`}
             >
               Start from blank
-            </a>
+            </Link>
           </div>
         </div>
 

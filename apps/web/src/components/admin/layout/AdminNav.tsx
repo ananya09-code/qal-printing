@@ -1,7 +1,8 @@
 import { Link, type LinkProps } from "@tanstack/react-router";
 
-// Add Orders, Offers and Settings here when their pages exist.
+// Add Offers and Settings here when their pages exist.
 const pages: { to: LinkProps["to"]; label: string }[] = [
+  { to: "/admin/orders", label: "Orders" },
   { to: "/admin/shirts", label: "Shirts" },
   { to: "/admin/sizes", label: "Sizes" },
 ];

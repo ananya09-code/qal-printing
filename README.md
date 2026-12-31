@@ -28,6 +28,25 @@ pnpm dev
 
 Open http://localhost:5173. The API runs on http://localhost:3000.
 
+## Customer pictures
+
+Customers' pictures are too big to go through Vercel, so the browser sends them
+straight to R2 with a link from the API. R2 only accepts that if the bucket
+allows it. Do this once: in Cloudflare, open the bucket's **Settings > CORS
+Policy**, and add:
+
+```json
+[
+  {
+    "AllowedOrigins": ["*"],
+    "AllowedMethods": ["PUT"],
+    "AllowedHeaders": ["content-type"]
+  }
+]
+```
+
+The bucket stays private. Each link works for one file, for ten minutes.
+
 ## The owner's login
 
 Run this once, and type the owner's email and a new password of at least 12

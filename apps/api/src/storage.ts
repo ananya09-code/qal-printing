@@ -51,3 +51,63 @@ export async function deleteFile(fileKey: string) {
   });
   if (!res.ok) throw new Error(`R2 kept the file: ${await res.text()}`);
 }
+
+// Vercel refuses requests over 4.5 MB, so big pictures don't go through the
+// API. The browser sends them straight to R2 with a link that works for ten
+// minutes, for this one file, and only with this exact type and size.
+export async function createUploadLink(
+  fileKey: string,
+  fileType: string,
+  sizeBytes: number,
+) {
+  const { client, bucketUrl } = connect();
+  const request = await client.sign(
+    `${bucketUrl}/${fileKey}?X-Amz-Expires=600`,
+    {
+      method: "PUT",
+      headers: {
+        "Content-Type": fileType,
+        "Content-Length": String(sizeBytes),
+      },
+      aws: { signQuery: true, allHeaders: true },
+    },
+  );
+  return request.url;
+}
+
+// A link to a private file that works for five minutes.
+// With a downloadName, the browser saves the file instead of opening it.
+export async function createReadLink(fileKey: string, downloadName?: string) {
+  const { client, bucketUrl } = connect();
+  const url = new URL(`${bucketUrl}/${fileKey}`);
+  url.searchParams.set("X-Amz-Expires", "300");
+  if (downloadName) {
+    url.searchParams.set(
+      "response-content-disposition",
+      `attachment; filename="${downloadName}"`,
+    );
+  }
+  const request = await client.sign(url, { aws: { signQuery: true } });
+  return request.url;
+}
+
+// Reads the start of a file to see what it really is, whatever it was called.
+// Answers null if there is no such file, or it is not a PNG or a JPG.
+export async function inspectPicture(fileKey: string) {
+  const { client, bucketUrl } = connect();
+  const res = await client.fetch(`${bucketUrl}/${fileKey}`, {
+    headers: { Range: "bytes=0-7" },
+  });
+  if (res.status === 404 || res.status === 416) return null;
+  if (!res.ok) throw new Error(`R2 could not send it: ${await res.text()}`);
+
+  const start = Buffer.from(await res.arrayBuffer()).toString("hex");
+  const fileType = start.startsWith("89504e470d0a1a0a")
+    ? "image/png"
+    : start.startsWith("ffd8ff")
+      ? "image/jpeg"
+      : null;
+  // Looks like "bytes 0-7/123456". The last number is the whole file.
+  const sizeBytes = Number(res.headers.get("Content-Range")?.split("/")[1]);
+  return fileType && sizeBytes ? { fileType, sizeBytes } : null;
+}

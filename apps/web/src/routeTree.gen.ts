@@ -12,7 +12,9 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteRouteImport } from './routes/admin/route'
 import { Route as AdminSignInRouteImport } from './routes/admin-sign-in'
+import { Route as CreateRouteImport } from './routes/create'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
+import { Route as AdminOrdersRouteImport } from './routes/admin/orders'
 import { Route as AdminSizesRouteImport } from './routes/admin/sizes'
 import { Route as ShirtsIndexRouteImport } from './routes/shirts/index'
 import { Route as ShirtsSlugRouteImport } from './routes/shirts/$slug'
@@ -35,9 +37,19 @@ const AdminSignInRoute = AdminSignInRouteImport.update({
   path: '/admin-sign-in',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CreateRoute = CreateRouteImport.update({
+  id: '/create',
+  path: '/create',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminOrdersRoute = AdminOrdersRouteImport.update({
+  id: '/orders',
+  path: '/orders',
   getParentRoute: () => AdminRouteRoute,
 } as any)
 const AdminSizesRoute = AdminSizesRouteImport.update({
@@ -75,6 +87,8 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteRouteWithChildren
   '/admin-sign-in': typeof AdminSignInRoute
+  '/create': typeof CreateRoute
+  '/admin/orders': typeof AdminOrdersRoute
   '/admin/sizes': typeof AdminSizesRoute
   '/shirts/$slug': typeof ShirtsSlugRoute
   '/admin/': typeof AdminIndexRoute
@@ -86,6 +100,8 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin-sign-in': typeof AdminSignInRoute
+  '/create': typeof CreateRoute
+  '/admin/orders': typeof AdminOrdersRoute
   '/admin/sizes': typeof AdminSizesRoute
   '/shirts/$slug': typeof ShirtsSlugRoute
   '/admin': typeof AdminIndexRoute
@@ -99,6 +115,8 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteRouteWithChildren
   '/admin-sign-in': typeof AdminSignInRoute
+  '/create': typeof CreateRoute
+  '/admin/orders': typeof AdminOrdersRoute
   '/admin/sizes': typeof AdminSizesRoute
   '/shirts/$slug': typeof ShirtsSlugRoute
   '/admin/': typeof AdminIndexRoute
@@ -113,6 +131,8 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/admin-sign-in'
+    | '/create'
+    | '/admin/orders'
     | '/admin/sizes'
     | '/shirts/$slug'
     | '/admin/'
@@ -124,6 +144,8 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/admin-sign-in'
+    | '/create'
+    | '/admin/orders'
     | '/admin/sizes'
     | '/shirts/$slug'
     | '/admin'
@@ -136,6 +158,8 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/admin-sign-in'
+    | '/create'
+    | '/admin/orders'
     | '/admin/sizes'
     | '/shirts/$slug'
     | '/admin/'
@@ -149,6 +173,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRouteRoute: typeof AdminRouteRouteWithChildren
   AdminSignInRoute: typeof AdminSignInRoute
+  CreateRoute: typeof CreateRoute
   ShirtsSlugRoute: typeof ShirtsSlugRoute
   ShirtsIndexRoute: typeof ShirtsIndexRoute
 }
@@ -176,11 +201,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminSignInRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/create': {
+      id: '/create'
+      path: '/create'
+      fullPath: '/create'
+      preLoaderRoute: typeof CreateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/': {
       id: '/admin/'
       path: '/'
       fullPath: '/admin/'
       preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/orders': {
+      id: '/admin/orders'
+      path: '/orders'
+      fullPath: '/admin/orders'
+      preLoaderRoute: typeof AdminOrdersRouteImport
       parentRoute: typeof AdminRouteRoute
     }
     '/admin/sizes': {
@@ -229,6 +268,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AdminRouteRouteChildren {
+  AdminOrdersRoute: typeof AdminOrdersRoute
   AdminSizesRoute: typeof AdminSizesRoute
   AdminIndexRoute: typeof AdminIndexRoute
   AdminShirtsNewRoute: typeof AdminShirtsNewRoute
@@ -237,6 +277,7 @@ interface AdminRouteRouteChildren {
 }
 
 const AdminRouteRouteChildren: AdminRouteRouteChildren = {
+  AdminOrdersRoute: AdminOrdersRoute,
   AdminSizesRoute: AdminSizesRoute,
   AdminIndexRoute: AdminIndexRoute,
   AdminShirtsNewRoute: AdminShirtsNewRoute,
@@ -252,6 +293,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRouteRoute: AdminRouteRouteWithChildren,
   AdminSignInRoute: AdminSignInRoute,
+  CreateRoute: CreateRoute,
   ShirtsSlugRoute: ShirtsSlugRoute,
   ShirtsIndexRoute: ShirtsIndexRoute,
 }
