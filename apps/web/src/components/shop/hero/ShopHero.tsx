@@ -1,6 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import goldWall from "../../../assets/gold-wall.webp";
+import { formatPrice } from "../../../lib/formatPrice";
+import { pricesQuery } from "../../../lib/prices";
 import { shopShirtsQuery } from "../../../lib/shirts";
 import { buttonStyles } from "../../buttonStyles";
 import { ShirtPhoto } from "../../ShirtPhoto";
@@ -9,6 +11,7 @@ const buttonSize = "min-h-12.5 px-5.5";
 
 export function ShopHero() {
   const { data: shirts } = useQuery(shopShirtsQuery);
+  const { data: prices } = useQuery(pricesQuery);
   const firstShirt = shirts?.[0];
 
   return (
@@ -24,7 +27,8 @@ export function ShopHero() {
             Any word.
           </h1>
           <p className="text-[19px] font-semibold text-pretty">
-            Heavy oversized tee, black or white. 1,200 ETB with your print.
+            Heavy oversized tee, black or white.
+            {prices && ` ${formatPrice(prices.designPriceEtb)} with your print.`}
           </p>
           <div className="flex flex-wrap gap-3">
             {firstShirt && (

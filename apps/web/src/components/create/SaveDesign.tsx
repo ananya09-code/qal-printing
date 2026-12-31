@@ -2,16 +2,12 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { type RefObject, useState } from "react";
 import { isDesignLine, putDesignInCart, useCart } from "../../lib/cart";
-import { formatPrice } from "../../lib/formatPrice";
-import {
-  designPriceEtb,
-  saveDesign,
-  savedDesignQuery,
-} from "../../lib/savedDesigns";
+import { saveDesign, savedDesignQuery } from "../../lib/savedDesigns";
 import { buttonStyles } from "../buttonStyles";
 import { QuantityField } from "../order/QuantityField";
 import { findDesignProblem } from "./findDesignProblem";
 import { packDesign } from "./finishDesign";
+import { DesignPrice } from "./DesignPrice";
 import type { ShirtStage } from "./shirt-view/ShirtStage";
 import type { Design } from "./useDesign";
 
@@ -53,10 +49,7 @@ export function SaveDesign({ design, stageRef, editedId }: SaveDesignProps) {
   return (
     <section className="space-y-5">
       <QuantityField quantity={quantity} onChange={setQuantity} />
-      <p className="flex justify-between border-t border-line pt-4 text-xl font-extrabold">
-        <span>Total</span>
-        <span>{formatPrice(quantity * designPriceEtb)}</span>
-      </p>
+      <DesignPrice prints={design.state.prints} quantity={quantity} />
       {problem && <p className="font-semibold">{problem}</p>}
       {save.isError && (
         <p role="alert" className="text-[15px] font-semibold text-error">

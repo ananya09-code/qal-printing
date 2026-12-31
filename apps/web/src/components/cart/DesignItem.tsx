@@ -6,7 +6,7 @@ import {
   removeFromCart,
 } from "../../lib/cart";
 import { formatPrice } from "../../lib/formatPrice";
-import { designPriceEtb, type SavedDesign } from "../../lib/savedDesigns";
+import type { SavedDesign } from "../../lib/savedDesigns";
 import { QuantityField } from "../order/QuantityField";
 
 const linkStyle =
@@ -28,10 +28,13 @@ type DesignItemProps = {
   line: DesignLine;
   // Missing when this browser has deleted it
   design: SavedDesign | null;
+  // For all of them together
+  priceEtb: number;
   problem: string | null;
 };
 
-export function DesignItem({ line, design, problem }: DesignItemProps) {
+export function DesignItem(props: DesignItemProps) {
+  const { line, design, priceEtb, problem } = props;
   const preview = useFileLink(design?.preview.file);
 
   return (
@@ -51,7 +54,7 @@ export function DesignItem({ line, design, problem }: DesignItemProps) {
       <div className="space-y-3">
         <div className="flex flex-wrap justify-between gap-x-4 text-lg font-bold">
           <span>Your own design</span>
-          {design && <span>{formatPrice(line.quantity * designPriceEtb)}</span>}
+          {design && <span>{formatPrice(priceEtb)}</span>}
         </div>
         {design && (
           <p className="text-muted first-letter:uppercase">

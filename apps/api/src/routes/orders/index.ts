@@ -9,7 +9,8 @@ import { findAreaProblem } from "./findAreaProblem.ts";
 import { paymentRoutes } from "./payment.ts";
 import { readCart } from "./readCart.ts";
 import { listPictures, readPictures } from "./readPictures.ts";
-import { customShirt, saveDesigns } from "./saveDesigns.ts";
+import { priceDesigns } from "./priceDesigns.ts";
+import { saveDesigns } from "./saveDesigns.ts";
 
 export const orderRoutes = new Hono()
   .route("/", paymentRoutes)
@@ -28,10 +29,11 @@ export const orderRoutes = new Hono()
     const cart = await readCart(shirts);
     if ("error" in cart) return c.json({ error: cart.error }, 409);
 
-    const realTotalEtb = [
-      ...cart.items,
-      ...designs.map(({ quantity }) => ({ quantity, ...customShirt })),
-    ].reduce((sum, item) => sum + item.quantity * item.unitPriceEtb, 0);
+    const pricedDesigns = await priceDesigns(designs);
+    const realTotalEtb = [...cart.items, ...pricedDesigns].reduce(
+      (sum, item) => sum + item.quantity * item.unitPriceEtb,
+      0,
+    );
     if (realTotalEtb !== totalEtb) {
       const error =
         "A price has just changed. Wait a minute, then reload this page to see the new total.";
@@ -57,7 +59,9 @@ export const orderRoutes = new Hono()
           .insert(orderItems)
           .values(cart.items.map((item) => ({ ...item, orderId: order.id })));
       }
-      if (designs.length > 0) await saveDesigns(tx, order.id, designs, files);
+      if (pricedDesigns.length > 0) {
+        await saveDesigns(tx, order.id, pricedDesigns, files);
+      }
       return { id: order.id, orderNumber: order.orderNumber };
     });
 
