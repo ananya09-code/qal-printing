@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { formatOrderNumber } from "../../lib/orders";
 import { buttonStyles } from "../buttonStyles";
-import { TrackOrderNote } from "./TrackOrderNote";
+import { MyOrdersNote } from "./MyOrdersNote";
 
 type OrderSentProps = { title: string; orderNumber: number };
 
@@ -18,7 +18,7 @@ export function OrderSent({ title, orderNumber }: OrderSentProps) {
       <Link to="/shirts" className={`${buttonStyles.gold} min-h-12.5 px-5.5`}>
         Back to the shop
       </Link>
-      <TrackOrderNote />
+      <MyOrdersNote />
     </main>
   );
 }

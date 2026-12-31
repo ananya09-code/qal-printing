@@ -11,12 +11,15 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
-import { Route as AccountRouteImport } from './routes/account'
+import { Route as AccountRouteRouteImport } from './routes/account/route'
 import { Route as AdminRouteRouteImport } from './routes/admin/route'
 import { Route as AdminSignInRouteImport } from './routes/admin-sign-in'
 import { Route as CartRouteImport } from './routes/cart'
 import { Route as CreateRouteImport } from './routes/create'
 import { Route as SignInRouteImport } from './routes/sign-in'
+import { Route as SignUpRouteImport } from './routes/sign-up'
+import { Route as AccountIndexRouteImport } from './routes/account/index'
+import { Route as AccountDetailsRouteImport } from './routes/account/details'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AdminCustomersRouteImport } from './routes/admin/customers'
 import { Route as AdminOrdersRouteImport } from './routes/admin/orders'
@@ -38,7 +41,7 @@ const AboutRoute = AboutRouteImport.update({
   path: '/about',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AccountRoute = AccountRouteImport.update({
+const AccountRouteRoute = AccountRouteRouteImport.update({
   id: '/account',
   path: '/account',
   getParentRoute: () => rootRouteImport,
@@ -67,6 +70,21 @@ const SignInRoute = SignInRouteImport.update({
   id: '/sign-in',
   path: '/sign-in',
   getParentRoute: () => rootRouteImport,
+} as any)
+const SignUpRoute = SignUpRouteImport.update({
+  id: '/sign-up',
+  path: '/sign-up',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountIndexRoute = AccountIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AccountRouteRoute,
+} as any)
+const AccountDetailsRoute = AccountDetailsRouteImport.update({
+  id: '/details',
+  path: '/details',
+  getParentRoute: () => AccountRouteRoute,
 } as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
   id: '/',
@@ -121,18 +139,21 @@ const AdminShirtsSlugEditRoute = AdminShirtsSlugEditRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/account': typeof AccountRouteRouteWithChildren
   '/admin': typeof AdminRouteRouteWithChildren
   '/about': typeof AboutRoute
-  '/account': typeof AccountRoute
   '/admin-sign-in': typeof AdminSignInRoute
   '/cart': typeof CartRoute
   '/create': typeof CreateRoute
   '/sign-in': typeof SignInRoute
+  '/sign-up': typeof SignUpRoute
+  '/account/details': typeof AccountDetailsRoute
   '/admin/customers': typeof AdminCustomersRoute
   '/admin/orders': typeof AdminOrdersRoute
   '/admin/sizes': typeof AdminSizesRoute
   '/pay/$orderId': typeof PayOrderIdRoute
   '/shirts/$slug': typeof ShirtsSlugRoute
+  '/account/': typeof AccountIndexRoute
   '/admin/': typeof AdminIndexRoute
   '/shirts/': typeof ShirtsIndexRoute
   '/admin/shirts/new': typeof AdminShirtsNewRoute
@@ -142,16 +163,18 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/account': typeof AccountRoute
   '/admin-sign-in': typeof AdminSignInRoute
   '/cart': typeof CartRoute
   '/create': typeof CreateRoute
   '/sign-in': typeof SignInRoute
+  '/sign-up': typeof SignUpRoute
+  '/account/details': typeof AccountDetailsRoute
   '/admin/customers': typeof AdminCustomersRoute
   '/admin/orders': typeof AdminOrdersRoute
   '/admin/sizes': typeof AdminSizesRoute
   '/pay/$orderId': typeof PayOrderIdRoute
   '/shirts/$slug': typeof ShirtsSlugRoute
+  '/account': typeof AccountIndexRoute
   '/admin': typeof AdminIndexRoute
   '/shirts': typeof ShirtsIndexRoute
   '/admin/shirts/new': typeof AdminShirtsNewRoute
@@ -161,18 +184,21 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/account': typeof AccountRouteRouteWithChildren
   '/admin': typeof AdminRouteRouteWithChildren
   '/about': typeof AboutRoute
-  '/account': typeof AccountRoute
   '/admin-sign-in': typeof AdminSignInRoute
   '/cart': typeof CartRoute
   '/create': typeof CreateRoute
   '/sign-in': typeof SignInRoute
+  '/sign-up': typeof SignUpRoute
+  '/account/details': typeof AccountDetailsRoute
   '/admin/customers': typeof AdminCustomersRoute
   '/admin/orders': typeof AdminOrdersRoute
   '/admin/sizes': typeof AdminSizesRoute
   '/pay/$orderId': typeof PayOrderIdRoute
   '/shirts/$slug': typeof ShirtsSlugRoute
+  '/account/': typeof AccountIndexRoute
   '/admin/': typeof AdminIndexRoute
   '/shirts/': typeof ShirtsIndexRoute
   '/admin/shirts/new': typeof AdminShirtsNewRoute
@@ -183,18 +209,21 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/account'
     | '/admin'
     | '/about'
-    | '/account'
     | '/admin-sign-in'
     | '/cart'
     | '/create'
     | '/sign-in'
+    | '/sign-up'
+    | '/account/details'
     | '/admin/customers'
     | '/admin/orders'
     | '/admin/sizes'
     | '/pay/$orderId'
     | '/shirts/$slug'
+    | '/account/'
     | '/admin/'
     | '/shirts/'
     | '/admin/shirts/new'
@@ -204,16 +233,18 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/about'
-    | '/account'
     | '/admin-sign-in'
     | '/cart'
     | '/create'
     | '/sign-in'
+    | '/sign-up'
+    | '/account/details'
     | '/admin/customers'
     | '/admin/orders'
     | '/admin/sizes'
     | '/pay/$orderId'
     | '/shirts/$slug'
+    | '/account'
     | '/admin'
     | '/shirts'
     | '/admin/shirts/new'
@@ -222,18 +253,21 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/account'
     | '/admin'
     | '/about'
-    | '/account'
     | '/admin-sign-in'
     | '/cart'
     | '/create'
     | '/sign-in'
+    | '/sign-up'
+    | '/account/details'
     | '/admin/customers'
     | '/admin/orders'
     | '/admin/sizes'
     | '/pay/$orderId'
     | '/shirts/$slug'
+    | '/account/'
     | '/admin/'
     | '/shirts/'
     | '/admin/shirts/new'
@@ -243,13 +277,14 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AccountRouteRoute: typeof AccountRouteRouteWithChildren
   AdminRouteRoute: typeof AdminRouteRouteWithChildren
   AboutRoute: typeof AboutRoute
-  AccountRoute: typeof AccountRoute
   AdminSignInRoute: typeof AdminSignInRoute
   CartRoute: typeof CartRoute
   CreateRoute: typeof CreateRoute
   SignInRoute: typeof SignInRoute
+  SignUpRoute: typeof SignUpRoute
   PayOrderIdRoute: typeof PayOrderIdRoute
   ShirtsSlugRoute: typeof ShirtsSlugRoute
   ShirtsIndexRoute: typeof ShirtsIndexRoute
@@ -275,7 +310,7 @@ declare module '@tanstack/react-router' {
       id: '/account'
       path: '/account'
       fullPath: '/account'
-      preLoaderRoute: typeof AccountRouteImport
+      preLoaderRoute: typeof AccountRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin': {
@@ -312,6 +347,27 @@ declare module '@tanstack/react-router' {
       fullPath: '/sign-in'
       preLoaderRoute: typeof SignInRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/sign-up': {
+      id: '/sign-up'
+      path: '/sign-up'
+      fullPath: '/sign-up'
+      preLoaderRoute: typeof SignUpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/account/': {
+      id: '/account/'
+      path: '/'
+      fullPath: '/account/'
+      preLoaderRoute: typeof AccountIndexRouteImport
+      parentRoute: typeof AccountRouteRoute
+    }
+    '/account/details': {
+      id: '/account/details'
+      path: '/details'
+      fullPath: '/account/details'
+      preLoaderRoute: typeof AccountDetailsRouteImport
+      parentRoute: typeof AccountRouteRoute
     }
     '/admin/': {
       id: '/admin/'
@@ -386,6 +442,20 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AccountRouteRouteChildren {
+  AccountDetailsRoute: typeof AccountDetailsRoute
+  AccountIndexRoute: typeof AccountIndexRoute
+}
+
+const AccountRouteRouteChildren: AccountRouteRouteChildren = {
+  AccountDetailsRoute: AccountDetailsRoute,
+  AccountIndexRoute: AccountIndexRoute,
+}
+
+const AccountRouteRouteWithChildren = AccountRouteRoute._addFileChildren(
+  AccountRouteRouteChildren,
+)
+
 interface AdminRouteRouteChildren {
   AdminCustomersRoute: typeof AdminCustomersRoute
   AdminOrdersRoute: typeof AdminOrdersRoute
@@ -412,13 +482,14 @@ const AdminRouteRouteWithChildren = AdminRouteRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AccountRouteRoute: AccountRouteRouteWithChildren,
   AdminRouteRoute: AdminRouteRouteWithChildren,
   AboutRoute: AboutRoute,
-  AccountRoute: AccountRoute,
   AdminSignInRoute: AdminSignInRoute,
   CartRoute: CartRoute,
   CreateRoute: CreateRoute,
   SignInRoute: SignInRoute,
+  SignUpRoute: SignUpRoute,
   PayOrderIdRoute: PayOrderIdRoute,
   ShirtsSlugRoute: ShirtsSlugRoute,
   ShirtsIndexRoute: ShirtsIndexRoute,

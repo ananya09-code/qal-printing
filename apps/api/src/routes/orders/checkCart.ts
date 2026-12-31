@@ -1,5 +1,5 @@
 import { validator } from "hono/validator";
-import { checkCustomer } from "./checkCustomer.ts";
+import { readText } from "../account/readDetails.ts";
 import { checkDesign, type SentDesign } from "./checkDesign.ts";
 import { checkShirtChoice } from "./checkShirtChoice.ts";
 
@@ -15,9 +15,6 @@ const maxDesigns = 10;
 const uuid = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 
 export const checkCart = validator("json", (body, c) => {
-  const checked = checkCustomer(body?.customer);
-  if ("error" in checked) return c.json({ error: checked.error }, 400);
-
   const sent: any[] = Array.isArray(body?.shirts) ? body.shirts : [];
   const sentDesigns: any[] = Array.isArray(body?.designs) ? body.designs : [];
   const lineCount = sent.length + sentDesigns.length;
@@ -49,7 +46,7 @@ export const checkCart = validator("json", (body, c) => {
   }
 
   return {
-    customer: checked.customer,
+    note: readText(body?.note, 1000) || null,
     shirts: cart,
     designs,
     // Only compared with the real total. It never decides what is charged.

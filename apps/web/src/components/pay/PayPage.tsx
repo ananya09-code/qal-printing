@@ -2,7 +2,7 @@ import { formatPrice } from "../../lib/formatPrice";
 import { formatOrderNumber } from "../../lib/orders";
 import type { PaymentPageData } from "../../lib/payments";
 import { OrderSent } from "../order/OrderSent";
-import { TrackOrderNote } from "../order/TrackOrderNote";
+import { MyOrdersNote } from "../order/MyOrdersNote";
 import { PayTo } from "./PayTo";
 import { ReceiptForm } from "./ReceiptForm";
 
@@ -64,7 +64,7 @@ export function PayPage({ orderId, page }: PayPageProps) {
         Paying later? Save this page's link, and open it again when you have
         paid.
       </p>
-      <TrackOrderNote />
+      <MyOrdersNote />
     </main>
   );
 }

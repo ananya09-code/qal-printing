@@ -4,10 +4,10 @@ import type { CookieOptions } from "hono/utils/cookie";
 import { sessionSeconds } from "./sessions.ts";
 
 // Not the owner's cookie: this one never opens anything under /api/admin.
-const name = "qal_customer";
+const name = "qal_account";
 
 const options: CookieOptions = {
-  path: "/api/account",
+  path: "/api", // orders need it too
   httpOnly: true, // JavaScript in the page can't read it
   secure: true, // sent over HTTPS only. Browsers also allow localhost
   sameSite: "Strict", // other websites can't use it
