@@ -23,7 +23,7 @@ const startPlacement: Placement = {
   rotationDegrees: 0,
 };
 
-const emptyDesign: DesignState = {
+export const emptyDesign: DesignState = {
   color: "black",
   size: "L",
   prints: { front: [], back: [] },
@@ -41,12 +41,8 @@ const fitAll = (prints: Print[], area: AreaShape) =>
   }));
 
 // Everything the customer has chosen for the shirt
-export function useDesign() {
-  const [history, dispatch] = useReducer(
-    changeHistory,
-    emptyDesign,
-    startHistory,
-  );
+export function useDesign(start: DesignState) {
+  const [history, dispatch] = useReducer(changeHistory, start, startHistory);
   const { color, size, prints } = history.now;
   const [side, setSide] = useState<Side>("front");
   const [selectedId, setSelectedId] = useState<string>();
@@ -118,6 +114,8 @@ export function useDesign() {
   }
 
   return {
+    // As the customer placed the pictures, before they are made to fit
+    state: history.now,
     look,
     size,
     areas,

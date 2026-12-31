@@ -1,5 +1,3 @@
-import { validator } from "hono/validator";
-import { checkCustomer } from "./checkCustomer.ts";
 import { checkShirtChoice } from "./checkShirtChoice.ts";
 
 // A picture the browser has already put in storage
@@ -24,6 +22,16 @@ export type SentPrint = {
   // The print area the customer saw, in cm
   areaWidthCm: number;
   areaHeightCm: number;
+};
+
+// A shirt with the customer's own pictures
+export type SentDesign = {
+  color: string;
+  size: string;
+  quantity: number;
+  // The finished shirt, as the customer saw it
+  preview: SentPicture;
+  prints: SentPrint[];
 };
 
 const maxPicturesOnSide = 5;
@@ -80,22 +88,16 @@ function readPrints(sent: any): SentPrint[] | null {
   return places.size === sent.length ? prints : null;
 }
 
-export const checkOrder = validator("json", (body, c) => {
-  const checked = checkCustomer(body?.customer);
-  if ("error" in checked) return c.json({ error: checked.error }, 400);
+// Checks a shirt with the customer's own pictures. The body can be anything
+// until then. Answers the design, or what is wrong in words for the customer.
+export function checkDesign(sent: any) {
+  const picked = checkShirtChoice(sent);
+  if ("error" in picked) return { error: picked.error };
 
-  const picked = checkShirtChoice(body?.shirt);
-  if ("error" in picked) return c.json({ error: picked.error }, 400);
-
-  const prints = readPrints(body?.prints);
-  const preview = readPicture(body?.preview);
+  const prints = readPrints(sent?.prints);
+  const preview = readPicture(sent?.preview);
   if (!preview || !prints || prints.length === 0) {
-    return c.json({ error: "Put a picture on the shirt first." }, 400);
+    return { error: "Put a picture on the shirt first." };
   }
-  return {
-    customer: checked.customer,
-    shirt: picked.choice,
-    preview,
-    prints,
-  };
-});
+  return { design: { ...picked.choice, preview, prints } };
+}

@@ -1,6 +1,14 @@
 import { inspectPicture } from "../../storage.ts";
-import type { SentPicture } from "./checkOrder.ts";
+import type { SentDesign, SentPicture } from "./checkDesign.ts";
 import { maxPictureBytes } from "./checkUpload.ts";
+
+// Every file that belongs to a design
+export const listPictures = ({ preview, prints }: SentDesign) => [
+  preview,
+  ...prints.flatMap(({ picture, original }) =>
+    original ? [picture, original] : [picture],
+  ),
+];
 
 // Turns the pictures the browser put in storage into rows for the database.
 // The type and size come from the files, because a browser can say anything.
@@ -21,3 +29,7 @@ export async function readPictures(sent: SentPicture[]) {
     .filter((file) => file.sizeBytes <= maxPictureBytes);
   return good.length === unique.length ? good : null;
 }
+
+export type PictureFiles = NonNullable<
+  Awaited<ReturnType<typeof readPictures>>
+>;

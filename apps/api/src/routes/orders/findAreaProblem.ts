@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { db } from "../../db/client.ts";
 import { printAreas } from "../../db/schema.ts";
-import type { SentPrint } from "./checkOrder.ts";
+import type { SentPrint } from "./checkDesign.ts";
 
 // Browsers round differently, so a print may be over by this much.
 const allowedCm = 0.1;

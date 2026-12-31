@@ -1,5 +1,6 @@
 import { validator } from "hono/validator";
 import { checkCustomer } from "./checkCustomer.ts";
+import { checkDesign, type SentDesign } from "./checkDesign.ts";
 import { checkShirtChoice } from "./checkShirtChoice.ts";
 
 export type CartShirt = {
@@ -10,6 +11,7 @@ export type CartShirt = {
 };
 
 const maxLines = 30;
+const maxDesigns = 10;
 const uuid = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 
 export const checkCart = validator("json", (body, c) => {
@@ -17,8 +19,14 @@ export const checkCart = validator("json", (body, c) => {
   if ("error" in checked) return c.json({ error: checked.error }, 400);
 
   const sent: any[] = Array.isArray(body?.shirts) ? body.shirts : [];
-  if (sent.length === 0) return c.json({ error: "Your cart is empty." }, 400);
-  if (sent.length > maxLines) {
+  const sentDesigns: any[] = Array.isArray(body?.designs) ? body.designs : [];
+  const lineCount = sent.length + sentDesigns.length;
+  if (lineCount === 0) return c.json({ error: "Your cart is empty." }, 400);
+  if (sentDesigns.length > maxDesigns) {
+    const error = `Order up to ${maxDesigns} of your own designs at a time.`;
+    return c.json({ error }, 400);
+  }
+  if (lineCount > maxLines) {
     const error = `Order up to ${maxLines} different shirts at a time.`;
     return c.json({ error }, 400);
   }
@@ -33,9 +41,17 @@ export const checkCart = validator("json", (body, c) => {
     cart.push({ shirtId, ...picked.choice });
   }
 
+  const designs: SentDesign[] = [];
+  for (const sentDesign of sentDesigns) {
+    const checked = checkDesign(sentDesign);
+    if ("error" in checked) return c.json({ error: checked.error }, 400);
+    designs.push(checked.design);
+  }
+
   return {
     customer: checked.customer,
     shirts: cart,
+    designs,
     // Only compared with the real total. It never decides what is charged.
     totalEtb: Number(body?.totalEtb),
   };
