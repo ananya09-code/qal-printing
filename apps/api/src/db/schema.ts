@@ -109,6 +109,8 @@ export const orders = pgTable("orders", {
     .unique()
     .generatedAlwaysAsIdentity({ startWith: 1001 }),
   status: orderStatus().notNull().default("placed"),
+  // Customers pay the owner directly, before or after delivery
+  isPaid: boolean("is_paid").notNull().default(false),
   customerName: text("customer_name").notNull(),
   // Always saved as +251…, so order tracking can match it
   phone: text().notNull(),

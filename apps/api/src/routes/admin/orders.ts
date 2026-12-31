@@ -8,17 +8,21 @@ import {
   pictures,
 } from "../../db/schema.ts";
 import { createReadLink } from "../../storage.ts";
+import { checkOrderChange } from "./checkOrderChange.ts";
 
-const newestOrders = 100;
+const mostOrders = 300;
+const isFinished = inArray(orders.status, ["delivered", "cancelled"]);
 
 export const adminOrderRoutes = new Hono()
-  // Each order with its shirts, and each shirt with its prints.
+  // Each order with its shirts, and each shirt with its prints. If there are too
+  // many, the oldest finished ones are left out first.
   .get("/", async (c) => {
     const orderRows = await db
       .select()
       .from(orders)
-      .orderBy(desc(orders.orderNumber))
-      .limit(newestOrders);
+      .orderBy(isFinished, desc(orders.orderNumber))
+      .limit(mostOrders);
+    orderRows.sort((a, b) => b.orderNumber - a.orderNumber);
     const itemRows = await db
       .select()
       .from(orderItems)
@@ -56,6 +60,16 @@ export const adminOrderRoutes = new Hono()
         })),
     }));
     return c.json(list, 200);
+  })
+  .patch("/:id{[0-9a-f-]{36}}", checkOrderChange, async (c) => {
+    const [order] = await db
+      .update(orders)
+      .set(c.req.valid("json"))
+      .where(eq(orders.id, c.req.param("id")))
+      .returning({ status: orders.status, isPaid: orders.isPaid });
+
+    if (!order) return c.json({ error: "Order not found." }, 404);
+    return c.json(order, 200);
   })
   // The finished shirt, as the customer saw it
   .get("/previews/:itemId{[0-9a-f-]{36}}", async (c) => {
