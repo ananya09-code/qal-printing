@@ -87,7 +87,8 @@ characters:
 pnpm db:create-admin
 ```
 
-The owner then signs in at http://localhost:5173/admin. Only a hash of the
+The owner then signs in at http://localhost:5173/admin, which opens the Today page:
+who to call, what to print and what to deliver. Only a hash of the
 password is saved. If the password is forgotten, run the command again with the
 same email. That sets a new one and signs out every browser.
 

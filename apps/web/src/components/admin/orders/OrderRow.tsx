@@ -23,7 +23,10 @@ export function OrderRow(props: { order: AdminOrder; isOpen: boolean }) {
   const [firstItem] = order.items;
 
   return (
-    <li className="border-b border-line">
+    <li
+      id={formatOrderNumber(order.orderNumber)}
+      className="border-b border-line"
+    >
       <Link
         to="/admin/orders"
         search={({ status }) => ({
