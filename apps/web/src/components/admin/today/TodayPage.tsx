@@ -71,6 +71,9 @@ export function TodayPage() {
           orders={orders}
           now={now}
           onPaid={(order) => change.mutate({ order, change: { isPaid: true } })}
+          onRefused={(order) =>
+            change.mutate({ order, change: { isPaymentRefused: true } })
+          }
         />
 
         <div className="grid gap-9 lg:grid-cols-2">

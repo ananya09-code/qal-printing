@@ -7,7 +7,7 @@ import {
 } from "../../lib/payments";
 import { buttonStyles } from "../buttonStyles";
 import { TextField } from "../TextField";
-import { customerPaymentTexts } from "./customerPaymentTexts";
+import { customerPaymentTexts, refusedPaymentText } from "./customerPaymentTexts";
 
 type ReceiptFormProps = {
   orderId: string;
@@ -37,7 +37,11 @@ export function ReceiptForm({ orderId, payment }: ReceiptFormProps) {
       {payment?.problem && !sendMutation.isPending && (
         <div role="status" className="space-y-1 rounded-md bg-charcoal p-4">
           <p className="font-bold">We got {payment.receiptNo}</p>
-          <p>{customerPaymentTexts[payment.problem]}</p>
+          <p>
+            {payment.isRefused
+              ? refusedPaymentText
+              : customerPaymentTexts[payment.problem]}
+          </p>
         </div>
       )}
       <TextField

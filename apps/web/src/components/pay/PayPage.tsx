@@ -3,6 +3,7 @@ import { formatOrderNumber } from "../../lib/orders";
 import type { PaymentPageData } from "../../lib/payments";
 import { OrderSent } from "../order/OrderSent";
 import { MyOrdersNote } from "../order/MyOrdersNote";
+import { AddPaymentPicture } from "./AddPaymentPicture";
 import { PayTo } from "./PayTo";
 import { ReceiptForm } from "./ReceiptForm";
 
@@ -58,6 +59,7 @@ export function PayPage({ orderId, page }: PayPageProps) {
           2. Tell us the transaction number
         </h2>
         <ReceiptForm orderId={orderId} payment={payment} />
+        {payment?.problem && <AddPaymentPicture orderId={orderId} page={page} />}
       </section>
 
       <p className="text-sm text-muted">

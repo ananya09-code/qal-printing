@@ -64,6 +64,13 @@
       "when": 1798735401508,
       "tag": "0008_customer_sign_up",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798737836619,
+      "tag": "0009_payment_pictures",
+      "breakpoints": true
     }
   ]
 }

@@ -44,16 +44,24 @@ export async function savePayment(
       .limit(1);
 
     const [before] = await tx
-      .select({ receiptNo: payments.receiptNo, problem: payments.problem })
+      .select({
+        receiptNo: payments.receiptNo,
+        problem: payments.problem,
+        isRefused: payments.isRefused,
+      })
       .from(payments)
       .where(eq(payments.orderId, orderId));
 
     const problem = usedBy ? "already_used" : checked.problem;
+    const isKnown =
+      before?.receiptNo === receiptNo && before.problem === problem;
     const payment = {
       receiptNo,
       paidEtb,
       problem,
       isConfirmed: problem === null,
+      // The owner looks again only if something is new.
+      isRefused: isKnown && before.isRefused,
       createdAt: new Date(),
     };
     await tx
@@ -68,8 +76,6 @@ export async function savePayment(
         .where(eq(orders.id, orderId));
     }
 
-    const isKnown =
-      before?.receiptNo === receiptNo && before.problem === problem;
     return isKnown ? null : { problem, paidEtb };
   });
 }

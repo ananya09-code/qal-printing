@@ -61,6 +61,12 @@ the owner got the money, and marks the order as paid. It needs three values:
 An order is only marked as paid if the receiver, the exact amount and the date
 fit, and the receipt wasn't used before. Each order gets five automatic checks.
 
+If the check fails, the customer can add up to three screenshots or receipts (PNG,
+JPG, WebP or PDF, up to 10 MB). They never mark an order as paid, because they are
+easy to fake: the owner looks, then marks the order as paid or presses **I didn't
+get it**. The files show names and accounts, so they stay private in R2 under
+`payment-pictures/`, and only the signed-in owner can open them.
+
 ## Telegram alerts
 
 The owner gets a Telegram message for each new order and each payment, with a

@@ -90,3 +90,20 @@ export function alertPayment(
       ];
   send(lines, orderNumber);
 }
+
+// The picture itself is never sent to Telegram, because it shows names and
+// accounts.
+export function alertPaymentPicture(
+  order: { orderNumber: number; totalEtb: number },
+  problem: PaymentProblem | null,
+) {
+  const { orderNumber, totalEtb } = order;
+  const lines = [
+    `📎 <b>QAL-${orderNumber}: the customer added a payment picture</b>`,
+    ...(problem ? [problemTexts[problem]] : []),
+    `Order total: ${formatPrice(totalEtb)}`,
+    "",
+    "Pictures can be fake. Look for the money in your Telebirr app before you mark the order as paid.",
+  ];
+  send(lines, orderNumber);
+}

@@ -20,3 +20,7 @@ export const customerPaymentTexts: Record<PaymentProblem, string> = {
   already_used:
     "This number was already used for another order. Send the number of the payment for this order.",
 };
+
+// What the customer reads after the owner looked and found nothing
+export const refusedPaymentText =
+  "We looked, but we did not get this payment. Check the Telebirr number above, then send the right transaction number.";

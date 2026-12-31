@@ -91,23 +91,36 @@ export async function createReadLink(fileKey: string, downloadName?: string) {
   return request.url;
 }
 
+// What the first bytes of each kind of file look like, in hex
+const fileStarts = [
+  { fileType: "image/png", start: /^89504e470d0a1a0a/ },
+  { fileType: "image/jpeg", start: /^ffd8ff/ },
+  // "RIFF", four bytes for the size, "WEBP"
+  { fileType: "image/webp", start: /^52494646.{8}57454250/ },
+  { fileType: "application/pdf", start: /^255044462d/ },
+];
+
 // Reads the start of a file to see what it really is, whatever it was called.
-// Answers null if there is no such file, or it is not a PNG or a JPG.
-export async function inspectPicture(fileKey: string) {
+// Answers null if there is no such file, or it is another kind of file.
+export async function inspectFile(fileKey: string) {
   const { client, bucketUrl } = connect();
   const res = await client.fetch(`${bucketUrl}/${fileKey}`, {
-    headers: { Range: "bytes=0-7" },
+    headers: { Range: "bytes=0-11" },
   });
   if (res.status === 404 || res.status === 416) return null;
   if (!res.ok) throw new Error(`R2 could not send it: ${await res.text()}`);
 
   const start = Buffer.from(await res.arrayBuffer()).toString("hex");
-  const fileType = start.startsWith("89504e470d0a1a0a")
-    ? "image/png"
-    : start.startsWith("ffd8ff")
-      ? "image/jpeg"
-      : null;
-  // Looks like "bytes 0-7/123456". The last number is the whole file.
+  const fileType = fileStarts.find((known) => known.start.test(start))?.fileType;
+  // Looks like "bytes 0-11/123456". The last number is the whole file.
   const sizeBytes = Number(res.headers.get("Content-Range")?.split("/")[1]);
   return fileType && sizeBytes ? { fileType, sizeBytes } : null;
+}
+
+// Pictures to print can only be a PNG or a JPG. Answers null for anything else.
+export async function inspectPicture(fileKey: string) {
+  const file = await inspectFile(fileKey);
+  const isPrintable =
+    file?.fileType === "image/png" || file?.fileType === "image/jpeg";
+  return isPrintable ? file : null;
 }

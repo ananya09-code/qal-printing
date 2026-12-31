@@ -2,6 +2,7 @@ import { type AdminOrder, orderTotals } from "../../../lib/adminOrders";
 import { formatPrice } from "../../../lib/formatPrice";
 import { formatOrderNumber } from "../../../lib/orders";
 import type { PaymentProblem } from "../../../lib/payments";
+import { PaymentPictures } from "./PaymentPictures";
 
 // What the owner reads when a payment wasn't confirmed by itself
 const ownerPaymentTexts: Record<PaymentProblem, string> = {
@@ -23,7 +24,7 @@ type OrderPaymentProps = {
 
 // The Telebirr payment that the customer says they made
 export function OrderPayment({ order, payment }: OrderPaymentProps) {
-  const { receiptNo, problem, paidEtb, alsoOn } = payment;
+  const { receiptNo, problem, paidEtb, alsoOn, pictures, isRefused } = payment;
 
   return (
     <div className="space-y-1 border-t border-line pt-4 wrap-anywhere">
@@ -45,10 +46,15 @@ export function OrderPayment({ order, payment }: OrderPaymentProps) {
           order.
         </p>
       )}
+      {pictures.length > 0 && <PaymentPictures pictures={pictures} />}
       {problem && !order.isPaid && (
         <p className="font-semibold">
-          Look for this number in your Telebirr app before you mark the order as
-          paid.
+          {isRefused
+            ? "You said that you didn't get this money. The customer sees that on their payment page."
+            : "Look for this number in your Telebirr app before you mark the order as paid."}
+          {!isRefused &&
+            pictures.length > 0 &&
+            " A picture is not enough, because it can be fake."}
         </p>
       )}
     </div>
