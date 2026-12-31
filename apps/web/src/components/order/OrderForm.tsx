@@ -1,8 +1,11 @@
-import { useMutation } from "@tanstack/react-query";
-import { type FormEvent, type ReactNode, useState } from "react";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { type FormEvent, type ReactNode, useEffect, useState } from "react";
+import { accountQuery, formatPhone } from "../../lib/account";
 import { formatPrice } from "../../lib/formatPrice";
 import type { CustomerDetails } from "../../lib/orders";
+import { readDetails, rememberDetails } from "../../lib/savedDetails";
 import { buttonStyles } from "../buttonStyles";
+import { PhoneField } from "../PhoneField";
 import { TextField } from "../TextField";
 import { subCities } from "./subCities";
 
@@ -30,13 +33,33 @@ type OrderFormProps = {
 export function OrderForm(props: OrderFormProps) {
   const { problem, totalEtb, sendingText, send, onSent, children } = props;
   const [details, setDetails] = useState(noDetails);
+  const { data: account } = useQuery(accountQuery);
+  const phone = account?.phone;
+
+  // Fills in what a signed-in customer hasn't typed yet. The name and address
+  // come from this browser, never from the API, because anyone can sign in with
+  // someone else's number.
+  useEffect(() => {
+    if (!phone) return;
+    const saved = readDetails();
+    setDetails((typed) => ({
+      ...typed,
+      customerName: typed.customerName || saved.customerName,
+      phone: typed.phone || formatPhone(phone),
+      subCity: typed.subCity || saved.subCity,
+      landmark: typed.landmark || saved.landmark,
+    }));
+  }, [phone]);
 
   const change = (changes: Partial<CustomerDetails>) =>
     setDetails({ ...details, ...changes });
 
   const sendMutation = useMutation({
     mutationFn: () => send(details),
-    onSuccess: onSent,
+    onSuccess: (orderId) => {
+      if (account) rememberDetails(details);
+      onSent(orderId);
+    },
   });
 
   function handleSubmit(event: FormEvent) {
@@ -57,15 +80,9 @@ export function OrderForm(props: OrderFormProps) {
         value={details.customerName}
         onChange={(event) => change({ customerName: event.target.value })}
       />
-      <TextField
+      {/* Checked here too, so nobody sends big pictures with a wrong number. */}
+      <PhoneField
         label="Phone"
-        type="tel"
-        autoComplete="tel"
-        placeholder="09 or 07, then 8 digits"
-        // Checked here too, so nobody sends big pictures with a wrong number.
-        pattern="(\+?251|0)?[ \-]*[79]([ \-]*[0-9]){8}"
-        title="Use an Ethiopian mobile number: 09 or 07, then 8 digits."
-        required
         value={details.phone}
         onChange={(event) => change({ phone: event.target.value })}
       />

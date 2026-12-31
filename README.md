@@ -61,6 +61,21 @@ the owner got the money, and marks the order as paid. It needs three values:
 An order is only marked as paid if the receiver, the exact amount and the date
 fit, and the receipt wasn't used before. Each order gets five automatic checks.
 
+## Customer accounts
+
+Customers sign in at `/sign-in` with only a phone number. A new number makes an
+account. `/account` shows every order with that number, also orders sent before
+the first sign-in.
+
+**There is no code to prove the number is theirs**, so anyone can open the
+account of a number they know. That is why it never shows names, addresses,
+notes, payment details, uploaded pictures or the saved age, and nothing there can
+change an order. To show more, first add a code by Telegram or SMS, in
+`apps/api/src/routes/account/index.ts`.
+
+Each internet address can sign in 30 times in 10 minutes. The age question is
+asked once, and `/admin/customers` shows only the totals.
+
 ## The owner's login
 
 Run this once, and type the owner's email and a new password of at least 12
@@ -83,7 +98,8 @@ same email. That sets a new one and signs out every browser.
 | `apps/web/src/lib` | Typed API client and TanStack Query options |
 | `apps/api/src/routes` | Hono endpoints |
 | `apps/api/src/routes/admin` | Endpoints that only the owner can use |
-| `apps/api/src/auth` | Passwords, sessions and the check that protects admin endpoints |
+| `apps/api/src/routes/account` | Customer sign-in and order tracking |
+| `apps/api/src/auth` | Passwords, sessions and the checks that protect admin and customer endpoints |
 | `apps/api/src/payments` | Checks Telebirr payments with links.et |
 | `apps/api/src/storage.ts` | Saves and reads picture files in Cloudflare R2 |
 | `apps/api/src/db/schema.ts` | Database tables |

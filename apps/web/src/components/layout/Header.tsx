@@ -1,6 +1,8 @@
+import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Menu, X } from "lucide-react";
 import { useState } from "react";
+import { accountQuery } from "../../lib/account";
 import { countShirts, useCart } from "../../lib/cart";
 import { Logo } from "./Logo";
 
@@ -26,11 +28,10 @@ function BagIcon() {
   );
 }
 
-// Track order and Sign in are plain <a> links for now.
-// When you make each page, change its link to <Link to="...">.
 export function Header() {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
+  const { data: account } = useQuery(accountQuery);
   const cartCount = countShirts(useCart());
 
   return (
@@ -61,15 +62,24 @@ export function Header() {
           >
             Create
           </Link>
-          <a href="/track" className={linkStyle}>
+          <Link
+            to="/account"
+            className={linkStyle}
+            activeProps={{
+              className: "shadow-[inset_0_-3px_0_var(--color-gold)]",
+            }}
+          >
             Track order
-          </a>
+          </Link>
         </nav>
 
         <div className="ml-auto flex items-center gap-4.5">
-          <a href="/sign-in" className={`${linkStyle} max-md:hidden`}>
-            Sign in
-          </a>
+          <Link
+            to={account ? "/account" : "/sign-in"}
+            className={`${linkStyle} max-md:hidden`}
+          >
+            {account ? "My account" : "Sign in"}
+          </Link>
           <Link
             to="/cart"
             onClick={close}
@@ -99,12 +109,16 @@ export function Header() {
           <Link to="/create" className={menuStyle} onClick={close}>
             Create
           </Link>
-          <a href="/track" className={menuStyle}>
+          <Link to="/account" className={menuStyle} onClick={close}>
             Track order
-          </a>
-          <a href="/sign-in" className={menuStyle}>
-            Sign in
-          </a>
+          </Link>
+          <Link
+            to={account ? "/account" : "/sign-in"}
+            className={menuStyle}
+            onClick={close}
+          >
+            {account ? "My account" : "Sign in"}
+          </Link>
         </nav>
       )}
     </header>

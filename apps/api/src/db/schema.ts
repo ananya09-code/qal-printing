@@ -27,6 +27,14 @@ export const orderStatus = pgEnum("order_status", [
   "cancelled",
 ]);
 
+export const ageGroup = pgEnum("age_group", [
+  "under_18",
+  "18_to_24",
+  "25_to_34",
+  "35_to_44",
+  "45_and_over",
+]);
+
 const createdAt = timestamp("created_at", { withTimezone: true })
   .notNull()
   .defaultNow();
@@ -224,4 +232,39 @@ export const adminSessions = pgTable("admin_sessions", {
     .notNull()
     .references(() => admins.id, { onDelete: "cascade" }),
   expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+});
+
+// Customers sign in with only a phone number, so anyone can open the account of
+// a number they know. Never show private details there. Their orders are the
+// ones with the same phone, so orders sent before the first sign-in count too.
+export const customers = pgTable("customers", {
+  id: uuid().primaryKey().defaultRandom(),
+  // Saved as +251…, the same as on orders
+  phone: text().notNull().unique(),
+  // Asked once, so the owner knows the age range. Empty if they skipped it.
+  ageGroup: ageGroup("age_group"),
+  // When they answered or skipped it. Empty until then.
+  ageAskedAt: timestamp("age_asked_at", { withTimezone: true }),
+  createdAt,
+});
+
+// Each browser a customer is signed in on. Separate from the owner's sessions.
+export const customerSessions = pgTable("customer_sessions", {
+  // The browser holds the token. Only its hash is saved here.
+  tokenHash: text("token_hash").primaryKey(),
+  customerId: uuid("customer_id")
+    .notNull()
+    .references(() => customers.id, { onDelete: "cascade" }),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+});
+
+// Counts recent customer sign-ins from each internet address, so nobody can
+// quickly go through many phone numbers. Rows are deleted after a few minutes.
+export const signInCounts = pgTable("sign_in_counts", {
+  // A hash of the address
+  addressHash: text("address_hash").primaryKey(),
+  count: integer().notNull().default(1),
+  startedAt: timestamp("started_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
 });

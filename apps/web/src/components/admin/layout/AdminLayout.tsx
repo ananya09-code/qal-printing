@@ -7,7 +7,7 @@ import { SignOutButton } from "./SignOutButton";
 export function AdminLayout() {
   return (
     <div className="grid md:min-h-screen md:grid-cols-[208px_minmax(0,1fr)]">
-      <aside className="flex items-center gap-4 border-line bg-black px-5 md:flex-col md:items-stretch md:gap-6.5 md:border-r md:px-0 md:py-6.5">
+      <aside className="flex flex-wrap items-center gap-x-4 border-line bg-black px-5 md:flex-col md:flex-nowrap md:items-stretch md:gap-6.5 md:border-r md:px-0 md:py-6.5">
         <div className="shrink-0 md:ml-6">
           <Logo height="h-5.5 md:h-7" />
         </div>

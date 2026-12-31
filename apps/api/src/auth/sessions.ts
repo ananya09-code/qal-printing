@@ -5,7 +5,7 @@ import { admins, adminSessions } from "../db/schema.ts";
 
 export const sessionSeconds = 30 * 24 * 60 * 60; // 30 days
 
-const hashToken = (token: string) =>
+export const hashToken = (token: string) =>
   createHash("sha256").update(token).digest("hex");
 
 export async function createSession(adminId: string) {

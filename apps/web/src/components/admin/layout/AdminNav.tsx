@@ -5,11 +5,12 @@ const pages: { to: LinkProps["to"]; label: string }[] = [
   { to: "/admin/orders", label: "Orders" },
   { to: "/admin/shirts", label: "Shirts" },
   { to: "/admin/sizes", label: "Sizes" },
+  { to: "/admin/customers", label: "Customers" },
 ];
 
 export function AdminNav() {
   return (
-    <nav aria-label="Admin" className="flex md:flex-col">
+    <nav aria-label="Admin" className="flex max-md:order-last max-md:-mx-2.5 max-md:w-full md:flex-col">
       {pages.map((page) => (
         <Link
           key={page.to}
