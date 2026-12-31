@@ -3,7 +3,7 @@ import { type FormEvent, useState } from "react";
 import { addToCart } from "../../lib/cart";
 import type { Shirt } from "../../lib/shirts";
 import { buttonStyles } from "../buttonStyles";
-import { ChoiceButtons } from "../ChoiceButtons";
+import { ChoiceButtons } from "../create/ChoiceButtons";
 import { QuantityField } from "../order/QuantityField";
 
 // When there is only one to pick, it is picked already. "" is nothing yet.

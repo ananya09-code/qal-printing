@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { allSizes } from "../../lib/adminShirts";
 import { sendOrder } from "../../lib/orders";
-import { ChoiceButtons } from "../ChoiceButtons";
+import { ChoiceButtons } from "./ChoiceButtons";
 import { OrderForm } from "../order/OrderForm";
 import { OrderSent } from "../order/OrderSent";
 import { QuantityField } from "../order/QuantityField";
