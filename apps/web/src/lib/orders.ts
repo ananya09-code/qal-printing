@@ -3,9 +3,9 @@ import { api } from "./api";
 
 const ordersApi = api.api.orders;
 
-type Order = InferRequestType<typeof ordersApi.$post>["json"];
 type CartOrder = InferRequestType<typeof ordersApi.cart.$post>["json"];
-type SentPrint = Order["prints"][number];
+type SentDesign = CartOrder["designs"][number];
+type SentPrint = SentDesign["prints"][number];
 
 export type CustomerDetails = {
   customerName: string;
@@ -17,9 +17,12 @@ export type CustomerDetails = {
 
 export type FileToSend = { file: Blob; widthPx: number; heightPx: number };
 
-export type ShirtToOrder = Order["shirt"] & {
+export type DesignToSend = Omit<SentDesign, "preview" | "prints"> & {
   preview: FileToSend;
-  prints: (Omit<SentPrint, "picture"> & { picture: FileToSend })[];
+  prints: (Omit<SentPrint, "picture" | "original"> & {
+    picture: FileToSend;
+    original: FileToSend | null;
+  })[];
 };
 
 // Sends one file straight to storage, at full quality.
@@ -43,29 +46,42 @@ async function sendPicture({ file, widthPx, heightPx }: FileToSend) {
   return { fileKey, widthPx, heightPx };
 }
 
-// Sends the pictures first, then the order. Returns the order's id.
-export async function sendOrder(
-  customer: CustomerDetails,
-  { preview, prints, ...shirt }: ShirtToOrder,
-) {
+// Sends all the pictures of one design.
+async function sendDesign({ preview, prints, ...shirt }: DesignToSend) {
+  // A picture that is used twice is only sent once.
+  const sent = new Map<Blob, ReturnType<typeof sendPicture>>();
+  const sendOnce = (picture: FileToSend) => {
+    const sending = sent.get(picture.file) ?? sendPicture(picture);
+    sent.set(picture.file, sending);
+    return sending;
+  };
+
   const [sentPreview, ...sentPrints] = await Promise.all([
     sendPicture(preview),
-    ...prints.map(async ({ picture, ...print }) => ({
+    ...prints.map(async ({ picture, original, ...print }) => ({
       ...print,
-      picture: await sendPicture(picture),
+      picture: await sendOnce(picture),
+      original: original && (await sendOnce(original)),
     })),
   ]);
-  const res = await ordersApi.$post({
-    json: { customer, shirt, preview: sentPreview, prints: sentPrints },
-  });
-  if (!res.ok) throw new Error((await res.json()).error);
-  return (await res.json()).id;
+  return { ...shirt, preview: sentPreview, prints: sentPrints };
 }
 
-// Orders ready-made shirts. The API works out the total itself, and refuses the
-// order if the customer saw another one. Returns the order's id.
-export async function sendCart(order: CartOrder) {
-  const res = await ordersApi.cart.$post({ json: order });
+type CartToSend = Omit<CartOrder, "designs"> & {
+  // Each one is made just before it is sent, because the files can be large.
+  designs: (() => Promise<DesignToSend>)[];
+};
+
+// Sends the pictures first, then the order. The API works out the total itself,
+// and refuses the order if the customer saw another one. Returns the order's id.
+export async function sendCart({ designs, ...order }: CartToSend) {
+  const sentDesigns = [];
+  for (const makeDesign of designs) {
+    sentDesigns.push(await sendDesign(await makeDesign()));
+  }
+  const res = await ordersApi.cart.$post({
+    json: { ...order, designs: sentDesigns },
+  });
   if (!res.ok) throw new Error((await res.json()).error);
   return (await res.json()).id;
 }

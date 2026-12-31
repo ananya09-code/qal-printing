@@ -3,10 +3,10 @@ import { db } from "../../db/client.ts";
 import { shirts } from "../../db/schema.ts";
 import type { CartShirt } from "./checkCart.ts";
 
-// Turns the cart into order lines, with the names, prices and photos from the
-// database. The browser only says which shirts. Answers what is wrong, in words
-// for the customer, if a shirt can't be ordered or the total they saw is old.
-export async function readCart(cart: CartShirt[], seenTotalEtb: number) {
+// Turns the shop's shirts in the cart into order lines, with the names, prices
+// and photos from the database. The browser only says which shirts. Answers what
+// is wrong, in words for the customer, if a shirt can't be ordered.
+export async function readCart(cart: CartShirt[]) {
   const rows = await db
     .select()
     .from(shirts)
@@ -32,7 +32,10 @@ export async function readCart(cart: CartShirt[], seenTotalEtb: number) {
         error: `${shirt.name} is out of stock. Remove it to order the rest.`,
       };
     }
-    if (!shirt.colors.includes(line.color) || !shirt.sizes.includes(line.size)) {
+    if (
+      !shirt.colors.includes(line.color) ||
+      !shirt.sizes.includes(line.size)
+    ) {
       return {
         error: `${shirt.name} no longer comes in ${line.color}, size ${line.size}. Remove it and pick again.`,
       };
@@ -45,15 +48,5 @@ export async function readCart(cart: CartShirt[], seenTotalEtb: number) {
     });
   }
 
-  const totalEtb = items.reduce(
-    (sum, item) => sum + item.quantity * item.unitPriceEtb,
-    0,
-  );
-  if (totalEtb !== seenTotalEtb) {
-    return {
-      error:
-        "A price has just changed. Wait a minute, then reload this page to see the new total.",
-    };
-  }
   return { items };
 }

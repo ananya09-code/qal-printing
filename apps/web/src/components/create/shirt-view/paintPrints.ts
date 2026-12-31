@@ -1,4 +1,4 @@
-import type { Print } from "../readPicture";
+import type { Print } from "../designHistory";
 import {
   type AreaShape,
   handlePoint,
@@ -11,19 +11,22 @@ import type { Side } from "./shirtTypes";
 const gold = "#e8cb88";
 const ink = "#0b0c0e";
 
-type PrintToPaint = {
+type PrintsToPaint = {
   side: Side;
   area: AreaShape;
-  print: Print | undefined;
+  // The last one is on top.
+  prints: Print[];
+  selectedId: string | undefined;
   // Shows the print area and the resize handle
   showGuides: boolean;
   // How many canvas pixels make one pixel on the screen
   scale: number;
 };
 
-// Paints one side's picture on a canvas that is then laid over the shirt.
-export function paintPrint(canvas: HTMLCanvasElement, toPaint: PrintToPaint) {
-  const { side, area, print, showGuides, scale } = toPaint;
+// Paints one side's pictures on a canvas that is then laid over the shirt.
+export function paintPrints(canvas: HTMLCanvasElement, toPaint: PrintsToPaint) {
+  const { side, area, prints, selectedId, showGuides, scale } = toPaint;
+  const selected = prints.find((print) => print.id === selectedId);
   canvas.width = printCanvas.width;
   canvas.height = printCanvas.height;
   const context = canvas.getContext("2d");
@@ -40,23 +43,20 @@ export function paintPrint(canvas: HTMLCanvasElement, toPaint: PrintToPaint) {
   };
 
   const box = printBox(side, area);
-  if (print) {
-    const { centerX, centerY, width, height, angle } = pictureBox(
-      box,
-      print.placement,
-      print.picture,
-    );
-    const place = [-width / 2, -height / 2, width, height] as const;
+  context.imageSmoothingQuality = "high";
+  for (const { picture, cutOut, placement } of prints) {
+    const place = pictureBox(box, placement, picture);
+    const { width, height } = place;
     context.save();
-    context.translate(centerX, centerY);
-    context.rotate(angle);
-    context.imageSmoothingQuality = "high";
-    context.drawImage(print.picture.view, ...place);
-    if (showGuides) {
-      const outline = new Path2D();
-      outline.rect(...place);
-      drawLine(outline);
-    }
+    context.translate(place.centerX, place.centerY);
+    context.rotate(place.angle);
+    context.drawImage(
+      cutOut?.view ?? picture.view,
+      -width / 2,
+      -height / 2,
+      width,
+      height,
+    );
     context.restore();
   }
   if (!showGuides) return;
@@ -67,10 +67,18 @@ export function paintPrint(canvas: HTMLCanvasElement, toPaint: PrintToPaint) {
   drawLine(areaOutline);
   context.setLineDash([]);
 
-  if (print) {
-    const { x, y } = handlePoint(
-      pictureBox(box, print.placement, print.picture),
-    );
+  if (selected) {
+    const place = pictureBox(box, selected.placement, selected.picture);
+    const { centerX, centerY, width, height, angle } = place;
+    const outline = new Path2D();
+    outline.rect(-width / 2, -height / 2, width, height);
+    context.save();
+    context.translate(centerX, centerY);
+    context.rotate(angle);
+    drawLine(outline);
+    context.restore();
+
+    const { x, y } = handlePoint(place);
     context.beginPath();
     context.arc(x, y, 10 * scale, 0, Math.PI * 2);
     context.fillStyle = gold;

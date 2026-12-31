@@ -51,5 +51,8 @@ export async function changeOrder(id: string, change: OrderChange) {
 export const orderPreviewLink = (itemId: string) =>
   `/api/admin/orders/previews/${itemId}`;
 
+export const printFileLink = (printId: string) =>
+  `/api/admin/orders/prints/${printId}`;
+
 export const originalPictureLink = (printId: string) =>
   `/api/admin/orders/originals/${printId}`;

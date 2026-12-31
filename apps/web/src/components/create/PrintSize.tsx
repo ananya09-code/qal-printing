@@ -1,6 +1,6 @@
 import { formatCm, printedSize, sharpPixelsPerInch } from "../../lib/placement";
 import type { PrintArea } from "../../lib/printAreas";
-import type { Print } from "./readPicture";
+import type { Print } from "./designHistory";
 
 type PrintSizeProps = {
   print: Print;

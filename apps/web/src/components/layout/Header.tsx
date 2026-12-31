@@ -4,6 +4,7 @@ import { Menu, X } from "lucide-react";
 import { useState } from "react";
 import { accountQuery } from "../../lib/account";
 import { countShirts, useCart } from "../../lib/cart";
+import { InfoLinks } from "./InfoLinks";
 import { Logo } from "./Logo";
 
 const linkStyle = "flex min-h-11 items-center font-semibold hover:text-gold";
@@ -43,7 +44,7 @@ export function Header() {
           <Logo />
         </Link>
 
-        <nav aria-label="Main" className="ml-3 hidden gap-7 md:flex">
+        <nav aria-label="Main" className="ml-3 hidden gap-5 md:flex lg:gap-7">
           <Link
             to="/shirts"
             className={linkStyle}
@@ -71,6 +72,7 @@ export function Header() {
           >
             Track order
           </Link>
+          <InfoLinks className={linkStyle} />
         </nav>
 
         <div className="ml-auto flex items-center gap-4.5">
@@ -112,6 +114,7 @@ export function Header() {
           <Link to="/account" className={menuStyle} onClick={close}>
             Track order
           </Link>
+          <InfoLinks className={menuStyle} onClick={close} />
           <Link
             to={account ? "/account" : "/sign-in"}
             className={menuStyle}
