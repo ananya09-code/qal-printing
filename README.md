@@ -94,6 +94,8 @@ same email. That sets a new one and signs out every browser.
 ## Everyday tasks
 
 - **New page:** add a file in `apps/web/src/routes` while `pnpm dev` is running.
+- **Phone number, opening hours, Instagram or TikTok:** fill them in in
+  `apps/web/src/lib/shopContact.ts`. The site leaves out what is `null`.
 - **New endpoint:** add it in `apps/api/src/routes` and chain it in `app.ts`.
   The React client gets its types from there.
 - **Change a table:** edit `schema.ts`, then run `pnpm db:generate` and

@@ -10,12 +10,12 @@ import { WearItPicture } from "./WearItPicture";
 const steps = [
   {
     title: "Make it",
-    text: "Pick a print, type a word or upload your art.",
+    text: "Pick one of our shirts or upload your own picture.",
     picture: <MakeItPicture />,
   },
   {
     title: "Order it",
-    text: "Choose your size. Pay now, or in cash at the door.",
+    text: "Choose your size. Pay with Telebirr after you order.",
     picture: <OrderItPicture />,
   },
   {
