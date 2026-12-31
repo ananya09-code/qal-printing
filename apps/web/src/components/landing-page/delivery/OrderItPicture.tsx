@@ -22,7 +22,7 @@ export function OrderItPicture() {
           className={`${line} items-center gap-[2cqw] font-bold text-gold-light`}
         >
           <span className="size-[5cqw] shrink-0 rounded-full border-[1.6cqw] border-gold" />
-          Cash at the door
+          <span className="mr-auto">Telebirr</span>
         </p>
       </div>
     </div>
