@@ -1,5 +1,5 @@
 import { SectionHeading } from "../SectionHeading";
-import { DeliveryRoad } from "./DeliveryRoad";
+import { DeliveryZipper } from "./DeliveryZipper";
 import { DeliveryStep } from "./DeliveryStep";
 import { MakeItPicture } from "./MakeItPicture";
 import { OrderItPicture } from "./OrderItPicture";
@@ -38,12 +38,12 @@ export function DeliverySection() {
       <div className="page-width space-y-11">
         <SectionHeading>From your phone to your door</SectionHeading>
 
-        {/* The minibus drives down the side on phones and across on desktop. */}
+        {/* The zipper closes down the side on phones and across on desktop. */}
         <div
           ref={tripRef}
           className="relative grid gap-5 pl-11 [--progress:0.96] md:grid-cols-4 md:gap-x-5.5 md:gap-y-8.5 md:pl-0"
         >
-          <DeliveryRoad />
+          <DeliveryZipper />
           {steps.map((step, index) => (
             <DeliveryStep
               key={step.title}
