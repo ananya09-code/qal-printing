@@ -43,6 +43,13 @@
       "when": 1798733406820,
       "tag": "0005_print_originals",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798734388548,
+      "tag": "0006_customer_accounts",
+      "breakpoints": true
     }
   ]
 }
