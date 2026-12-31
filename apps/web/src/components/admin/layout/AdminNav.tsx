@@ -3,6 +3,7 @@ import { Link, type LinkProps } from "@tanstack/react-router";
 // Add Offers and Settings here when their pages exist.
 const pages: { to: LinkProps["to"]; label: string }[] = [
   { to: "/admin/orders", label: "Orders" },
+  { to: "/admin/sales", label: "Sales" },
   { to: "/admin/shirts", label: "Shirts" },
   { to: "/admin/prices", label: "Prices" },
   { to: "/admin/sizes", label: "Sizes" },
@@ -11,7 +12,7 @@ const pages: { to: LinkProps["to"]; label: string }[] = [
 
 export function AdminNav() {
   return (
-    <nav aria-label="Admin" className="flex max-md:order-last max-md:-mx-2.5 max-md:w-full md:flex-col">
+    <nav aria-label="Admin" className="flex max-md:order-last max-md:-mx-2.5 max-md:w-0 max-md:min-w-full max-md:overflow-x-auto md:flex-col">
       {pages.map((page) => (
         <Link
           key={page.to}
