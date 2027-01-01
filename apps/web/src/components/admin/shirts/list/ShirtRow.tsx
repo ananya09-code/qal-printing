@@ -31,11 +31,11 @@ export function ShirtRow({ shirt, moveButtons }: ShirtRowProps) {
 
   return (
     <li className="space-y-3 border-b border-line py-4">
-      <div className="flex items-start justify-between gap-4">
+      <div className="flex items-start justify-between gap-2 sm:gap-4">
         <Link
           to="/admin/shirts/$slug/edit"
           params={{ slug: shirt.slug }}
-          className="group flex min-w-0 flex-1 items-center gap-3.5"
+          className="group flex min-w-0 flex-1 items-center gap-3"
         >
           <img
             src={image}

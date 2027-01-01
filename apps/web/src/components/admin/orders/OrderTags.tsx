@@ -1,7 +1,7 @@
 import type { AdminOrder } from "../../../lib/adminOrders";
 
 const tagStyle =
-  "inline-flex min-h-7 items-center rounded px-2.5 text-sm font-bold whitespace-nowrap capitalize";
+  "inline-flex min-h-7 items-center rounded px-2.5 text-sm font-bold whitespace-nowrap";
 
 // Gold is new, white is being worked on, and gray is finished.
 const statusColors: Partial<Record<AdminOrder["status"], string>> = {
@@ -23,7 +23,7 @@ export function PaidTag({ order }: { order: AdminOrder }) {
 // Calling this customer now can wait, because their payment comes first.
 export function CheckPaymentTag() {
   return (
-    <span className={`${tagStyle} bg-error normal-case text-ink`}>
+    <span className={`${tagStyle} bg-error text-ink`}>
       Check payment first
     </span>
   );
@@ -38,7 +38,9 @@ export function OrderTags({ order }: { order: AdminOrder }) {
         <PaidTag order={order} />
       )}
       <span className={`${tagStyle} ${statusColor}`}>
-        {order.status.replaceAll("_", " ")}
+        <span className="first-letter:uppercase">
+          {order.status.replaceAll("_", " ")}
+        </span>
       </span>
     </span>
   );

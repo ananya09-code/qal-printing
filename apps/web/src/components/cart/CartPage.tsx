@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
 import { accountQuery } from "../../lib/account";
 import { emptyTheCart, lineKey } from "../../lib/cart";
 import { useT } from "../../lib/language";
@@ -46,8 +47,16 @@ export function CartPage() {
   const { isEmpty, items, isError } = useCartItems();
   const { data: account } = useQuery(accountQuery);
   const navigate = useNavigate();
+  const [isSent, setIsSent] = useState(false);
   const t = useT();
 
+  if (isSent) {
+    return (
+      <main role="status" className="page-width py-16">
+        {t("Loading your order…")}
+      </main>
+    );
+  }
   if (isEmpty) return <EmptyCart />;
   // If only a refresh fails, the items are still here and the form stays open.
   if (!items) {
@@ -119,8 +128,10 @@ export function CartPage() {
           send={(note) => sendItems(note, items, totalEtb)}
           onSent={async (orderId) => {
             savePreviews(orderId, items);
-            await navigate({ to: "/pay/$orderId", params: { orderId } });
+            // First, so leaving now can't order the same shirts twice
+            setIsSent(true);
             emptyTheCart();
+            await navigate({ to: "/pay/$orderId", params: { orderId } });
           }}
         />
       )}

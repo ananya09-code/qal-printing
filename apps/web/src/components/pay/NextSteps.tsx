@@ -8,14 +8,14 @@ const steps = [
 ];
 
 // What happens with the money, and when. Shown before and after ordering.
-export function NextSteps() {
+export function NextSteps({ hasPaid = false }) {
   const t = useT();
 
   return (
     <section className="space-y-2 rounded-md bg-charcoal p-4">
       <h3 className="font-bold">{t("What happens next")}</h3>
       <ol className="list-decimal space-y-1 pl-5">
-        {steps.map((step) => (
+        {steps.slice(hasPaid ? 1 : 0).map((step) => (
           <li key={step}>{t(step)}</li>
         ))}
       </ol>

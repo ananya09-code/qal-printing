@@ -93,7 +93,7 @@ export function PayPage({ orderId, page }: PayPageProps) {
       )}
 
       <section className="space-y-4">
-        <NextSteps />
+        <NextSteps hasPaid={isChecking} />
         {page.deliveryFeeEtb !== null && page.deliveryFeeEtb > 0 && (
           <p>
             {t("Delivery, to pay at the door:")}{" "}

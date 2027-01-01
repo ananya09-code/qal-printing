@@ -17,7 +17,7 @@ export function MoveButtons(props: MoveButtonsProps) {
   const isFirst = index === 0;
 
   return (
-    <div className="flex gap-1.5">
+    <div className="flex gap-1 sm:gap-1.5">
       <button
         type="button"
         aria-label={`Put ${name} first`}

@@ -12,7 +12,7 @@ const paySteps = [
   "Send your order. We show you our Telebirr number and the exact price.",
   "Open your Telebirr app and send the money.",
   "Copy the transaction number from the Telebirr message.",
-  "Type it on the same page and press \"I have paid\".",
+  'Type it on the same page and press "I have paid".',
   "No number? Add a screenshot of the payment instead.",
 ];
 

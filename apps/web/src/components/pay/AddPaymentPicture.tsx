@@ -40,28 +40,28 @@ export function AddPaymentPicture({ orderId, page }: AddPaymentPictureProps) {
         )}
       </p>
       <label
-          className={`${buttonStyles.outline} min-h-13 w-full cursor-pointer gap-2.5 px-4 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-gold`}
-        >
-          <ImageUp size={22} aria-hidden="true" />
-          {t(
-            sendMutation.isPending
-              ? "Sending…"
-              : pictureCount > 0
-                ? "Add another picture"
-                : "Add a screenshot or receipt",
-          )}
-          <input
-            type="file"
-            accept={paymentFileTypes.join(",")}
-            disabled={sendMutation.isPending}
-            className="sr-only"
-            onChange={(event) => {
-              const file = event.target.files?.[0];
-              if (file) sendMutation.mutate(file);
-              // Lets the customer pick the same file again.
-              event.target.value = "";
-            }}
-          />
+        className={`${buttonStyles.outline} min-h-13 w-full cursor-pointer gap-2.5 px-4 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-gold`}
+      >
+        <ImageUp size={22} aria-hidden="true" />
+        {t(
+          sendMutation.isPending
+            ? "Sending…"
+            : pictureCount > 0
+              ? "Add another picture"
+              : "Add a screenshot or receipt",
+        )}
+        <input
+          type="file"
+          accept={paymentFileTypes.join(",")}
+          disabled={sendMutation.isPending}
+          className="sr-only"
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            if (file) sendMutation.mutate(file);
+            // Lets the customer pick the same file again.
+            event.target.value = "";
+          }}
+        />
       </label>
       {sendMutation.isError && (
         <p role="alert" className="text-[15px] font-semibold text-error">
@@ -69,9 +69,9 @@ export function AddPaymentPicture({ orderId, page }: AddPaymentPictureProps) {
         </p>
       )}
       <p className="text-sm text-muted">
-          {t(
-            "PNG, JPG, WebP or PDF, up to 10 MB. Only the shop's owner can see it.",
-          )}
+        {t(
+          "PNG, JPG, WebP or PDF, up to 10 MB. Only the shop's owner can see it.",
+        )}
       </p>
     </div>
   );
