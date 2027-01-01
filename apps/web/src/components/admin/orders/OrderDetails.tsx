@@ -1,6 +1,8 @@
 import { type AdminOrder, orderTotals } from "../../../lib/adminOrders";
 import { formatPrice } from "../../../lib/formatPrice";
+import { formatPlace } from "../../../lib/places";
 import { buttonStyles } from "../../buttonStyles";
+import { MapButton } from "../MapButton";
 import { OrderedShirt } from "./OrderedShirt";
 import { OrderPayment } from "./OrderPayment";
 import { OrderProgress } from "./OrderProgress";
@@ -29,9 +31,8 @@ export function OrderDetails({ order }: { order: AdminOrder }) {
           >
             Call {order.phone}
           </a>
-          <p>
-            Deliver to: {order.subCity}, {order.landmark}
-          </p>
+          <p>Deliver to: {formatPlace(order)}</p>
+          <MapButton place={order} />
           {order.note && <p>Note: {order.note}</p>}
           <p className="text-sm text-muted">
             Ordered {formatDate(order.createdAt)}

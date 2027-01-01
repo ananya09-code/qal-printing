@@ -1,7 +1,8 @@
 import type { Details } from "../../lib/account";
-import { subCities } from "../order/subCities";
+import { noPlace, subCities } from "../../lib/places";
 import { SelectField } from "../SelectField";
 import { TextField } from "../TextField";
+import { PlacePicker } from "./PlacePicker";
 
 type DetailsFieldsProps = {
   details: Details;
@@ -23,18 +24,17 @@ export function DetailsFields({ details, onChange }: DetailsFieldsProps) {
       <SelectField
         label="Sub-city"
         placeholder="Pick your sub-city"
-        options={subCities.map((subCity) => [subCity, subCity])}
+        options={Object.keys(subCities).map((subCity) => [subCity, subCity])}
         value={details.subCity}
-        onChange={(subCity) => onChange({ subCity })}
+        onChange={(subCity) => onChange({ subCity, ...noPlace })}
       />
-      <TextField
-        label="Nearest landmark"
-        placeholder="A church, school, hotel or café"
-        maxLength={200}
-        required
-        value={details.landmark}
-        onChange={(event) => onChange({ landmark: event.target.value })}
-      />
+      {details.subCity && (
+        <PlacePicker
+          subCity={details.subCity}
+          place={details}
+          onChange={onChange}
+        />
+      )}
     </>
   );
 }

@@ -27,7 +27,7 @@ export const orderRoutes = new Hono()
   // the shop and the customer's own designs become one order with one total.
   // The name, phone and address come from the signed-in customer's account.
   .post("/cart", requireCustomer, checkCart, async (c) => {
-    const { phone, name, subCity, landmark } = c.get("customer");
+    const { id, name, ...contact } = c.get("customer");
     const { note, shirts, designs, totalEtb } = c.req.valid("json");
 
     const cart = await readCart(shirts);
@@ -57,7 +57,7 @@ export const orderRoutes = new Hono()
     const sentOrder = await db.transaction(async (tx) => {
       const [order] = await tx
         .insert(orders)
-        .values({ customerName: name, phone, subCity, landmark, note })
+        .values({ customerName: name, ...contact, note })
         .returning();
       if (!order) throw new Error("The order was not saved");
 
@@ -74,7 +74,7 @@ export const orderRoutes = new Hono()
 
     alertNewOrder({
       orderNumber: sentOrder.orderNumber,
-      subCity,
+      ...contact,
       totalEtb,
       items: [
         ...cart.items,

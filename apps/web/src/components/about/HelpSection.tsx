@@ -12,7 +12,7 @@ const questions = [
   {
     question: "Where do you deliver?",
     answer:
-      "In Addis Ababa. Pick your sub-city when you order, and tell us a landmark near you.",
+      "In Addis Ababa. Pick your sub-city when you order, and show us your place on the map.",
   },
   {
     question: "How do I pay?",

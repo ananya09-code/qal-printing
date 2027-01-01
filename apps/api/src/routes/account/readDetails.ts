@@ -13,18 +13,47 @@ export function readPhone(value: unknown) {
   return match ? `+251${match[1]}` : null;
 }
 
+// Addis Ababa and a little around it. The map in the browser has the same edges:
+// apps/web/src/lib/places.ts
+const cityEdges = { south: 8.78, north: 9.14, west: 38.6, east: 38.98 };
+
+const isInCity = (latitude: unknown, longitude: unknown) =>
+  typeof latitude === "number" &&
+  typeof longitude === "number" &&
+  latitude >= cityEdges.south &&
+  latitude <= cityEdges.north &&
+  longitude >= cityEdges.west &&
+  longitude <= cityEdges.east;
+
+type Details = {
+  name: string;
+  subCity: string;
+  landmark: string | null;
+  latitude: number | null;
+  longitude: number | null;
+};
+
 // Who the customer is and where they live. The body can be anything until then.
 // Answers the details, or what is wrong in words for the customer.
-export function readDetails(sent: any) {
-  const details = {
-    name: readText(sent?.name, 100),
-    subCity: readText(sent?.subCity, 60),
-    landmark: readText(sent?.landmark, 200),
-  };
+export function readDetails(
+  sent: any,
+): { details: Details } | { error: string } {
+  const name = readText(sent?.name, 100);
+  const subCity = readText(sent?.subCity, 60);
+  if (!name) return { error: "Enter your name." };
+  if (!subCity) return { error: "Pick your sub-city." };
 
-  if (!details.name) return { error: "Enter your name." };
-  if (!details.subCity || !details.landmark) {
-    return { error: "Enter your sub-city and a landmark." };
+  const latitude: number | null = sent?.latitude ?? null;
+  const longitude: number | null = sent?.longitude ?? null;
+  if (latitude !== null || longitude !== null) {
+    if (!isInCity(latitude, longitude)) {
+      return { error: "Put the pin on a place in Addis Ababa." };
+    }
+    // The pin takes the place of an older landmark.
+    return { details: { name, subCity, landmark: null, latitude, longitude } };
   }
-  return { details };
+
+  const landmark = readText(sent?.landmark, 200);
+  if (!landmark) return { error: "Pick your place on the map." };
+  return { details: { name, subCity, landmark, latitude, longitude } };
 }

@@ -129,6 +129,13 @@ export const printAreas = pgTable(
   (table) => [primaryKey({ columns: [table.side, table.shirtSize] })],
 );
 
+// Where to deliver, picked on the map. Both or neither. It can show where
+// somebody lives, so only that customer and the owner may see it.
+const pin = {
+  latitude: doublePrecision(),
+  longitude: doublePrecision(),
+};
+
 export const orders = pgTable("orders", {
   id: uuid().primaryKey().defaultRandom(),
   // Counts up by itself. The site shows it as QAL-1001.
@@ -143,7 +150,9 @@ export const orders = pgTable("orders", {
   // Always saved as +251…, so order tracking can match it
   phone: text().notNull(),
   subCity: text("sub_city").notNull(),
-  landmark: text().notNull(),
+  // Typed by the customer. Empty when they put a pin on the map instead.
+  landmark: text(),
+  ...pin,
   note: text(),
   // Empty until the owner agrees it with the customer by phone
   deliveryFeeEtb: integer("delivery_fee_etb"),
@@ -285,7 +294,10 @@ export const customers = pgTable("customers", {
   // Empty until they sign up
   name: text(),
   subCity: text("sub_city"),
+  // Only filled in when there is no pin, because the map didn't load or they
+  // signed up before there was a map.
   landmark: text(),
+  ...pin,
   // So the owner knows the age range. Empty if they'd rather not say.
   ageGroup: ageGroup("age_group"),
   // When they answered. Empty until then.

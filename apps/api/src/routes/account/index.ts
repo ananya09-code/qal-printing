@@ -54,8 +54,8 @@ export const accountRoutes = new Hono()
 
     await deleteCustomerSessions(customer.id);
     saveCustomerCookie(c, await createCustomerSession(customer.id));
-    const { phone, name, subCity, landmark } = sent;
-    return c.json({ phone, name, subCity, landmark }, 200);
+    const { ageGroup, ...details } = sent;
+    return c.json(details, 200);
   })
   .post("/sign-in", checkSignIn, async (c) => {
     const { phone, password } = c.req.valid("json");

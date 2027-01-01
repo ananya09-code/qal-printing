@@ -28,7 +28,14 @@ export const adminCustomerRoutes = new Hono()
     const { phone } = c.req.valid("json");
     const [customer] = await db
       .update(customers)
-      .set({ passwordHash: null, name: null, subCity: null, landmark: null })
+      .set({
+        passwordHash: null,
+        name: null,
+        subCity: null,
+        landmark: null,
+        latitude: null,
+        longitude: null,
+      })
       .where(eq(customers.phone, phone))
       .returning({ id: customers.id });
 

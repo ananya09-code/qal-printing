@@ -13,7 +13,7 @@ export function isOrderFound(order: AdminOrder, searchText: string) {
 
   return (
     [formatOrderNumber(orderNumber), customerName, subCity, landmark].some(
-      (detail) => detail.toLowerCase().includes(text),
+      (detail) => detail?.toLowerCase().includes(text),
     ) || isPhoneFound(phone, text)
   );
 }

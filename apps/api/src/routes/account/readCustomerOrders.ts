@@ -6,7 +6,7 @@ const mostOrders = 50;
 
 // The orders with this phone number, newest first.
 // Nobody proves that a number is theirs, so pick each field by hand. Never add the
-// name, address, note, payment or uploaded pictures. The order's id stays out
+// name, address, pin, note, payment or uploaded pictures. The order's id stays out
 // too, because it opens the payment page.
 export async function readCustomerOrders(phone: string) {
   const orderRows = await db

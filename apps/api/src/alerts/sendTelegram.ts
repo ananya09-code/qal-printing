@@ -36,17 +36,24 @@ const post = (token: string, message: object) =>
     signal: AbortSignal.timeout(longestWaitMs),
   });
 
-// Sends a message to the owner, with a button that opens the page. Never throws.
+// Sends a message to the owner, with a button that opens the page, and one that
+// opens the map if there is a place to deliver to. Never throws.
 // Answers null, or why it was not sent. See https://core.telegram.org/bots/api
 export async function sendTelegram(
   html: string,
   button: { text: string; path: string },
+  mapUrl?: string,
 ): Promise<TelegramProblem | null> {
   const token = env.TELEGRAM_BOT_TOKEN;
   if (!token || !env.TELEGRAM_CHAT_ID) return "not_set_up";
   if (!tokenShape.test(token)) return "wrong_token";
 
-  const url = `https://${siteDomain}${button.path}`;
+  const buttons = [];
+  if (siteDomain) {
+    const url = `https://${siteDomain}${button.path}`;
+    buttons.push([{ text: button.text, url }]);
+  }
+  if (mapUrl) buttons.push([{ text: "Open in Google Maps", url: mapUrl }]);
   const message = {
     chat_id: env.TELEGRAM_CHAT_ID,
     text: isLiveSite
@@ -54,9 +61,7 @@ export async function sendTelegram(
       : `🧪 <b>TEST SITE, not a real order</b>\n\n${html}`,
     parse_mode: "HTML",
     link_preview_options: { is_disabled: true },
-    reply_markup: siteDomain && {
-      inline_keyboard: [[{ text: button.text, url }]],
-    },
+    reply_markup: { inline_keyboard: buttons },
   };
 
   try {

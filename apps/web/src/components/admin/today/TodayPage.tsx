@@ -6,8 +6,10 @@ import {
   type OrderStatus,
 } from "../../../lib/adminOrders";
 import { formatPrice } from "../../../lib/formatPrice";
+import { formatPlace } from "../../../lib/places";
 import { buttonStyles } from "../../buttonStyles";
 import { AdminHeading } from "../AdminHeading";
+import { MapButton } from "../MapButton";
 import { BigNumbers } from "./BigNumbers";
 import { CallButton } from "./CallButton";
 import { LastChange } from "./LastChange";
@@ -99,9 +101,7 @@ export function TodayPage() {
                   {listShirts(order)},{" "}
                   {formatPrice(orderTotals(order).priceEtb)}
                 </p>
-                <p>
-                  {order.subCity}, {order.landmark}
-                </p>
+                <p>{formatPlace(order)}</p>
                 {order.note && <p>Note: {order.note}</p>}
               </TodayOrder>
             )}
@@ -141,13 +141,12 @@ export function TodayPage() {
                   buttons={
                     <>
                       <CallButton order={order} />
+                      <MapButton place={order} />
                       {moveButton(order, "delivered", "Delivered")}
                     </>
                   }
                 >
-                  <p>
-                    {order.subCity}, {order.landmark}
-                  </p>
+                  <p>{formatPlace(order)}</p>
                   {order.note && <p>Note: {order.note}</p>}
                   <p className={order.isPaid ? "text-gold" : "font-semibold"}>
                     {order.isPaid

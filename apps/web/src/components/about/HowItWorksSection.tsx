@@ -14,7 +14,7 @@ const steps = [
   },
   {
     title: "Order it",
-    text: "Pick your size, then sign up with your phone number and a landmark near you. You only do that once. You pay with Telebirr after you order.",
+    text: "Pick your size, then sign up with your phone number and show us your place on the map. You only do that once. You pay with Telebirr after you order.",
     picture: <OrderItPicture />,
   },
   {
