@@ -1,8 +1,9 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { getRouteApi, Link } from "@tanstack/react-router";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ChartColumn } from "lucide-react";
 import { adminSalesQuery, type SalesPeriod } from "../../../lib/adminSales";
 import { formatPrice } from "../../../lib/formatPrice";
+import { AdminEmpty } from "../AdminEmpty";
 import { AdminHeading } from "../AdminHeading";
 import { BestSellers } from "./BestSellers";
 import { CurrentSalesCard } from "./CurrentSalesCard";
@@ -28,10 +29,10 @@ export function SalesPage() {
     return (
       <>
         <AdminHeading>Sales</AdminHeading>
-        <p className="text-muted">
-          No sales yet. When a customer orders, you will see the money and the
-          best-selling shirts here.
-        </p>
+        <AdminEmpty icon={ChartColumn} title="No sales yet">
+          When a customer orders, you will see the money and the best-selling
+          shirts here.
+        </AdminEmpty>
       </>
     );
   }
@@ -82,7 +83,10 @@ export function SalesPage() {
             <SalesTable by={by} periods={overTime} />
           </>
         ) : (
-          <p className="text-muted">No sales in the {timeShown}.</p>
+          <AdminEmpty
+            icon={ChartColumn}
+            title={`No sales in the ${timeShown}`}
+          />
         )}
       </section>
 
@@ -111,9 +115,7 @@ export function SalesPage() {
           delivery. "Paid" means the order is marked as paid. "To collect" means
           it is not paid yet.
         </p>
-        <p>
-          Days start at midnight in Ethiopia, and weeks start on Monday.
-        </p>
+        <p>Days start at midnight in Ethiopia, and weeks start on Monday.</p>
       </section>
     </>
   );

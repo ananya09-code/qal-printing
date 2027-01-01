@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { MyOrdersPage } from "../../components/account/MyOrdersPage";
+import { LoadingOrders } from "../../components/loading/LoadingOrders";
 import { accountOrdersQuery } from "../../lib/account";
-import { useT } from "../../lib/language";
 import { pageTitle } from "../../lib/pageTitle";
 
 export const Route = createFileRoute("/account/")({
@@ -12,12 +12,3 @@ export const Route = createFileRoute("/account/")({
   pendingComponent: LoadingOrders,
   component: MyOrdersPage,
 });
-
-function LoadingOrders() {
-  const t = useT();
-  return (
-    <main role="status" className="page-width py-16">
-      {t("Loading your orders…")}
-    </main>
-  );
-}

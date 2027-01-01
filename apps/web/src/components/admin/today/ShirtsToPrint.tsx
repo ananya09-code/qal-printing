@@ -1,4 +1,5 @@
 import { type AdminOrder, orderPreviewLink } from "../../../lib/adminOrders";
+import { Photo } from "../../Photo";
 
 // Every shirt of the order with its own picture, so nobody prints a wrong one
 export function ShirtsToPrint({ items }: Pick<AdminOrder, "items">) {
@@ -6,7 +7,7 @@ export function ShirtsToPrint({ items }: Pick<AdminOrder, "items">) {
     <ul className="space-y-2.5">
       {items.map((item) => (
         <li key={item.id} className="flex items-center gap-3.5">
-          <img
+          <Photo
             src={orderPreviewLink(item.id)}
             alt=""
             loading="lazy"

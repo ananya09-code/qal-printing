@@ -1,6 +1,7 @@
 import { uploadPicture } from "../../lib/pictures";
 import { shirtPhotoLink } from "../../lib/shirtImage";
 import { buttonStyles } from "../buttonStyles";
+import { Photo } from "../Photo";
 
 // A photo that is saved, or a new file that is not sent yet
 export type PhotoChoice = { id: string | null; file?: File; url?: string };
@@ -29,7 +30,7 @@ export function PhotoField({ label, hint, photo, onChange }: PhotoFieldProps) {
     <div className="grid grid-cols-[88px_minmax(0,1fr)] gap-4">
       <div className="aspect-5/6 self-start overflow-hidden rounded bg-[#a9a69f]">
         {link && (
-          <img src={link} alt={label} className="size-full object-contain" />
+          <Photo src={link} alt={label} className="size-full object-contain" />
         )}
       </div>
       <div className="space-y-2">

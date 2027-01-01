@@ -60,10 +60,18 @@ export function useCartItems() {
     }
   }
 
+  // Not while it tries again
+  const failed = [shirts, printAreas, prices].filter(
+    (query) => query.isError && !query.isFetching,
+  );
+
   return {
     isEmpty: lines.length === 0,
     items: items.length === lines.length ? items : undefined,
-    isError: shirts.isError || printAreas.isError || prices.isError,
+    isError: failed.length > 0,
+    retry: () => {
+      for (const query of failed) query.refetch();
+    },
   };
 }
 

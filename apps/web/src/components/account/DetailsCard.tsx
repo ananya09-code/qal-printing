@@ -9,6 +9,8 @@ import {
 import { useT } from "../../lib/language";
 import { formatPlace } from "../../lib/places";
 import { buttonStyles } from "../buttonStyles";
+import { ErrorText } from "../ErrorText";
+import { Spinner } from "../Spinner";
 import { DetailsFields } from "./DetailsFields";
 
 type DetailsCardProps = {
@@ -75,9 +77,7 @@ function DetailsForm({ account, onClose }: DetailsFormProps) {
         onChange={(changes) => setDetails({ ...details, ...changes })}
       />
       {saveMutation.isError && (
-        <p role="alert" className="text-[15px] font-semibold text-error">
-          {t(saveMutation.error.message)}
-        </p>
+        <ErrorText>{t(saveMutation.error.message)}</ErrorText>
       )}
       <div className="flex gap-3">
         <button
@@ -85,6 +85,7 @@ function DetailsForm({ account, onClose }: DetailsFormProps) {
           disabled={saveMutation.isPending}
           className={`${buttonStyles.gold} min-h-12 px-6`}
         >
+          {saveMutation.isPending && <Spinner />}
           {t(saveMutation.isPending ? "Saving…" : "Save")}
         </button>
         <button

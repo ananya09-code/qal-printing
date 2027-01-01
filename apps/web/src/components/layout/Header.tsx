@@ -30,6 +30,22 @@ function BagIcon() {
   );
 }
 
+// The number jumps when a shirt is added.
+function CartCount({ count }: { count: number }) {
+  const [last, setLast] = useState({ count, isMore: false });
+  if (last.count !== count) setLast({ count, isMore: count > last.count });
+  if (count === 0) return null;
+
+  return (
+    <span
+      key={count}
+      className={`inline-block ${last.isMore ? "animate-bump" : ""}`}
+    >
+      {count}
+    </span>
+  );
+}
+
 export function Header() {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
@@ -85,7 +101,7 @@ export function Header() {
             className={`${linkStyle} gap-1.5`}
           >
             <BagIcon />
-            {cartCount > 0 && cartCount}
+            <CartCount count={cartCount} />
           </Link>
           <button
             type="button"

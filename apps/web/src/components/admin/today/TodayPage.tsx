@@ -7,6 +7,7 @@ import {
 import { formatPrice } from "../../../lib/formatPrice";
 import { formatPlace } from "../../../lib/places";
 import { buttonStyles } from "../../buttonStyles";
+import { ErrorText } from "../../ErrorText";
 import { AdminHeading } from "../AdminHeading";
 import { MapButton } from "../MapButton";
 import { CallButton } from "../orders/CallButton";
@@ -51,10 +52,10 @@ export function TodayPage() {
     <>
       <AdminHeading>{formatToday(now)}</AdminHeading>
       {isRefetchError && (
-        <p role="alert" className="font-semibold text-error">
+        <ErrorText>
           We could not get new orders. Check your internet, then open this page
           again.
-        </p>
+        </ErrorText>
       )}
       <BigNumbers orders={orders} />
       <SetupWarnings />

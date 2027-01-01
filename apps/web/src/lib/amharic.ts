@@ -100,7 +100,8 @@ export const amharic: Record<string, string> = {
   "This shirt is no longer in the shop.": "ይህ ቲሸርት አሁን ሱቁ ውስጥ የለም።",
   "No longer comes in this color and size.": "በዚህ ቀለም እና መጠን አሁን የለም።",
   "This size is sold out. Pick another one.": "ይህ መጠን አልቋል። ሌላ ይምረጡ።",
-  "This device no longer has this design.": "ይህ ዲዛይን በዚህ ስልክ ወይም ኮምፒውተር ላይ አሁን የለም።",
+  "This device no longer has this design.":
+    "ይህ ዲዛይን በዚህ ስልክ ወይም ኮምፒውተር ላይ አሁን የለም።",
   "Our print sizes have changed. Edit it to check your pictures, then save it.":
     "የህትመት መጠኖቻችን ተቀይረዋል። ሥዕሎችዎን ለማየት ያስተካክሉት፣ ከዚያ ያስቀምጡት።",
 
@@ -200,7 +201,6 @@ export const amharic: Record<string, string> = {
     "ለምሳሌ፦ ከ11 ሰዓት በኋላ ይደውሉ፣ ወይም ትንሽ ከፍ አድርጋችሁ አትሙት",
   "We will call you on": "የምንደውልልዎት ቁጥር፦",
   "Send my order": "ትዕዛዜን ላክ",
-  "Sending your pictures…": "ሥዕሎችዎ በመላክ ላይ…",
   "Sending your order…": "ትዕዛዝዎ በመላክ ላይ…",
   "We will call you to confirm it before we print.":
     "ከማተማችን በፊት ለማረጋገጥ እንደውልልዎታለን።",
@@ -310,7 +310,8 @@ export const amharic: Record<string, string> = {
   "How do I pay?": "እንዴት ነው የምከፍለው?",
   "Send your order. We show you our Telebirr number and the exact price.":
     "ትዕዛዝዎን ይላኩ። የቴሌብር ቁጥራችንን እና ትክክለኛውን ዋጋ እናሳይዎታለን።",
-  "Open your Telebirr app and send the money.": "የቴሌብር መተግበሪያዎን ከፍተው ገንዘቡን ይላኩ።",
+  "Open your Telebirr app and send the money.":
+    "የቴሌብር መተግበሪያዎን ከፍተው ገንዘቡን ይላኩ።",
   "Copy the transaction number from the Telebirr message.":
     "የግብይት ቁጥሩን ከቴሌብር መልእክት ይቅዱ።",
   'Type it on the same page and press "I have paid".':
@@ -346,10 +347,6 @@ export const amharic: Record<string, string> = {
   "Loading your order…": "ትዕዛዝዎ በመከፈት ላይ…",
   "Loading your orders…": "ትዕዛዞችዎ በመከፈት ላይ…",
   "Something went wrong": "ችግር ተፈጥሯል",
-  "Check your internet, then load the page again.":
-    "ኢንተርኔትዎን ያረጋግጡ፣ ከዚያ ገጹን እንደገና ይክፈቱ።",
-  "Load it again": "እንደገና ክፈት",
-  "Failed to fetch": "ኢንተርኔትዎን ያረጋግጡ፣ ከዚያ እንደገና ይሞክሩ።",
   "Wrong phone number or password.": "ስልክ ቁጥሩ ወይም የይለፍ ቃሉ ትክክል አይደለም።",
   "This number has no account yet. Sign up first.":
     "ይህ ቁጥር እስካሁን መለያ የለውም። መጀመሪያ ይመዝገቡ።",
@@ -374,11 +371,39 @@ export const amharic: Record<string, string> = {
   "Your file could not be sent. Check your internet and try again.":
     "ፋይልዎን መላክ አልተቻለም። ኢንተርኔትዎን አረጋግጠው እንደገና ይሞክሩ።",
   "Use a PNG, JPG, WebP or PDF file.": "PNG፣ JPG፣ WebP ወይም PDF ፋይል ይጠቀሙ።",
-  "This file is over 10 MB. Use a smaller one.": "ይህ ፋይል ከ10 MB በላይ ነው። ትንሽ ፋይል ይጠቀሙ።",
+  "This file is over 10 MB. Use a smaller one.":
+    "ይህ ፋይል ከ10 MB በላይ ነው። ትንሽ ፋይል ይጠቀሙ።",
   "This file did not arrive, or it can't be opened. Try another one.":
     "ይህ ፋይል አልደረሰም ወይም አይከፈትም። ሌላ ይሞክሩ።",
   "You can't add more pictures to this order.": "ለዚህ ትዕዛዝ ተጨማሪ ሥዕል መጨመር አይችሉም።",
   "This order can't be paid here.": "ይህ ትዕዛዝ እዚህ ሊከፈል አይችልም።",
   "This is not a Telebirr transaction number. It has 10 letters and numbers, and it is in the message from Telebirr.":
     "ይህ የቴሌብር የግብይት ቁጥር አይደለም። ቁጥሩ 10 ፊደላት እና ቁጥሮች አሉት፣ ከቴሌብር በመጣው መልእክት ውስጥም ይገኛል።",
+
+  // Loading, no internet and empty pages
+  "No internet": "ኢንተርኔት የለም",
+  "We could not open this page. Check your internet. It opens by itself when the internet is back.":
+    "ይህን ገጽ መክፈት አልቻልንም። ኢንተርኔትዎን ያረጋግጡ። ኢንተርኔቱ ሲመለስ ገጹ በራሱ ይከፈታል።",
+  "This page could not open. Try again in a minute.":
+    "ይህ ገጽ ሊከፈት አልቻለም። ከአንድ ደቂቃ በኋላ እንደገና ይሞክሩ።",
+  "Loading the page…": "ገጹ በመከፈት ላይ ነው…",
+  "Opening your design…": "ዲዛይንዎ በመከፈት ላይ ነው…",
+  "Sending your picture": "ፎቶዎ በመላክ ላይ ነው",
+  "Sending picture {picture} of {count}": "ፎቶ {picture} ከ{count} በመላክ ላይ ነው",
+  "Almost done": "ሊያልቅ ነው",
+  "After you order, you can follow your shirt here until it is at your door.":
+    "ካዘዙ በኋላ፣ ቲሸርትዎ ደጅዎ እስኪደርስ ድረስ እዚህ መከታተል ይችላሉ።",
+  "You are back online.": "ኢንተርኔቱ ተመልሷል።",
+  "No internet. Your cart is safe on this device.":
+    "ኢንተርኔት የለም። ቅርጫትዎ በዚህ ስልክ ወይም ኮምፒውተር ላይ አልጠፋም።",
+  "We could not reach the shop. Check your internet and try again.":
+    "ሱቁን ማግኘት አልቻልንም። ኢንተርኔትዎን ያረጋግጡና እንደገና ይሞክሩ።",
+  "The shop is not working right now. Try again in a minute.":
+    "ሱቁ አሁን አይሠራም። ከአንድ ደቂቃ በኋላ እንደገና ይሞክሩ።",
+  "The internet stopped while we sent your order. Press the button again. You will not order twice.":
+    "ትዕዛዝዎን ስንልክ ኢንተርኔቱ ተቋረጠ። ቁልፉን እንደገና ይጫኑ። ሁለት ጊዜ አያዝዙም።",
+  "Your last order did arrive. It is in My orders. Send this one only if you want it too.":
+    "የመጨረሻው ትዕዛዝዎ ደርሶናል። «የእኔ ትዕዛዞች» ውስጥ አለ። ይህንን የሚልኩት ይህንንም ከፈለጉ ብቻ ነው።",
+  "Please reload this page, then send your order again.":
+    "እባክዎ ይህን ገጽ እንደገና ይክፈቱ፣ ከዚያ ትዕዛዝዎን እንደገና ይላኩ።",
 };

@@ -3,6 +3,8 @@ import { type FormEvent, useState } from "react";
 import { useT } from "../../lib/language";
 import { paymentQuery, sendReceipt } from "../../lib/payments";
 import { buttonStyles } from "../buttonStyles";
+import { ErrorText } from "../ErrorText";
+import { Spinner } from "../Spinner";
 import { TextField } from "../TextField";
 import { ExampleMessage } from "./ExampleMessage";
 
@@ -40,15 +42,14 @@ export function ReceiptForm({ orderId }: { orderId: string }) {
       />
       <ExampleMessage />
       {sendMutation.isError && (
-        <p role="alert" className="text-[15px] font-semibold text-error">
-          {t(sendMutation.error.message)}
-        </p>
+        <ErrorText>{t(sendMutation.error.message)}</ErrorText>
       )}
       <button
         type="submit"
         disabled={sendMutation.isPending}
         className={`${buttonStyles.gold} min-h-13 w-full px-6 text-lg disabled:opacity-45`}
       >
+        {sendMutation.isPending && <Spinner />}
         {t(sendMutation.isPending ? "Checking your payment…" : "I have paid")}
       </button>
     </form>

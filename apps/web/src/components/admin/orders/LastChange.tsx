@@ -1,6 +1,8 @@
 import type { OrderChange, OrderStatus } from "../../../lib/adminOrders";
 import { formatPrice } from "../../../lib/formatPrice";
 import { formatOrderNumber } from "../../../lib/orders";
+import { DrawnCheck } from "../../DrawnCheck";
+import { ErrorText } from "../../ErrorText";
 import type { OrderChanger } from "./useOrderChange";
 
 const statusTexts: Record<OrderStatus, string> = {
@@ -41,16 +43,25 @@ export function LastChange({ change }: { change: OrderChanger }) {
   return (
     <div role="status" className="sticky bottom-4 z-10">
       {order && (isSuccess || isError) && (
-        <div className="flex flex-wrap items-center gap-x-5 rounded-md border border-field bg-charcoal px-4 py-1.5 shadow-lg shadow-black/50">
+        <div
+          // Comes up again for every change
+          key={change.submittedAt}
+          className="flex animate-rise-in flex-wrap items-center gap-x-5 rounded-md border border-field bg-charcoal px-4 py-1.5 shadow-lg shadow-black/50"
+        >
           {isError ? (
-            <p className="py-2 font-semibold text-error">
-              {formatOrderNumber(order.orderNumber)} did not change.{" "}
-              {error.message}
-            </p>
+            <div className="py-2">
+              <ErrorText>
+                {formatOrderNumber(order.orderNumber)} did not change.{" "}
+                {error.message}
+              </ErrorText>
+            </div>
           ) : (
-            <p className="py-2">
-              <b>{formatOrderNumber(order.orderNumber)}</b>{" "}
-              {describe(variables.change)}.
+            <p className="flex items-center gap-2 py-2">
+              <DrawnCheck className="size-5.5" />
+              <span>
+                <b>{formatOrderNumber(order.orderNumber)}</b>{" "}
+                {describe(variables.change)}.
+              </span>
             </p>
           )}
           <div className="ml-auto flex gap-5 font-bold underline decoration-2 underline-offset-4">

@@ -5,6 +5,7 @@ import { useT } from "../../lib/language";
 import type { Shirt } from "../../lib/shirts";
 import { buttonStyles } from "../buttonStyles";
 import { ChoiceButtons } from "../create/ChoiceButtons";
+import { DrawnCheck } from "../DrawnCheck";
 import { QuantityField } from "../order/QuantityField";
 import { ReadyTime } from "../ReadyTime";
 import { WhichSize } from "../size-guide/WhichSize";
@@ -23,6 +24,7 @@ export function AddToCart({ shirt }: { shirt: Shirt }) {
   const [size, setSize] = useState(onlyOption(sizesLeft));
   const [quantity, setQuantity] = useState(1);
   const [isAdded, setIsAdded] = useState(false);
+  const [addedCount, setAddedCount] = useState(0);
   // True after pressing the button too early
   const [isTooEarly, setIsTooEarly] = useState(false);
   const choicesRef = useRef<HTMLDivElement>(null);
@@ -50,11 +52,15 @@ export function AddToCart({ shirt }: { shirt: Shirt }) {
     event.preventDefault();
     if (!color || !size) {
       setIsTooEarly(true);
-      choicesRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+      choicesRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "center",
+      });
       return;
     }
     addToCart({ shirtId: shirt.id, color, size, quantity });
     setIsAdded(true);
+    setAddedCount((count) => count + 1);
   }
 
   return (
@@ -90,7 +96,14 @@ export function AddToCart({ shirt }: { shirt: Shirt }) {
         <div role="status" className="space-y-3 empty:hidden">
           {isAdded && (
             <>
-              <p className="text-center font-bold">{t("It is in your cart.")}</p>
+              <p
+                // Starts again after "Add again"
+                key={addedCount}
+                className="flex animate-rise-in items-center justify-center gap-2 font-bold"
+              >
+                <DrawnCheck className="size-6" />
+                {t("It is in your cart.")}
+              </p>
               <Link to="/cart" className={`${buttonStyles.gold} ${buttonSize}`}>
                 {t("Go to the cart")}
               </Link>

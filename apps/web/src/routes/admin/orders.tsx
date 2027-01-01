@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { OrdersPage } from "../../components/admin/orders/OrdersPage";
+import { LoadingAdmin } from "../../components/loading/LoadingAdmin";
 import {
   adminOrdersQuery,
   type OrderFilterName,
@@ -24,5 +25,6 @@ export const Route = createFileRoute("/admin/orders")({
     find: search.find ? String(search.find) : undefined,
   }),
   loader: ({ context }) => context.queryClient.fetchQuery(adminOrdersQuery),
+  pendingComponent: LoadingAdmin,
   component: OrdersPage,
 });

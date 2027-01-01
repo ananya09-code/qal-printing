@@ -137,6 +137,10 @@ they order: the cart, designs that are not finished, and small pictures of their
 own designs for My orders. On another phone, My orders shows those orders without
 pictures.
 
+The browser also makes each order's id and keeps it until the shop answers. If the
+connection drops and the customer presses the button again, the API sees the same
+id and answers the order it already has, so nobody orders twice by accident.
+
 ## The owner's login
 
 Run this once, and type the owner's email and a new password of at least 12

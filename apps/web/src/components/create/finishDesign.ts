@@ -24,7 +24,11 @@ const savePrint = (print: Print): SavedPrint => {
 };
 
 // What the browser keeps of a design that is not in the cart yet
-export const packDraft = ({ color, size, prints }: DesignState): SavedDraft => ({
+export const packDraft = ({
+  color,
+  size,
+  prints,
+}: DesignState): SavedDraft => ({
   color,
   size,
   prints: {
@@ -89,6 +93,17 @@ export function findSavedProblem(
     }
   }
   return null;
+}
+
+// How many pictures the order sends for this design: the finished shirt, every
+// picture once, and every picture again without its background.
+export function countPictures({ prints }: SavedDesign) {
+  const all = [...prints.front, ...prints.back];
+  const files = [...new Set(all.map((print) => print.file))];
+  const cutOuts = all.flatMap(({ file, cutOut }) =>
+    cutOut ? [`${files.indexOf(file)} ${cutOut.where} ${cutOut.strength}`] : [],
+  );
+  return 1 + files.length + new Set(cutOuts).size;
 }
 
 // Makes the files and numbers that the order needs.

@@ -10,6 +10,7 @@ import { useT } from "../../lib/language";
 import { shirtImage } from "../../lib/shirtImage";
 import type { Shirt } from "../../lib/shirts";
 import { QuantityField } from "../order/QuantityField";
+import { Photo } from "../Photo";
 import { SizePicker } from "./SizePicker";
 
 type CartItemProps = {
@@ -29,7 +30,7 @@ export function CartItem({ line, shirt, problem }: CartItemProps) {
         className={`self-start rounded-md p-2 ${photo?.background ?? "bg-charcoal"}`}
       >
         {photo ? (
-          <img
+          <Photo
             src={photo.image}
             alt=""
             className="aspect-5/6 w-full object-contain"

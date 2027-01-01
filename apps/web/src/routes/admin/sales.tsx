@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { SalesPage } from "../../components/admin/sales/SalesPage";
+import { LoadingAdmin } from "../../components/loading/LoadingAdmin";
 import {
   adminSalesQuery,
   type SalesPeriod,
@@ -18,5 +19,6 @@ export const Route = createFileRoute("/admin/sales")({
   loaderDeps: ({ search }) => ({ by: search.by ?? "day" }),
   loader: ({ context, deps }) =>
     context.queryClient.fetchQuery(adminSalesQuery(deps.by)),
+  pendingComponent: LoadingAdmin,
   component: SalesPage,
 });

@@ -3,7 +3,9 @@ import { type FormEvent, useState } from "react";
 import { formatTypedPhone } from "../../../lib/account";
 import { resetPassword } from "../../../lib/adminCustomers";
 import { buttonStyles } from "../../buttonStyles";
+import { ErrorText } from "../../ErrorText";
 import { PhoneField } from "../../PhoneField";
+import { Spinner } from "../../Spinner";
 import { useAsk } from "../../useAsk";
 
 export function ResetPasswordForm() {
@@ -47,12 +49,11 @@ export function ResetPasswordForm() {
             disabled={resetMutation.isPending}
             className={`${buttonStyles.gold} min-h-12 px-5`}
           >
+            {resetMutation.isPending && <Spinner />}
             {resetMutation.isPending ? "Making it…" : "Make a new password"}
           </button>
           {resetMutation.isError && (
-            <p role="alert" className="text-[15px] font-semibold text-error">
-              {resetMutation.error.message}
-            </p>
+            <ErrorText>{resetMutation.error.message}</ErrorText>
           )}
         </form>
         {resetMutation.isSuccess && (

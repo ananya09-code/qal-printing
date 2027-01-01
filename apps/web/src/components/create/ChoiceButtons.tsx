@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { FieldProblem } from "../FieldProblem";
 
 type ChoiceButtonsProps<Option extends string> = {
   label: string;
@@ -40,9 +41,9 @@ export function ChoiceButtons<Option extends string>(
         ))}
       </div>
       {problem && (
-        <p role="alert" className="pt-2 font-semibold text-error">
-          {problem}
-        </p>
+        <div className="pt-2">
+          <FieldProblem text={problem} />
+        </div>
       )}
     </fieldset>
   );

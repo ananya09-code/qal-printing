@@ -3,7 +3,10 @@ import { type FormEvent, useState } from "react";
 import { changePassword } from "../../lib/account";
 import { useT } from "../../lib/language";
 import { buttonStyles } from "../buttonStyles";
+import { DoneText } from "../DoneText";
+import { ErrorText } from "../ErrorText";
 import { PasswordField } from "../PasswordField";
+import { Spinner } from "../Spinner";
 
 export function ChangePassword() {
   const [isOpen, setIsOpen] = useState(false);
@@ -29,8 +32,8 @@ export function ChangePassword() {
     <section className="space-y-4 border-t border-line pt-6">
       <h2 className="text-xl font-extrabold">{t("Password")}</h2>
       {changeMutation.isSuccess && (
-        <p role="status" className="font-semibold text-gold">
-          {t("Your password is changed.")}
+        <p role="status">
+          <DoneText>{t("Your password is changed.")}</DoneText>
         </p>
       )}
       {isOpen ? (
@@ -51,9 +54,7 @@ export function ChangePassword() {
             onChange={(event) => setPassword(event.target.value)}
           />
           {changeMutation.isError && (
-            <p role="alert" className="text-[15px] font-semibold text-error">
-              {t(changeMutation.error.message)}
-            </p>
+            <ErrorText>{t(changeMutation.error.message)}</ErrorText>
           )}
           <div className="flex gap-3">
             <button
@@ -61,6 +62,7 @@ export function ChangePassword() {
               disabled={changeMutation.isPending}
               className={`${buttonStyles.gold} min-h-12 px-6`}
             >
+              {changeMutation.isPending && <Spinner />}
               {t(changeMutation.isPending ? "Saving…" : "Save")}
             </button>
             <button

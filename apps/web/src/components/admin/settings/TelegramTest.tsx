@@ -1,6 +1,9 @@
 import { useMutation } from "@tanstack/react-query";
 import { sendTestAlert } from "../../../lib/adminAlerts";
 import { buttonStyles } from "../../buttonStyles";
+import { DoneText } from "../../DoneText";
+import { ErrorText } from "../../ErrorText";
+import { Spinner } from "../../Spinner";
 
 export function TelegramTest() {
   const testMutation = useMutation({ mutationFn: sendTestAlert });
@@ -18,16 +21,15 @@ export function TelegramTest() {
         disabled={testMutation.isPending}
         className={`${buttonStyles.outline} min-h-12 px-5`}
       >
+        {testMutation.isPending && <Spinner />}
         {testMutation.isPending ? "Sending…" : "Send a test message"}
       </button>
       {testMutation.isError && (
-        <p role="alert" className="text-[15px] font-semibold text-error">
-          {testMutation.error.message}
-        </p>
+        <ErrorText>{testMutation.error.message}</ErrorText>
       )}
       {testMutation.isSuccess && (
-        <p role="status" className="font-semibold">
-          Sent. Look in your Telegram.
+        <p role="status">
+          <DoneText>Sent. Look in your Telegram.</DoneText>
         </p>
       )}
     </section>

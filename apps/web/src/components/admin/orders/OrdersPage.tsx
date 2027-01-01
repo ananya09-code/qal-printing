@@ -1,6 +1,8 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
+import { Package, SearchX } from "lucide-react";
 import { adminOrdersQuery, isUnpaid } from "../../../lib/adminOrders";
+import { AdminEmpty, ShowAllButton } from "../AdminEmpty";
 import { AdminHeading } from "../AdminHeading";
 import { isOrderFound } from "./isOrderFound";
 import { OrderFilter } from "./OrderFilter";
@@ -38,9 +40,9 @@ export function OrdersPage() {
     return (
       <>
         <AdminHeading>Orders</AdminHeading>
-        <p className="text-muted">
-          No orders yet. Orders that customers send will show here.
-        </p>
+        <AdminEmpty icon={Package} title="No orders yet">
+          Orders that customers send will show here.
+        </AdminEmpty>
       </>
     );
   }
@@ -62,9 +64,15 @@ export function OrdersPage() {
       <OrderFilter orders={orders} chosen={status} />
 
       {shownOrders.length === 0 && (
-        <p className="text-muted">
-          No orders match. Try another search, or pick All.
-        </p>
+        <AdminEmpty
+          icon={SearchX}
+          title={find ? `No order matches "${find}"` : "No orders here now"}
+          actions={
+            <ShowAllButton
+              onClick={() => navigate({ search: {}, resetScroll: false })}
+            />
+          }
+        />
       )}
       <ul className="border-t border-line">
         {shownOrders.map((order) => (

@@ -7,6 +7,7 @@ import {
 } from "../../../lib/adminOrders";
 import { formatPrice } from "../../../lib/formatPrice";
 import { formatOrderNumber } from "../../../lib/orders";
+import { Photo } from "../../Photo";
 import { OrderDetails } from "./OrderDetails";
 import { OrderTags } from "./OrderTags";
 import type { OrderChanger } from "./useOrderChange";
@@ -46,7 +47,7 @@ export function OrderRow({ order, isOpen, change }: OrderRowProps) {
         className="grid grid-cols-[72px_minmax(0,1fr)_20px] items-center gap-x-4 gap-y-2.5 py-3.5 hover:bg-charcoal/60 md:grid-cols-[88px_minmax(0,1.3fr)_minmax(0,1fr)_190px_20px] md:gap-x-6"
       >
         {firstItem ? (
-          <img
+          <Photo
             src={orderPreviewLink(firstItem.id)}
             alt=""
             loading="lazy"

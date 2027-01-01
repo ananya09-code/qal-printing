@@ -4,10 +4,12 @@ import { useState } from "react";
 import { accountQuery } from "../../lib/account";
 import { emptyTheCart, lineKey } from "../../lib/cart";
 import { useT } from "../../lib/language";
-import { sendCart } from "../../lib/orders";
+import { type SendProgress, sendCart } from "../../lib/orders";
 import { saveOrderPreviews } from "../../lib/savedDesigns";
-import { buttonStyles } from "../buttonStyles";
-import { finishDesign } from "../create/finishDesign";
+import { countPictures, finishDesign } from "../create/finishDesign";
+import { LoadError } from "../LoadError";
+import { LoadingCart } from "../loading/LoadingCart";
+import { LoadingPay } from "../loading/LoadingPay";
 import { OrderForm } from "../order/OrderForm";
 import { CartItem } from "./CartItem";
 import { CartSignUp } from "./CartSignUp";
@@ -18,8 +20,26 @@ import { UndoRemove } from "./UndoRemove";
 import { type CartItems, useCartItems } from "./useCartItems";
 
 // Shirts from the shop and the customer's own designs go in one order.
-function sendItems(note: string, items: CartItems, total: number) {
+function sendItems(
+  note: string,
+  items: CartItems,
+  total: number,
+  phone: string,
+  onProgress: (progress: SendProgress) => void,
+) {
+  const designs = items.flatMap((item) =>
+    item.kind === "design" && item.design ? [item.design] : [],
+  );
   return sendCart({
+    onProgress,
+    pictureCount: designs.reduce((sum, one) => sum + countPictures(one), 0),
+    contents: [
+      phone,
+      note,
+      items.map((item) => item.line),
+      // The size of the finished picture changes with almost any edit.
+      designs.map((design) => [design, design.preview.file.size]),
+    ],
     note,
     totalEtb: total,
     shirts: items.flatMap((item) => (item.kind === "shirt" ? [item.line] : [])),
@@ -44,46 +64,28 @@ function savePreviews(orderId: string, items: CartItems) {
 }
 
 export function CartPage() {
-  const { isEmpty, items, isError } = useCartItems();
+  const { isEmpty, items, isError, retry } = useCartItems();
   const { data: account } = useQuery(accountQuery);
   const navigate = useNavigate();
   const [isSent, setIsSent] = useState(false);
   const t = useT();
 
-  if (isSent) {
-    return (
-      <main role="status" className="page-width py-16">
-        {t("Loading your order…")}
-      </main>
-    );
-  }
+  if (isSent) return <LoadingPay />;
   if (isEmpty) return <EmptyCart />;
   // If only a refresh fails, the items are still here and the form stays open.
+  if (!items && !isError) return <LoadingCart />;
   if (!items) {
     return (
-      <main role="status" className="page-width space-y-4 py-16">
-        <p>
-          {t(
-            isError
-              ? "We could not load your cart. Check your internet."
-              : "Loading your cart…",
-          )}
-        </p>
-        {isError && (
-          <button
-            type="button"
-            onClick={() => window.location.reload()}
-            className={`${buttonStyles.gold} min-h-12.5 px-5.5`}
-          >
-            {t("Try again")}
-          </button>
-        )}
+      <main className="page-width py-16">
+        <LoadError
+          text={t("We could not load your cart. Check your internet.")}
+          onRetry={retry}
+        />
       </main>
     );
   }
 
   const totalEtb = items.reduce((sum, item) => sum + item.priceEtb, 0);
-  const hasDesigns = items.some((item) => item.kind === "design");
 
   return (
     <main className="page-width grid gap-10 pt-7 pb-16 lg:grid-cols-[minmax(0,1fr)_420px] lg:gap-14 lg:pt-10">
@@ -122,10 +124,9 @@ export function CartPage() {
               : null
           }
           totalEtb={totalEtb}
-          sendingText={t(
-            hasDesigns ? "Sending your pictures…" : "Sending your order…",
-          )}
-          send={(note) => sendItems(note, items, totalEtb)}
+          send={(note, onProgress) =>
+            sendItems(note, items, totalEtb, account.phone, onProgress)
+          }
           onSent={async (orderId) => {
             savePreviews(orderId, items);
             // First, so leaving now can't order the same shirts twice

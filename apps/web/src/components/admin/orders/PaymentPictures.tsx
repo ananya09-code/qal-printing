@@ -1,4 +1,5 @@
 import { type AdminOrder, paymentPictureLink } from "../../../lib/adminOrders";
+import { Photo } from "../../Photo";
 
 type Pictures = NonNullable<AdminOrder["payment"]>["pictures"];
 
@@ -17,11 +18,16 @@ export function PaymentPictures({ pictures }: { pictures: Pictures }) {
             {fileType === "application/pdf" ? (
               <span className="px-3 underline">Open PDF {index + 1}</span>
             ) : (
-              <img
+              <Photo
                 src={paymentPictureLink(id)}
                 alt={`Open payment picture ${index + 1}`}
                 loading="lazy"
                 className="h-full max-w-60 object-contain"
+                fallback={
+                  <span className="max-w-32 px-3 text-center text-sm">
+                    This picture did not load. Tap to open it.
+                  </span>
+                }
               />
             )}
           </a>

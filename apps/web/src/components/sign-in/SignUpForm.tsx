@@ -14,9 +14,11 @@ import { noPlace } from "../../lib/places";
 import { rememberTypedPhone } from "../../lib/typedPhone";
 import { DetailsFields } from "../account/DetailsFields";
 import { buttonStyles } from "../buttonStyles";
+import { ErrorText } from "../ErrorText";
 import { PasswordField } from "../PasswordField";
 import { PhoneField } from "../PhoneField";
 import { SelectField } from "../SelectField";
+import { Spinner } from "../Spinner";
 import { useAsk } from "../useAsk";
 import { useSignedIn } from "./useSignedIn";
 
@@ -105,7 +107,7 @@ export function SignUpForm(props: SignUpFormProps) {
         onChange={(event) => setPassword(event.target.value)}
       />
       {signUpMutation.isError && (
-        <p role="alert" className="text-[15px] font-semibold text-error">
+        <ErrorText>
           {t(signUpMutation.error.message)}{" "}
           {signUpMutation.error instanceof HasAccountError && (
             <Link
@@ -121,13 +123,14 @@ export function SignUpForm(props: SignUpFormProps) {
               {t("Sign in")}
             </Link>
           )}
-        </p>
+        </ErrorText>
       )}
       <button
         type="submit"
         disabled={signUpMutation.isPending}
         className={`${buttonStyles.gold} min-h-12.5 w-full`}
       >
+        {signUpMutation.isPending && <Spinner />}
         {signUpMutation.isPending ? t("Signing up…") : buttonText}
       </button>
       <p className="text-sm text-muted">

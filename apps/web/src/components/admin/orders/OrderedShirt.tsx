@@ -1,5 +1,6 @@
 import { type OrderItem, orderPreviewLink } from "../../../lib/adminOrders";
 import { formatPrice } from "../../../lib/formatPrice";
+import { Photo } from "../../Photo";
 import { PrintInstructions } from "./PrintInstructions";
 
 export function OrderedShirt({ item }: { item: OrderItem }) {
@@ -8,7 +9,7 @@ export function OrderedShirt({ item }: { item: OrderItem }) {
 
   return (
     <section className="grid items-start gap-5 lg:grid-cols-[minmax(0,420px)_1fr]">
-      <img
+      <Photo
         src={orderPreviewLink(item.id)}
         alt={
           isReadyMade

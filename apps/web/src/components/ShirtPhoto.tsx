@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import blankBlackShirt from "../assets/shirts/blank-black.webp";
 import { shirtImage } from "../lib/shirtImage";
 import { shopShirtsQuery } from "../lib/shirts";
+import { Photo } from "./Photo";
 
 type ShirtPhotoProps = { slug: string; alt?: string; className?: string };
 
@@ -14,7 +15,7 @@ export function ShirtPhoto({ slug, alt = "", className }: ShirtPhotoProps) {
 
   if (isPending) return <div className={style} />;
   return (
-    <img
+    <Photo
       src={shirt ? shirtImage(shirt).image : blankBlackShirt}
       alt={alt}
       loading="lazy"

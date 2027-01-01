@@ -5,8 +5,10 @@ import { useT } from "../../lib/language";
 import { phoneLink, useShop } from "../../lib/shop";
 import { getTypedPhone, rememberTypedPhone } from "../../lib/typedPhone";
 import { buttonStyles } from "../buttonStyles";
+import { ErrorText } from "../ErrorText";
 import { PasswordField } from "../PasswordField";
 import { PhoneField } from "../PhoneField";
+import { Spinner } from "../Spinner";
 import { useSignedIn } from "./useSignedIn";
 
 export function SignInForm({ onDone }: { onDone?: () => void }) {
@@ -44,15 +46,14 @@ export function SignInForm({ onDone }: { onDone?: () => void }) {
         onChange={(event) => setPassword(event.target.value)}
       />
       {signInMutation.isError && (
-        <p role="alert" className="text-[15px] font-semibold text-error">
-          {t(signInMutation.error.message)}
-        </p>
+        <ErrorText>{t(signInMutation.error.message)}</ErrorText>
       )}
       <button
         type="submit"
         disabled={signInMutation.isPending}
         className={`${buttonStyles.gold} min-h-12.5 w-full`}
       >
+        {signInMutation.isPending && <Spinner />}
         {t(signInMutation.isPending ? "Signing in…" : "Sign in")}
       </button>
       <p>
