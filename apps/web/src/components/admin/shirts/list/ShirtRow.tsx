@@ -10,6 +10,8 @@ import {
 import { formatPrice } from "../../../../lib/formatPrice";
 import { shirtImage } from "../../../../lib/shirtImage";
 import { buttonStyles } from "../../../buttonStyles";
+import { ErrorText } from "../../../ErrorText";
+import { Photo } from "../../../Photo";
 import { SizeStock } from "./SizeStock";
 
 const tagStyle =
@@ -37,7 +39,7 @@ export function ShirtRow({ shirt, moveButtons }: ShirtRowProps) {
           params={{ slug: shirt.slug }}
           className="group flex min-w-0 flex-1 items-center gap-3"
         >
-          <img
+          <Photo
             src={image}
             alt=""
             className={`aspect-5/6 w-14 shrink-0 object-contain p-1 ${background}`}
@@ -93,11 +95,7 @@ export function ShirtRow({ shirt, moveButtons }: ShirtRowProps) {
           Edit
         </Link>
       </div>
-      {change.isError && (
-        <p role="alert" className="text-[15px] font-semibold text-error">
-          {change.error.message}
-        </p>
-      )}
+      {change.isError && <ErrorText>{change.error.message}</ErrorText>}
     </li>
   );
 }

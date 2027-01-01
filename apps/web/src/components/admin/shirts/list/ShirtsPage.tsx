@@ -4,9 +4,12 @@ import {
   useSuspenseQuery,
 } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
+import { SearchX, Shirt } from "lucide-react";
 import { useState } from "react";
 import { adminShirtsQuery, saveShirtOrder } from "../../../../lib/adminShirts";
 import { buttonStyles } from "../../../buttonStyles";
+import { ErrorText } from "../../../ErrorText";
+import { AdminEmpty, ShowAllButton } from "../../AdminEmpty";
 import { AdminHeading } from "../../AdminHeading";
 import { MoveButtons } from "./MoveButtons";
 import { ShirtRow } from "./ShirtRow";
@@ -46,7 +49,20 @@ export function ShirtsPage() {
       </div>
 
       {shirts.length === 0 ? (
-        <p className="text-muted">No shirts yet. Add your first one.</p>
+        <AdminEmpty
+          icon={Shirt}
+          title="No shirts yet"
+          actions={
+            <Link
+              to="/admin/shirts/new"
+              className={`${buttonStyles.gold} min-h-12 px-5`}
+            >
+              Add your first shirt
+            </Link>
+          }
+        >
+          Customers can only make their own shirts until you add one.
+        </AdminEmpty>
       ) : (
         <div className="space-y-3">
           <input
@@ -63,12 +79,14 @@ export function ShirtsPage() {
           </p>
         </div>
       )}
-      {move.isError && (
-        <p role="alert" className="font-semibold text-error">
-          {move.error.message}
-        </p>
+      {move.isError && <ErrorText>{move.error.message}</ErrorText>}
+      {shirts.length > 0 && rows.length === 0 && (
+        <AdminEmpty
+          icon={SearchX}
+          title={`No shirt matches "${searchText.trim()}"`}
+          actions={<ShowAllButton onClick={() => setSearchText("")} />}
+        />
       )}
-      {shirts.length > 0 && rows.length === 0 && <p>No shirt matches.</p>}
 
       <ul>
         {rows.map(({ shirt, index }) => (

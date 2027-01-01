@@ -4,7 +4,9 @@ import { type RefObject, useState } from "react";
 import { isDesignLine, putDesignInCart, useCart } from "../../lib/cart";
 import { saveDesign, savedDesignQuery } from "../../lib/savedDesigns";
 import { buttonStyles } from "../buttonStyles";
+import { ErrorText } from "../ErrorText";
 import { QuantityField } from "../order/QuantityField";
+import { Spinner } from "../Spinner";
 import { findDesignProblem } from "./findDesignProblem";
 import { packDesign } from "./finishDesign";
 import { ReadyTime } from "../ReadyTime";
@@ -58,11 +60,7 @@ export function SaveDesign(props: SaveDesignProps) {
     <section className="space-y-5">
       <QuantityField quantity={quantity} onChange={setQuantity} />
       <ReadyTime className="font-semibold" />
-      {save.isError && (
-        <p role="alert" className="text-[15px] font-semibold text-error">
-          {save.error.message}
-        </p>
-      )}
+      {save.isError && <ErrorText>{save.error.message}</ErrorText>}
       <p className="text-sm text-muted">
         Your cart keeps this design on this device only. We get your pictures
         when you send the order.
@@ -70,11 +68,7 @@ export function SaveDesign(props: SaveDesignProps) {
 
       {/* Stays at the bottom of the screen, so the price is always there. */}
       <div className="sticky bottom-0 z-10 -mx-5 space-y-2 border-t border-line bg-ink px-5 py-3 md:-mx-10 md:px-10 lg:-mx-7 lg:px-7">
-        {isTooEarly && problem && (
-          <p role="alert" className="font-semibold text-error">
-            {problem}
-          </p>
-        )}
+        {isTooEarly && problem && <ErrorText>{problem}</ErrorText>}
         <div className="flex items-center justify-between gap-4">
           <DesignPrice prints={design.state.prints} quantity={quantity} />
           <button
@@ -87,6 +81,7 @@ export function SaveDesign(props: SaveDesignProps) {
             }}
             className={`${buttonStyles.gold} min-h-13 flex-1 px-4 text-lg disabled:opacity-45`}
           >
+            {save.isPending && <Spinner />}
             {save.isPending
               ? "Saving…"
               : editedId

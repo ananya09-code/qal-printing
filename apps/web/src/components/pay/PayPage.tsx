@@ -5,6 +5,7 @@ import { formatOrderNumber } from "../../lib/orders";
 import { rememberPayLink } from "../../lib/payLinks";
 import type { PaymentPageData } from "../../lib/payments";
 import { phoneLink, useShop } from "../../lib/shop";
+import { DrawnCheck } from "../DrawnCheck";
 import { MessagePage } from "../MessagePage";
 import { MyOrdersNote } from "../order/MyOrdersNote";
 import { OrderSent } from "../order/OrderSent";
@@ -65,6 +66,8 @@ export function PayPage({ orderId, page }: PayPageProps) {
   return (
     <main className="page-width max-w-140 space-y-8 py-10 md:py-16">
       <header className="space-y-3">
+        {/* Draws again when the payment number arrives */}
+        <DrawnCheck key={String(isChecking)} />
         <h1 className="text-[32px] leading-[1.02] font-black font-stretch-expanded tracking-[-0.03em] text-balance uppercase md:text-[44px]">
           {isChecking
             ? t("Thank you. We are checking your payment.")

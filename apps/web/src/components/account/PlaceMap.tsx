@@ -5,6 +5,7 @@ import { useT } from "../../lib/language";
 import type { Pin } from "../../lib/places";
 import { buttonStyles } from "../buttonStyles";
 import { FieldProblem } from "../FieldProblem";
+import { Spinner } from "../Spinner";
 import { useFieldProblem } from "../useFieldProblem";
 import { findMe } from "./findMe";
 
@@ -124,7 +125,8 @@ export function PlaceMap({ center, isSaved, onPick, onFail }: PlaceMapProps) {
             </span>
           </div>
         ) : (
-          <p className="absolute inset-0 grid place-items-center bg-charcoal text-muted">
+          <p className="absolute inset-0 flex items-center justify-center bg-charcoal text-muted">
+            <Spinner />
             {t("Opening the map…")}
           </p>
         )}

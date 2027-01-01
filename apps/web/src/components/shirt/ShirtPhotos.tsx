@@ -3,6 +3,7 @@ import { useState } from "react";
 import { shirtImage, shirtPhotoLink } from "../../lib/shirtImage";
 import type { Shirt } from "../../lib/shirts";
 import { Dialog } from "../Dialog";
+import { Photo } from "../Photo";
 
 // The photos the owner has added. Only the front is always there.
 function listPhotos(shirt: Shirt) {
@@ -36,7 +37,7 @@ export function ShirtPhotos({ shirt }: { shirt: Shirt }) {
         onClick={() => setIsLarge(true)}
         className="flex min-h-0 flex-1 cursor-zoom-in items-center justify-center"
       >
-        <img
+        <Photo
           src={photo.link}
           alt={`${shirt.name}, ${photo.name.toLowerCase()}`}
           className="h-full max-w-full object-contain"
@@ -61,7 +62,7 @@ export function ShirtPhotos({ shirt }: { shirt: Shirt }) {
               onClick={() => setIndex(photoIndex)}
               className="size-15 overflow-hidden rounded-md border-2 border-transparent bg-black/15 aria-pressed:border-current"
             >
-              <img src={link} alt="" className="size-full object-contain" />
+              <Photo src={link} alt="" className="size-full object-contain" />
             </button>
           ))}
         </div>
@@ -75,7 +76,7 @@ export function ShirtPhotos({ shirt }: { shirt: Shirt }) {
         >
           {/* Wider than a phone, so people can move it to look closely. */}
           <div className={`overflow-auto rounded-md ${background}`}>
-            <img
+            <Photo
               src={photo.link}
               alt={shirt.name}
               className="w-[180%] max-w-none md:w-full"

@@ -2,6 +2,7 @@ import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { CreatePage } from "../components/create/CreatePage";
 import { openDesign } from "../components/create/openDesign";
+import { LoadingDesign } from "../components/loading/LoadingDesign";
 import { pageTitle } from "../lib/pageTitle";
 import { savedDesignQuery } from "../lib/savedDesigns";
 
@@ -32,11 +33,7 @@ export const Route = createFileRoute("/create")({
   // The design changes all the time, so never open an old copy of it.
   gcTime: 0,
   preload: false,
-  pendingComponent: () => (
-    <main role="status" className="page-width py-16">
-      Opening your design…
-    </main>
-  ),
+  pendingComponent: LoadingDesign,
   component: Create,
 });
 

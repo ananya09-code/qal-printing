@@ -1,6 +1,6 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, SearchX, Users } from "lucide-react";
 import { useState } from "react";
 import { formatPhone } from "../../../lib/account";
 import {
@@ -8,6 +8,7 @@ import {
   adminCustomersQuery,
 } from "../../../lib/adminCustomers";
 import { formatPrice } from "../../../lib/formatPrice";
+import { AdminEmpty, ShowAllButton } from "../AdminEmpty";
 import { countOrders } from "../sales/countOrders";
 
 // The name, or any part of the phone number
@@ -28,7 +29,11 @@ export function CustomerList() {
     : customers;
 
   if (customers.length === 0) {
-    return <p className="text-muted">No customers yet.</p>;
+    return (
+      <AdminEmpty icon={Users} title="No customers yet">
+        Everyone who signs up or orders will show here.
+      </AdminEmpty>
+    );
   }
   return (
     <section className="max-w-200 space-y-4">
@@ -48,7 +53,13 @@ export function CustomerList() {
       <p className="text-sm text-muted">
         Who paid the most is first. Tap someone to see their orders.
       </p>
-      {shown.length === 0 && <p>Nobody matches.</p>}
+      {shown.length === 0 && (
+        <AdminEmpty
+          icon={SearchX}
+          title={`Nobody matches "${searchText.trim()}"`}
+          actions={<ShowAllButton onClick={() => setSearchText("")} />}
+        />
+      )}
       <ul className="border-t border-line">
         {shown.map((customer) => (
           <CustomerRow key={customer.phone} customer={customer} />

@@ -1,5 +1,8 @@
 import type { FormEvent, ReactNode } from "react";
 import { buttonStyles } from "../../buttonStyles";
+import { DoneText } from "../../DoneText";
+import { ErrorText } from "../../ErrorText";
+import { Spinner } from "../../Spinner";
 
 type PriceFormProps = {
   title: string;
@@ -33,21 +36,18 @@ export function PriceForm(props: PriceFormProps) {
     >
       <h2 className="text-2xl font-black font-stretch-expanded">{title}</h2>
       {children}
-      {error && (
-        <p role="alert" className="text-[15px] font-semibold text-error">
-          {error.message}
-        </p>
-      )}
+      {error && <ErrorText>{error.message}</ErrorText>}
       <div className="flex flex-wrap items-center gap-4">
         <button
           type="submit"
           disabled={!hasChanged || isSaving}
           className={`${hasChanged ? buttonStyles.gold : buttonStyles.outline} min-h-12.5 px-6 disabled:opacity-45`}
         >
+          {isSaving && <Spinner />}
           {isSaving ? "Saving…" : buttonText}
         </button>
         <div role="status" className="flex items-center gap-4 font-semibold">
-          {doneText}
+          {doneText && <DoneText key={doneText}>{doneText}</DoneText>}
           {doneText && onUndo && (
             <button
               type="button"

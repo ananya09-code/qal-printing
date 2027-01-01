@@ -1,7 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { shopShirtsQuery } from "../../../lib/shirts";
-import { buttonStyles } from "../../buttonStyles";
+import { EmptyHanger } from "../../EmptyHanger";
+import { EmptyState } from "../../EmptyState";
+import { LoadError } from "../../LoadError";
 import { findFilters } from "./findFilters";
 import { PrintCard } from "./PrintCard";
 import { UploadCard } from "./UploadCard";
@@ -10,8 +12,12 @@ import { UploadCard } from "./UploadCard";
 const largeCards = [0, 6];
 
 export function PrintsSection() {
-  const { data: shirts, isError, isFetching, refetch } =
-    useQuery(shopShirtsQuery);
+  const {
+    data: shirts,
+    isError,
+    isFetching,
+    refetch,
+  } = useQuery(shopShirtsQuery);
   const [filterName, setFilterName] = useState("All");
   const filters = findFilters(shirts ?? []);
   const filter = filters.find(({ name }) => name === filterName);
@@ -43,18 +49,20 @@ export function PrintsSection() {
       )}
 
       {!shirts && isError && !isFetching && (
-        <div role="alert" className="space-y-3">
-          <p className="text-lg font-semibold">
-            We could not load the shirts. Check your internet.
-          </p>
-          <button
-            type="button"
-            onClick={() => refetch()}
-            className={`${buttonStyles.gold} min-h-12.5 px-5.5`}
-          >
-            Try again
-          </button>
-        </div>
+        <LoadError
+          text="We could not load the shirts. Check your internet."
+          onRetry={refetch}
+        />
+      )}
+
+      {shirts?.length === 0 && (
+        <EmptyState
+          picture={<EmptyHanger />}
+          title="New prints are on their way"
+        >
+          There are no shirts in the shop right now. You can still make your own
+          below.
+        </EmptyState>
       )}
 
       {/* "Dense" lets small cards fill the gaps beside the large ones. */}
@@ -83,7 +91,7 @@ function LoadingCards() {
       {Array.from({ length: 5 }, (_, index) => (
         <div
           key={index}
-          className={`aspect-[1/1.06] animate-pulse rounded-md bg-charcoal ${index === 0 ? "col-span-2 row-span-2" : ""}`}
+          className={`aspect-[1/1.06] animate-shimmer rounded-md ${index === 0 ? "col-span-2 row-span-2" : ""}`}
         />
       ))}
     </>

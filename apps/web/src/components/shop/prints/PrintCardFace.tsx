@@ -1,6 +1,7 @@
 import { formatPrice } from "../../../lib/formatPrice";
 import { shirtImage } from "../../../lib/shirtImage";
 import type { Shirt } from "../../../lib/shirts";
+import { Photo } from "../../Photo";
 
 const nameSizes = {
   small:
@@ -25,7 +26,7 @@ export function PrintCardFace(props: PrintCardFaceProps) {
     <div
       className={`group relative flex aspect-[1/1.06] items-start justify-center overflow-hidden rounded-md pt-[3%] ${background}`}
     >
-      <img
+      <Photo
         src={newPhotoUrl ?? image}
         alt=""
         loading="lazy"

@@ -4,6 +4,7 @@ import goldBand from "../../../assets/landing-page/gold-band.webp";
 import { formatPrice } from "../../../lib/formatPrice";
 import { shirtImage } from "../../../lib/shirtImage";
 import { type Shirt, shopShirtsQuery } from "../../../lib/shirts";
+import { Photo } from "../../Photo";
 import { BlankShirt } from "./BlankShirt";
 import { useShirtRing } from "./useShirtRing";
 
@@ -62,7 +63,7 @@ export function ShirtRing(props: ShirtRingProps) {
             }}
           >
             {shirt ? (
-              <img
+              <Photo
                 src={shirtImage(shirt).image}
                 alt=""
                 className="pointer-events-none aspect-5/6 w-full object-contain"

@@ -3,7 +3,9 @@ import { getRouteApi, useRouter } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";
 import { adminQuery, signIn } from "../../../lib/admin";
 import { buttonStyles } from "../../buttonStyles";
+import { ErrorText } from "../../ErrorText";
 import { PasswordField } from "../../PasswordField";
+import { Spinner } from "../../Spinner";
 import { TextField } from "../../TextField";
 
 const route = getRouteApi("/admin-sign-in");
@@ -45,15 +47,14 @@ export function SignInForm() {
         onChange={(event) => setPassword(event.target.value)}
       />
       {signInMutation.isError && (
-        <p role="alert" className="text-[15px] font-semibold text-error">
-          {signInMutation.error.message}
-        </p>
+        <ErrorText>{signInMutation.error.message}</ErrorText>
       )}
       <button
         type="submit"
         disabled={signInMutation.isPending}
         className={`${buttonStyles.gold} min-h-12.5 w-full`}
       >
+        {signInMutation.isPending && <Spinner />}
         {signInMutation.isPending ? "Signing in…" : "Sign in"}
       </button>
       <p className="text-[15px] text-muted">

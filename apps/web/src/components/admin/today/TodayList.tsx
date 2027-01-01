@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { CircleCheck } from "lucide-react";
 import type { ReactNode } from "react";
 import type { AdminOrder, OrderStatus } from "../../../lib/adminOrders";
 
@@ -23,7 +24,14 @@ export function TodayList(props: TodayListProps) {
     <section>
       <h2 className="pb-3 text-xl font-extrabold">{title}</h2>
       {orders.length === 0 ? (
-        <p className="border-t border-line pt-4 text-muted">{emptyText}</p>
+        <p className="flex items-center gap-2.5 border-t border-line pt-4 text-muted">
+          <CircleCheck
+            aria-hidden="true"
+            size={22}
+            className="shrink-0 text-gold"
+          />
+          {emptyText}
+        </p>
       ) : (
         <ul className="border-t border-line">
           {orders.slice(0, mostShown).map(children)}

@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useT } from "../../lib/language";
 import { buttonStyles } from "../buttonStyles";
+import { EmptyHanger } from "../EmptyHanger";
 import { UndoRemove } from "./UndoRemove";
 
 const buttonSize = "min-h-12.5 px-5.5";
@@ -10,6 +11,7 @@ export function EmptyCart() {
 
   return (
     <main className="page-width space-y-5 py-16 md:py-24">
+      <EmptyHanger />
       <h1 className="text-[40px] leading-[1.02] font-black font-stretch-expanded tracking-[-0.03em] uppercase md:text-[64px]">
         {t("Your cart is empty")}
       </h1>

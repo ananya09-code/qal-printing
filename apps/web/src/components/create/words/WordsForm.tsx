@@ -2,6 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
 import type { Words } from "../../../lib/savedDesigns";
 import { buttonStyles } from "../../buttonStyles";
+import { ErrorText } from "../../ErrorText";
 import { TextAreaField } from "../../TextField";
 import type { Picture } from "../readPicture";
 import { makeWords, maxWordLetters, wordColors, wordFonts } from "./makeWords";
@@ -83,11 +84,7 @@ export function WordsForm(props: WordsFormProps) {
         </div>
       </fieldset>
 
-      {draw.isError && (
-        <p role="alert" className="text-[15px] font-semibold text-error">
-          {draw.error.message}
-        </p>
-      )}
+      {draw.isError && <ErrorText>{draw.error.message}</ErrorText>}
       <div className="flex gap-3">
         <button
           type="submit"

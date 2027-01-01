@@ -1,5 +1,6 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
+import { LoadingPay } from "../../components/loading/LoadingPay";
 import { MessagePage } from "../../components/MessagePage";
 import { PayPage } from "../../components/pay/PayPage";
 import { useT } from "../../lib/language";
@@ -11,19 +12,10 @@ export const Route = createFileRoute("/pay/$orderId")({
   // Always fresh, because the owner can mark the order as paid at any time
   loader: ({ context, params }) =>
     context.queryClient.fetchQuery(paymentQuery(params.orderId)),
-  pendingComponent: LoadingOrder,
+  pendingComponent: LoadingPay,
   notFoundComponent: OrderNotFound,
   component: Pay,
 });
-
-function LoadingOrder() {
-  const t = useT();
-  return (
-    <main role="status" className="page-width py-16">
-      {t("Loading your order…")}
-    </main>
-  );
-}
 
 function OrderNotFound() {
   const t = useT();

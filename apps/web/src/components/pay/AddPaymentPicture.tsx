@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ImageUp } from "lucide-react";
+import { useState } from "react";
 import { useT } from "../../lib/language";
 import {
   type PaymentPageData,
@@ -8,6 +9,9 @@ import {
   sendPaymentPicture,
 } from "../../lib/payments";
 import { buttonStyles } from "../buttonStyles";
+import { ErrorText } from "../ErrorText";
+import { ProgressBar } from "../ProgressBar";
+import { Spinner } from "../Spinner";
 
 type AddPaymentPictureProps = { orderId: string; page: PaymentPageData };
 
@@ -18,8 +22,12 @@ export function AddPaymentPicture({ orderId, page }: AddPaymentPictureProps) {
   const t = useT();
   const queryClient = useQueryClient();
 
+  // How much of the file is sent, from 0 to 1
+  const [part, setPart] = useState(0);
+
   const sendMutation = useMutation({
-    mutationFn: (file: File) => sendPaymentPicture(orderId, file),
+    mutationFn: (file: File) => sendPaymentPicture(orderId, file, setPart),
+    onMutate: () => setPart(0),
     onSuccess: (page) => {
       queryClient.setQueryData(paymentQuery(orderId).queryKey, page);
       // The answer is at the top.
@@ -42,7 +50,11 @@ export function AddPaymentPicture({ orderId, page }: AddPaymentPictureProps) {
       <label
         className={`${buttonStyles.outline} min-h-13 w-full cursor-pointer gap-2.5 px-4 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-gold`}
       >
-        <ImageUp size={22} aria-hidden="true" />
+        {sendMutation.isPending ? (
+          <Spinner className="size-5.5" />
+        ) : (
+          <ImageUp size={22} aria-hidden="true" />
+        )}
         {t(
           sendMutation.isPending
             ? "Sending…"
@@ -63,10 +75,14 @@ export function AddPaymentPicture({ orderId, page }: AddPaymentPictureProps) {
           }}
         />
       </label>
+      {sendMutation.isPending && (
+        <ProgressBar
+          text={t(part < 1 ? "Sending your picture" : "Almost done")}
+          part={part}
+        />
+      )}
       {sendMutation.isError && (
-        <p role="alert" className="text-[15px] font-semibold text-error">
-          {t(sendMutation.error.message)}
-        </p>
+        <ErrorText>{t(sendMutation.error.message)}</ErrorText>
       )}
       <p className="text-sm text-muted">
         {t(

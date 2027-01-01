@@ -1,6 +1,8 @@
 import { useMutation } from "@tanstack/react-query";
 import { ImageUp } from "lucide-react";
 import { buttonStyles } from "../buttonStyles";
+import { ErrorText } from "../ErrorText";
+import { Spinner } from "../Spinner";
 import { readPicture } from "./readPicture";
 import { type Design, maxPicturesOnSide } from "./useDesign";
 
@@ -28,7 +30,11 @@ export function AddPicture({ design }: { design: Design }) {
       <label
         className={`${count > 0 ? buttonStyles.outline : buttonStyles.gold} min-h-12.5 w-full cursor-pointer gap-2.5 px-4 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-gold`}
       >
-        <ImageUp size={22} aria-hidden="true" />
+        {openPicture.isPending ? (
+          <Spinner className="size-5.5" />
+        ) : (
+          <ImageUp size={22} aria-hidden="true" />
+        )}
         {openPicture.isPending
           ? "Opening…"
           : count > 0
@@ -48,9 +54,7 @@ export function AddPicture({ design }: { design: Design }) {
         />
       </label>
       {openPicture.isError && (
-        <p role="alert" className="text-[15px] font-semibold text-error">
-          {openPicture.error.message}
-        </p>
+        <ErrorText>{openPicture.error.message}</ErrorText>
       )}
       {count === 0 && !openPicture.isError && (
         <p className="text-sm text-muted">PNG or JPG, up to 25 MB.</p>

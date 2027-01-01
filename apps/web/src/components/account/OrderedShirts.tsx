@@ -4,6 +4,7 @@ import { useT } from "../../lib/language";
 import { type OrderPreview, orderPreviewsQuery } from "../../lib/savedDesigns";
 import { shirtImage } from "../../lib/shirtImage";
 import { useFileLink } from "../cart/useFileLink";
+import { Photo } from "../Photo";
 
 type OrderedShirt = CustomerOrder["shirts"][number];
 
@@ -58,13 +59,13 @@ function ShirtRow({ shirt, preview }: ShirtRowProps) {
   return (
     <li className="flex items-center gap-4">
       {previewLink ? (
-        <img
+        <Photo
           src={previewLink}
           alt={t("The front and back of your design")}
           className="aspect-5/3 w-36 shrink-0 rounded-md bg-[#a9a69f] object-contain"
         />
       ) : (
-        <img
+        <Photo
           src={image}
           alt=""
           loading="lazy"

@@ -1,5 +1,6 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
+import { LoadingShirt } from "../../components/loading/LoadingShirt";
 import { MessagePage } from "../../components/MessagePage";
 import { ShirtPage } from "../../components/shirt/ShirtPage";
 import { useT } from "../../lib/language";
@@ -14,15 +15,6 @@ export const Route = createFileRoute("/shirts/$slug")({
   notFoundComponent: ShirtNotFound,
   component: Shirt,
 });
-
-function LoadingShirt() {
-  const t = useT();
-  return (
-    <main role="status" className="page-width min-h-[62svh] py-16">
-      {t("Loading the shirt…")}
-    </main>
-  );
-}
 
 function ShirtNotFound() {
   const t = useT();

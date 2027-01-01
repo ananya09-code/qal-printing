@@ -15,6 +15,13 @@ const maxDesigns = 10;
 const uuid = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 
 export const checkCart = validator("json", (body, c) => {
+  // Made by the browser, so sending the same order again is still one order.
+  const id = String(body?.id);
+  if (!uuid.test(id)) {
+    const error = "Please reload this page, then send your order again.";
+    return c.json({ error }, 400);
+  }
+
   const sent: any[] = Array.isArray(body?.shirts) ? body.shirts : [];
   const sentDesigns: any[] = Array.isArray(body?.designs) ? body.designs : [];
   const lineCount = sent.length + sentDesigns.length;
@@ -46,6 +53,7 @@ export const checkCart = validator("json", (body, c) => {
   }
 
   return {
+    id,
     note: readText(body?.note, 1000) || null,
     shirts: cart,
     designs,

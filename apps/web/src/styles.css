@@ -27,6 +27,14 @@
   --animate-wipe-in: wipe-in 0.9s ease-out;
   --animate-open-down: open-down 0.45s cubic-bezier(0.2, 0.9, 0.3, 1);
   --animate-drop-pin: drop-pin 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
+  --animate-fade-in: fade-in 0.4s ease-out;
+  --animate-rise-in: rise-in 0.35s cubic-bezier(0.2, 0.9, 0.3, 1);
+  --animate-shake: shake 0.35s ease-in-out;
+  --animate-bump: bump 0.45s cubic-bezier(0.2, 0.9, 0.3, 1);
+  --animate-draw: draw 0.45s ease-out backwards;
+  --animate-swing: swing 1.8s ease-in-out;
+  --animate-shimmer: shimmer 1.6s linear infinite;
+  --animate-load-line: load-line 9s cubic-bezier(0.1, 0.7, 0.2, 1) 0.15s both;
   --animate-press-down: press-down 4.5s -1.5s ease-in-out infinite;
   --animate-ink-in: ink-in 4.5s -1.5s ease-in-out infinite;
 
@@ -65,6 +73,68 @@
     from {
       transform: translateY(-120px);
       opacity: 0;
+    }
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes rise-in {
+    from {
+      transform: translateY(8px);
+      opacity: 0;
+    }
+  }
+  @keyframes shake {
+    20%,
+    60% {
+      transform: translateX(-5px);
+    }
+    40%,
+    80% {
+      transform: translateX(5px);
+    }
+  }
+  @keyframes bump {
+    40% {
+      transform: scale(1.6);
+      color: var(--color-gold);
+    }
+  }
+  /* For lines with a length of 1 */
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 1;
+      opacity: 0;
+    }
+  }
+  @keyframes swing {
+    20% {
+      transform: rotate(9deg);
+    }
+    45% {
+      transform: rotate(-6deg);
+    }
+    70% {
+      transform: rotate(3deg);
+    }
+  }
+  @keyframes shimmer {
+    from {
+      background-position: 200% 0;
+    }
+    to {
+      background-position: -100% 0;
+    }
+  }
+  /* Fast at first, then slower. It never looks finished before the page is. */
+  @keyframes load-line {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(0.95);
     }
   }
   @keyframes press-down {
@@ -112,6 +182,18 @@
       transition: none !important;
     }
   }
+}
+
+/* Gray with a lighter part that moves over it, for the shapes that wait */
+@utility animate-shimmer {
+  background: linear-gradient(
+      100deg,
+      var(--color-charcoal) 35%,
+      var(--color-ink-light) 50%,
+      var(--color-charcoal) 65%
+    )
+    0 0 / 200% 100%;
+  animation: var(--animate-shimmer);
 }
 
 @utility page-width {

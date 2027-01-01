@@ -10,6 +10,8 @@ import {
   updateShirt,
 } from "../../../../lib/adminShirts";
 import { buttonStyles } from "../../../buttonStyles";
+import { ErrorText } from "../../../ErrorText";
+import { Spinner } from "../../../Spinner";
 import { TextAreaField, TextField } from "../../../TextField";
 import { type PhotoChoice, savePhoto, startPhoto } from "../../PhotoField";
 import { useLeaveWarning } from "../../useLeaveWarning";
@@ -165,15 +167,14 @@ export function ShirtForm({ shirt, startPriceEtb = 0 }: ShirtFormProps) {
           newPhotoUrl={photos.photoId.url}
         />
         {saveMutation.isError && (
-          <p role="alert" className="text-[15px] font-semibold text-error">
-            {saveMutation.error.message}
-          </p>
+          <ErrorText>{saveMutation.error.message}</ErrorText>
         )}
         <button
           type="submit"
           disabled={saveMutation.isPending}
           className={`${buttonStyles.gold} min-h-12.5 w-full`}
         >
+          {saveMutation.isPending && <Spinner />}
           {saveMutation.isPending ? "Saving…" : "Save shirt"}
         </button>
       </div>

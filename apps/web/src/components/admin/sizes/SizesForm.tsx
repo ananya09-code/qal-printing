@@ -7,6 +7,9 @@ import {
 } from "../../../lib/adminPrintAreas";
 import { allSizes } from "../../../lib/adminShirts";
 import { buttonStyles } from "../../buttonStyles";
+import { DoneText } from "../../DoneText";
+import { ErrorText } from "../../ErrorText";
+import { Spinner } from "../../Spinner";
 import { CheckboxField } from "../shirts/form/CheckboxField";
 import { useLeaveWarning } from "../useLeaveWarning";
 import { AreaFields } from "./AreaFields";
@@ -99,9 +102,7 @@ export function SizesForm({ savedAreas }: { savedAreas: PrintArea[] }) {
         }
       >
         {saveMutation.isError && (
-          <p role="alert" className="pb-2 font-semibold text-error">
-            {saveMutation.error.message}
-          </p>
+          <ErrorText>{saveMutation.error.message}</ErrorText>
         )}
         <div className="flex flex-wrap items-center gap-4">
           <button
@@ -109,11 +110,14 @@ export function SizesForm({ savedAreas }: { savedAreas: PrintArea[] }) {
             disabled={!hasChanged || saveMutation.isPending}
             className={`${hasChanged ? buttonStyles.gold : buttonStyles.outline} min-h-12.5 px-6 disabled:opacity-45`}
           >
+            {saveMutation.isPending && <Spinner />}
             {saveMutation.isPending ? "Saving…" : "Save print sizes"}
           </button>
           <p role="status" className="font-semibold">
             {hasChanged && !saveMutation.isPending && "Not saved yet."}
-            {!hasChanged && saveMutation.isSuccess && "Print sizes saved."}
+            {!hasChanged && saveMutation.isSuccess && (
+              <DoneText>Print sizes saved.</DoneText>
+            )}
           </p>
         </div>
       </div>

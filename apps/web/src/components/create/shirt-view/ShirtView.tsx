@@ -7,6 +7,8 @@ import {
   useState,
 } from "react";
 import type { Placement } from "../../../lib/placement";
+import { buttonStyles } from "../../buttonStyles";
+import { Spinner } from "../../Spinner";
 import { loadShirt } from "./loadShirt";
 import { type ShirtLook, ShirtStage } from "./ShirtStage";
 import type { ShirtDrawing, Side } from "./shirtTypes";
@@ -31,6 +33,8 @@ export function ShirtView(props: ShirtViewProps) {
   const { look, stageRef, onSideChange, onSelect, onPlace } = props;
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [is3d, setIs3d] = useState(true);
+  // Goes up when the customer presses "Try again"
+  const [tries, setTries] = useState(0);
   const [status, setStatus] = useState<"loading" | "ready" | "failed">(
     "loading",
   );
@@ -73,7 +77,7 @@ export function ShirtView(props: ShirtViewProps) {
       stageRef.current?.stop();
       stageRef.current = null;
     };
-  }, [is3d, stageRef]);
+  }, [is3d, tries, stageRef]);
 
   useEffect(() => stageRef.current?.show(look), [look, stageRef]);
 
@@ -93,9 +97,10 @@ export function ShirtView(props: ShirtViewProps) {
 
   return (
     <>
-      {/* A canvas can't change from 3D to flat, so the key makes a new one. */}
+      {/* A canvas can't change from 3D to flat or start again, so the key makes a
+          new one. */}
       <canvas
-        key={String(is3d)}
+        key={`${is3d} ${tries}`}
         ref={canvasRef}
         tabIndex={0}
         role="img"
@@ -104,14 +109,31 @@ export function ShirtView(props: ShirtViewProps) {
         className="absolute inset-0 size-full cursor-grab touch-pan-y active:cursor-grabbing"
       />
       {status !== "ready" && (
-        <p
+        <div
           role="status"
-          className="absolute inset-0 flex items-center justify-center p-8 text-center font-semibold"
+          className="absolute inset-0 flex flex-col items-center justify-center gap-4 p-8 text-center font-semibold"
         >
-          {status === "loading"
-            ? "Getting your shirt…"
-            : "The shirt could not load. Please reload the page."}
-        </p>
+          {status === "loading" ? (
+            <p className="flex items-center">
+              <Spinner />
+              Getting your shirt…
+            </p>
+          ) : (
+            <>
+              <p>The shirt could not load. Check your internet.</p>
+              <button
+                type="button"
+                onClick={() => {
+                  setStatus("loading");
+                  setTries(tries + 1);
+                }}
+                className={`${buttonStyles.gold} min-h-12 px-5`}
+              >
+                Try again
+              </button>
+            </>
+          )}
+        </div>
       )}
     </>
   );

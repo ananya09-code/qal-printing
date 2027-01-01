@@ -6,6 +6,8 @@ import {
   deleteShirt,
 } from "../../../lib/adminShirts";
 import { buttonStyles } from "../../buttonStyles";
+import { ErrorText } from "../../ErrorText";
+import { Spinner } from "../../Spinner";
 import { useAsk } from "../../useAsk";
 
 export function DeleteShirtButton({ shirt }: { shirt: AdminShirt }) {
@@ -41,12 +43,11 @@ export function DeleteShirtButton({ shirt }: { shirt: AdminShirt }) {
         aria-label={`Delete ${shirt.name}`}
         className={`${buttonStyles.danger} min-h-11 px-4 text-[15px]`}
       >
+        {deleteMutation.isPending && <Spinner />}
         {deleteMutation.isPending ? "Deleting…" : "Delete this shirt"}
       </button>
       {deleteMutation.isError && (
-        <p role="alert" className="text-[15px] font-semibold text-error">
-          {deleteMutation.error.message}
-        </p>
+        <ErrorText>{deleteMutation.error.message}</ErrorText>
       )}
       {askDialog}
     </>

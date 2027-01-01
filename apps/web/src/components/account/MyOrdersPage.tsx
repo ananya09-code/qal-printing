@@ -3,6 +3,8 @@ import { Link } from "@tanstack/react-router";
 import { accountOrdersQuery } from "../../lib/account";
 import { useT } from "../../lib/language";
 import { buttonStyles } from "../buttonStyles";
+import { EmptyHanger } from "../EmptyHanger";
+import { EmptyState } from "../EmptyState";
 import { AccountHeading } from "./AccountHeading";
 import { CustomerOrderCard } from "./CustomerOrderCard";
 
@@ -21,15 +23,30 @@ export function MyOrdersPage() {
           ))}
         </ul>
       ) : (
-        <div className="space-y-5">
-          <p className="text-lg">{t("You have no orders yet.")}</p>
-          <Link
-            to="/shirts"
-            className={`${buttonStyles.gold} min-h-12.5 px-5.5`}
-          >
-            {t("Go to the shop")}
-          </Link>
-        </div>
+        <EmptyState
+          picture={<EmptyHanger />}
+          title={t("You have no orders yet.")}
+          actions={
+            <>
+              <Link
+                to="/shirts"
+                className={`${buttonStyles.gold} min-h-12.5 px-5.5`}
+              >
+                {t("Go to the shop")}
+              </Link>
+              <Link
+                to="/create"
+                className={`${buttonStyles.outline} min-h-12.5 px-5.5`}
+              >
+                {t("Make your own shirt")}
+              </Link>
+            </>
+          }
+        >
+          {t(
+            "After you order, you can follow your shirt here until it is at your door.",
+          )}
+        </EmptyState>
       )}
     </main>
   );

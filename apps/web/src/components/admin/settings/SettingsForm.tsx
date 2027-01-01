@@ -7,6 +7,9 @@ import {
 } from "../../../lib/adminShop";
 import { type Shop, shopQuery } from "../../../lib/shop";
 import { buttonStyles } from "../../buttonStyles";
+import { DoneText } from "../../DoneText";
+import { ErrorText } from "../../ErrorText";
+import { Spinner } from "../../Spinner";
 import { TextAreaField, TextField } from "../../TextField";
 import {
   type PhotoChoice,
@@ -192,22 +195,19 @@ export function SettingsForm({ shop }: { shop: Shop }) {
       </SettingsSection>
 
       <div className="sticky bottom-0 z-10 -mx-5 space-y-2 border-t border-field bg-ink px-5 py-3 md:mx-0 md:px-0">
-        {save.isError && (
-          <p role="alert" className="font-semibold text-error">
-            {save.error.message}
-          </p>
-        )}
+        {save.isError && <ErrorText>{save.error.message}</ErrorText>}
         <div className="flex flex-wrap items-center gap-4">
           <button
             type="submit"
             disabled={!hasChanged || save.isPending}
             className={`${hasChanged ? buttonStyles.gold : buttonStyles.outline} min-h-12.5 px-6 disabled:opacity-45`}
           >
+            {save.isPending && <Spinner />}
             {save.isPending ? "Saving…" : "Save settings"}
           </button>
           <p role="status" className="font-semibold">
             {hasChanged && !save.isPending && "Not saved yet."}
-            {!hasChanged && save.isSuccess && "Saved."}
+            {!hasChanged && save.isSuccess && <DoneText>Saved.</DoneText>}
           </p>
         </div>
       </div>

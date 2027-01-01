@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { useT } from "../../lib/language";
 import { formatOrderNumber } from "../../lib/orders";
 import { buttonStyles } from "../buttonStyles";
+import { DrawnCheck } from "../DrawnCheck";
 import { ReadyTime } from "../ReadyTime";
 import { MyOrdersNote } from "./MyOrdersNote";
 
@@ -12,6 +13,7 @@ export function OrderSent({ title, orderNumber }: OrderSentProps) {
 
   return (
     <main className="page-width space-y-5 py-16 md:py-24">
+      <DrawnCheck className="size-20" />
       <h1 className="text-[40px] leading-[1.02] font-black font-stretch-expanded tracking-[-0.03em] uppercase md:text-[64px]">
         {title}
       </h1>

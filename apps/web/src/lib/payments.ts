@@ -2,6 +2,7 @@ import { queryOptions } from "@tanstack/react-query";
 import { isNotFound, notFound } from "@tanstack/react-router";
 import type { InferResponseType } from "hono/client";
 import { api } from "./api";
+import { uploadFile } from "./uploadFile";
 
 const paymentApi = api.api.orders[":id{[0-9a-f-]{36}}"].payment;
 
@@ -43,7 +44,11 @@ const maxFileBytes = 10 * 1024 * 1024;
 
 // Sends a screenshot or receipt straight to storage, for the owner to look at.
 // Answers the order as it is after that.
-export async function sendPaymentPicture(orderId: string, file: File) {
+export async function sendPaymentPicture(
+  orderId: string,
+  file: File,
+  onProgress: (part: number) => void,
+) {
   if (!paymentFileTypes.includes(file.type)) {
     throw new Error("Use a PNG, JPG, WebP or PDF file.");
   }
@@ -58,12 +63,7 @@ export async function sendPaymentPicture(orderId: string, file: File) {
   if (!res.ok) throw new Error((await res.json()).error);
   const { pictureId, uploadUrl } = await res.json();
 
-  const upload = await fetch(uploadUrl, {
-    method: "PUT",
-    headers: { "Content-Type": file.type },
-    body: file,
-  }).catch(() => null);
-  if (!upload?.ok) {
+  if (!(await uploadFile(uploadUrl, file, onProgress))) {
     throw new Error(
       "Your file could not be sent. Check your internet and try again.",
     );
