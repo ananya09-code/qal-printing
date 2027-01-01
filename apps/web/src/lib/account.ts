@@ -13,7 +13,10 @@ export type SignUp = InferRequestType<
 >["json"];
 export type AgeGroup = NonNullable<SignUp["ageGroup"]>;
 // What a customer can change later
-export type Details = Pick<SignUp, "name" | "subCity" | "landmark">;
+export type Details = Pick<
+  SignUp,
+  "name" | "subCity" | "landmark" | "latitude" | "longitude"
+>;
 export type Account = Details & { phone: string };
 
 export const ageGroups: Record<AgeGroup, string> = {

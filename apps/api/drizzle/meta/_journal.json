@@ -71,6 +71,13 @@
       "when": 1798737836619,
       "tag": "0009_payment_pictures",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798825066986,
+      "tag": "0010_order_pin",
+      "breakpoints": true
     }
   ]
 }

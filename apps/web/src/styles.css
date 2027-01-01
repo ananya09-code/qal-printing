@@ -25,6 +25,8 @@
   --animate-flip-in: flip-in 0.45s cubic-bezier(0.2, 0.9, 0.3, 1);
   --animate-slide-in: slide-in 0.6s cubic-bezier(0.2, 0.9, 0.3, 1);
   --animate-wipe-in: wipe-in 0.9s ease-out;
+  --animate-open-down: open-down 0.45s cubic-bezier(0.2, 0.9, 0.3, 1);
+  --animate-drop-pin: drop-pin 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
   --animate-press-down: press-down 4.5s -1.5s ease-in-out infinite;
   --animate-ink-in: ink-in 4.5s -1.5s ease-in-out infinite;
 
@@ -51,6 +53,18 @@
     }
     to {
       clip-path: inset(-20px);
+    }
+  }
+  @keyframes open-down {
+    from {
+      grid-template-rows: 0fr;
+      opacity: 0;
+    }
+  }
+  @keyframes drop-pin {
+    from {
+      transform: translateY(-120px);
+      opacity: 0;
     }
   }
   @keyframes press-down {

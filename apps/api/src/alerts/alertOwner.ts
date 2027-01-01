@@ -6,6 +6,8 @@ import { escapeHtml, sendTelegram } from "./sendTelegram.ts";
 type AlertedOrder = {
   orderNumber: number;
   subCity: string;
+  latitude: number | null;
+  longitude: number | null;
   totalEtb: number;
   items: {
     shirtName: string;
@@ -43,13 +45,14 @@ const problemTexts: Record<PaymentProblem, string> = {
 
 // Vercel lets this finish after the customer has their answer. It never throws,
 // so an alert can't stop or delay an order.
-function send(lines: string[], orderNumber: number) {
+function send(lines: string[], orderNumber: number, mapUrl?: string) {
   const path = `/admin/orders?open=${orderNumber}#order-${orderNumber}`;
-  waitUntil(sendTelegram(lines.join("\n"), { text: "Open the order", path }));
+  const button = { text: "Open the order", path };
+  waitUntil(sendTelegram(lines.join("\n"), button, mapUrl));
 }
 
 export function alertNewOrder(order: AlertedOrder) {
-  const { orderNumber, subCity, totalEtb, items } = order;
+  const { orderNumber, subCity, latitude, longitude, totalEtb, items } = order;
   const shirts = items
     .slice(0, mostLines)
     .map(
@@ -66,7 +69,13 @@ export function alertNewOrder(order: AlertedOrder) {
     `Total: <b>${formatPrice(totalEtb)}</b>, without delivery`,
     `Area: ${cleanArea(subCity)}`,
   ];
-  send(lines, orderNumber);
+  // The customer reads that their place goes to Telegram before they send it.
+  // The site has the same link: apps/web/src/lib/places.ts
+  const mapUrl =
+    latitude === null || longitude === null
+      ? undefined
+      : `https://www.google.com/maps/search/?api=1&query=${latitude},${longitude}`;
+  send(lines, orderNumber, mapUrl);
 }
 
 export function alertPayment(

@@ -70,7 +70,7 @@ get it**. The files show names and accounts, so they stay private in R2 under
 ## Telegram alerts
 
 The owner gets a Telegram message for each new order and each payment, with a
-button that opens the order. To set it up:
+button that opens the order. New orders with a pin also get one that opens the map. To set it up:
 
 1. In Telegram, open **@BotFather**, send `/newbot` and follow the steps. It gives
    you the token. Save it as `TELEGRAM_BOT_TOKEN`. Keep it secret.
@@ -87,15 +87,31 @@ say that too, turn on **Enable access to System Environment Variables** in Verce
 
 If Telegram is down, that alert is lost, but the order is safe on the Orders page.
 
+## The delivery map
+
+Customers pick their sub-city, then put a pin on a map or use their phone's
+location. They type a place only if the map doesn't load. The map is
+[OpenFreeMap](https://openfreemap.org), drawn with MapLibre. It is free and needs
+no key, but nobody promises that it is always online. Keep the credit in the
+corner of the map, because the license asks for it.
+
+**A pin can show where somebody lives.** Only that customer and the owner may see
+it. The owner's Telegram message has a button with the pin, and the text under the
+map tells customers so. Change that text if you send the pin anywhere else.
+
+The API refuses pins outside Addis Ababa. The edges are in
+`apps/web/src/lib/places.ts` and `apps/api/src/routes/account/readDetails.ts`, so
+change both.
+
 ## Customer accounts
 
 Customers sign up once at `/sign-up`, or in the cart, with their phone number,
-name, address, age group and a password. After that, the cart uses the saved
+name, place, age group and a password. After that, the cart uses the saved
 details, so they only press one button to order. `/account` shows every order with
 their number, also older ones.
 
 **Nobody proves that a phone number is theirs**, because we send no code. So
-`/account` never shows the name, address, note, payment details or pictures of an
+`/account` never shows the name, address, pin, note, payment details or pictures of an
 order. To show more, first add a code by Telegram or SMS to the sign-up in
 `apps/api/src/routes/account/index.ts`.
 

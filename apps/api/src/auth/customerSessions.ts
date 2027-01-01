@@ -29,12 +29,12 @@ export async function findSignedInCustomer(token: string) {
         gt(customerSessions.expiresAt, new Date()),
       ),
     );
-  const { id, phone, passwordHash, name, subCity, landmark } =
-    row?.customers ?? {};
-  if (!id || !phone || !passwordHash || !name || !subCity || !landmark) {
-    return null;
-  }
-  return { id, phone, name, subCity, landmark };
+  if (!row) return null;
+  const { id, phone, passwordHash, name, subCity } = row.customers;
+  const { landmark, latitude, longitude } = row.customers;
+  const hasPlace = landmark !== null || latitude !== null;
+  if (!passwordHash || !name || !subCity || !hasPlace) return null;
+  return { id, phone, name, subCity, landmark, latitude, longitude };
 }
 
 export type Customer = NonNullable<

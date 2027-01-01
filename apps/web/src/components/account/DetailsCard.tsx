@@ -6,6 +6,7 @@ import {
   formatPhone,
   saveDetails,
 } from "../../lib/account";
+import { formatPlace } from "../../lib/places";
 import { buttonStyles } from "../buttonStyles";
 import { DetailsFields } from "./DetailsFields";
 
@@ -30,14 +31,15 @@ export function DetailsCard(props: DetailsCardProps) {
         <b className="block">{account.name}</b>
         {formatPhone(account.phone)}
         <br />
-        {account.subCity}, {account.landmark}
+        {formatPlace(account)}
+        {account.latitude !== null && ", your place on the map"}
       </p>
       <button
         type="button"
         onClick={() => onEditingChange(true)}
         className="-my-2 min-h-11 font-semibold underline hover:text-gold"
       >
-        Change
+        {account.latitude === null ? "Add a pin" : "Change"}
       </button>
     </div>
   );

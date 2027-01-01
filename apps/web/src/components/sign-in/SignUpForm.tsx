@@ -1,6 +1,12 @@
 import { useMutation } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
-import { type AgeGroup, ageGroups, signUp } from "../../lib/account";
+import {
+  type AgeGroup,
+  ageGroups,
+  type Details,
+  signUp,
+} from "../../lib/account";
+import { noPlace } from "../../lib/places";
 import { DetailsFields } from "../account/DetailsFields";
 import { buttonStyles } from "../buttonStyles";
 import { PasswordField } from "../PasswordField";
@@ -19,7 +25,11 @@ type SignUpFormProps = { buttonText: string; onDone?: () => void };
 export function SignUpForm({ buttonText, onDone }: SignUpFormProps) {
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
-  const [details, setDetails] = useState({ name: "", subCity: "", landmark: "" });
+  const [details, setDetails] = useState<Details>({
+    name: "",
+    subCity: "",
+    ...noPlace,
+  });
   const [age, setAge] = useState("");
   const setSignedIn = useSignedIn();
 
@@ -82,8 +92,8 @@ export function SignUpForm({ buttonText, onDone }: SignUpFormProps) {
         {signUpMutation.isPending ? "Signing up…" : buttonText}
       </button>
       <p className="text-sm text-muted">
-        We use your phone and address to deliver your orders, and your age only
-        to know who our shirts are for.
+        We use your phone and place to deliver your orders, and your age only to
+        know who our shirts are for.
       </p>
     </form>
   );
