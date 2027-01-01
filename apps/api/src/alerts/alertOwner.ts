@@ -41,6 +41,7 @@ const problemTexts: Record<PaymentProblem, string> = {
   too_much: "It is more than the total.",
   wrong_date: "It may have been paid before this order was made.",
   already_used: "This receipt was already used for another order.",
+  only_picture: "The customer sent a picture, but no transaction number.",
 };
 
 // Vercel lets this finish after the customer has their answer. It never throws,

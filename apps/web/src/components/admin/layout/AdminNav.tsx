@@ -5,7 +5,6 @@ import { SignOutButton } from "./SignOutButton";
 
 type Page = { to: LinkProps["to"]; label: string };
 
-// Add Offers and Settings to otherPages when their pages exist.
 const dailyPages: Page[] = [
   { to: "/admin", label: "Today" },
   { to: "/admin/orders", label: "Orders" },
@@ -14,8 +13,9 @@ const dailyPages: Page[] = [
 const otherPages: Page[] = [
   { to: "/admin/sales", label: "Sales" },
   { to: "/admin/prices", label: "Prices" },
-  { to: "/admin/sizes", label: "Sizes" },
+  { to: "/admin/sizes", label: "Print sizes" },
   { to: "/admin/customers", label: "Customers" },
+  { to: "/admin/settings", label: "Settings" },
 ];
 
 const activeOnPhone = "max-md:shadow-[inset_0_-4px_0_var(--color-gold)]";

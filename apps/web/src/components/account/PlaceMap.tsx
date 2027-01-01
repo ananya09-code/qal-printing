@@ -1,8 +1,11 @@
 import { LocateFixed, MapPin } from "lucide-react";
 import type { Map } from "maplibre-gl";
 import { useEffect, useRef, useState } from "react";
+import { useT } from "../../lib/language";
 import type { Pin } from "../../lib/places";
 import { buttonStyles } from "../buttonStyles";
+import { FieldProblem } from "../FieldProblem";
+import { useFieldProblem } from "../useFieldProblem";
 import { findMe } from "./findMe";
 
 const areaZoom = 13.5;
@@ -25,6 +28,7 @@ export function PlaceMap({ center, isSaved, onPick, onFail }: PlaceMapProps) {
   const [isMoving, setIsMoving] = useState(false);
   const [isFinding, setIsFinding] = useState(false);
   const [message, setMessage] = useState("");
+  const t = useT();
   const { latitude, longitude } = center;
 
   // The map is made once. Later changes of the center are in the effect below.
@@ -98,10 +102,10 @@ export function PlaceMap({ center, isSaved, onPick, onFail }: PlaceMapProps) {
         className={`${buttonStyles.outline} min-h-12 w-full gap-2 px-4 disabled:opacity-45`}
       >
         <LocateFixed aria-hidden="true" className="size-5" />
-        {isFinding ? "Finding you…" : "Use my current location"}
+        {t(isFinding ? "Finding you…" : "Use my current location")}
       </button>
       <p role="status" className="text-[15px]">
-        {message || "Or move the map until the pin is on your place."}
+        {t(message || "Or move the map until the pin is on your place.")}
       </p>
 
       <div className="relative h-80 overflow-hidden rounded-md bg-charcoal text-ink">
@@ -121,7 +125,7 @@ export function PlaceMap({ center, isSaved, onPick, onFail }: PlaceMapProps) {
           </div>
         ) : (
           <p className="absolute inset-0 grid place-items-center bg-charcoal text-muted">
-            Opening the map…
+            {t("Opening the map…")}
           </p>
         )}
       </div>
@@ -133,27 +137,37 @@ export function PlaceMap({ center, isSaved, onPick, onFail }: PlaceMapProps) {
           onClick={handlePick}
           className={`${buttonStyles.gold} min-h-12 w-full px-4 disabled:opacity-45`}
         >
-          Use this place
+          {t("Use this place")}
         </button>
         <UnfinishedCheck />
       </div>
       <p className="text-sm text-muted">
-        We use this place only to deliver your orders. It goes to the shop by
-        Telegram.
+        {t(
+          "We use this place only to deliver your orders. It goes to the shop by Telegram.",
+        )}
       </p>
     </div>
   );
 }
 
-// Stops the form from being sent while the map is open. The browser then shows
-// the text at the button above.
+// Stops the form from being sent while the map is open. The text then shows
+// under the button above.
 function UnfinishedCheck() {
+  const { problem, handleInvalid } = useFieldProblem();
+  const t = useT();
+
   return (
-    <input
-      ref={(input) => input?.setCustomValidity('Press "Use this place" first.')}
-      aria-label="Your place on the map"
-      tabIndex={-1}
-      className="pointer-events-none absolute inset-x-0 bottom-0 h-px opacity-0"
-    />
+    <>
+      <input
+        ref={(input) =>
+          input?.setCustomValidity('Press "Use this place" first.')
+        }
+        aria-label={t("Your place on the map")}
+        tabIndex={-1}
+        onInvalid={handleInvalid}
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-px opacity-0"
+      />
+      <FieldProblem text={problem} />
+    </>
   );
 }

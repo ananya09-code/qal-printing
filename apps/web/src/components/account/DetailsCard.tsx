@@ -6,6 +6,7 @@ import {
   formatPhone,
   saveDetails,
 } from "../../lib/account";
+import { useT } from "../../lib/language";
 import { formatPlace } from "../../lib/places";
 import { buttonStyles } from "../buttonStyles";
 import { DetailsFields } from "./DetailsFields";
@@ -19,6 +20,7 @@ type DetailsCardProps = {
 // The saved name, phone and address, with a button to change them
 export function DetailsCard(props: DetailsCardProps) {
   const { account, isEditing, onEditingChange } = props;
+  const t = useT();
 
   if (isEditing) {
     return (
@@ -31,15 +33,15 @@ export function DetailsCard(props: DetailsCardProps) {
         <b className="block">{account.name}</b>
         {formatPhone(account.phone)}
         <br />
-        {formatPlace(account)}
-        {account.latitude !== null && ", your place on the map"}
+        {formatPlace({ ...account, subCity: t(account.subCity) })}
+        {account.latitude !== null && `, ${t("your place on the map")}`}
       </p>
       <button
         type="button"
         onClick={() => onEditingChange(true)}
         className="-my-2 min-h-11 font-semibold underline hover:text-gold"
       >
-        {account.latitude === null ? "Add a pin" : "Change"}
+        {t(account.latitude === null ? "Add a pin" : "Change")}
       </button>
     </div>
   );
@@ -48,9 +50,10 @@ export function DetailsCard(props: DetailsCardProps) {
 type DetailsFormProps = { account: Account; onClose: () => void };
 
 function DetailsForm({ account, onClose }: DetailsFormProps) {
-  const { phone, ...saved } = account;
+  const { phone: _, ...saved } = account;
   const [details, setDetails] = useState(saved);
   const queryClient = useQueryClient();
+  const t = useT();
 
   const saveMutation = useMutation({
     mutationFn: () => saveDetails(details),
@@ -71,12 +74,9 @@ function DetailsForm({ account, onClose }: DetailsFormProps) {
         details={details}
         onChange={(changes) => setDetails({ ...details, ...changes })}
       />
-      <p className="text-sm text-muted">
-        Your phone number, {formatPhone(phone)}, stays the same.
-      </p>
       {saveMutation.isError && (
         <p role="alert" className="text-[15px] font-semibold text-error">
-          {saveMutation.error.message}
+          {t(saveMutation.error.message)}
         </p>
       )}
       <div className="flex gap-3">
@@ -85,14 +85,14 @@ function DetailsForm({ account, onClose }: DetailsFormProps) {
           disabled={saveMutation.isPending}
           className={`${buttonStyles.gold} min-h-12 px-6`}
         >
-          {saveMutation.isPending ? "Saving…" : "Save"}
+          {t(saveMutation.isPending ? "Saving…" : "Save")}
         </button>
         <button
           type="button"
           onClick={onClose}
           className={`${buttonStyles.outline} min-h-12 px-6`}
         >
-          Cancel
+          {t("Cancel")}
         </button>
       </div>
     </form>

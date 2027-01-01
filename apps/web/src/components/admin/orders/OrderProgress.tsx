@@ -1,43 +1,51 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   type AdminOrder,
-  adminOrdersQuery,
-  changeOrder,
   type OrderChange,
+  type OrderStatus,
   orderStatuses,
 } from "../../../lib/adminOrders";
 import { formatOrderNumber } from "../../../lib/orders";
 import { buttonStyles } from "../../buttonStyles";
 import { ChoiceButtons } from "../../create/ChoiceButtons";
+import { useAsk } from "../../useAsk";
+import { NextStepButton } from "./NextStepButton";
+import type { OrderChanger } from "./useOrderChange";
 
-// Any status can follow any other, so a wrong click is easy to fix.
-export function OrderProgress({ order }: { order: AdminOrder }) {
-  const queryClient = useQueryClient();
+type OrderProgressProps = { order: AdminOrder; change: OrderChanger };
 
-  const orderChange = useMutation({
-    mutationFn: (change: OrderChange) => changeOrder(order.id, change),
-    onSuccess: () => queryClient.invalidateQueries(adminOrdersQuery),
-  });
+const smallButton = "min-h-11 px-4 text-[15px]";
+
+// The next step is one button. Any other status is under "Change status", so a
+// wrong tap is easy to fix but hard to make.
+export function OrderProgress({ order, change }: OrderProgressProps) {
+  const { ask, askDialog } = useAsk();
+  const orderNumber = formatOrderNumber(order.orderNumber);
+  const send = (changes: OrderChange) =>
+    change.mutate({ order, change: changes });
+
+  async function chooseStatus(status: OrderStatus) {
+    if (status === order.status) return;
+    const isSure =
+      status !== "cancelled" ||
+      (await ask({
+        title: `Cancel ${orderNumber}?`,
+        text: `${order.customerName} sees "This order was cancelled" in My orders.`,
+        yes: "Cancel the order",
+        no: "Keep it",
+        isDanger: true,
+      }));
+    if (isSure) send({ status });
+  }
 
   return (
-    <fieldset disabled={orderChange.isPending} className="space-y-4">
-      <legend className="sr-only">
-        {formatOrderNumber(order.orderNumber)}
-      </legend>
-      <ChoiceButtons
-        label="Status"
-        options={orderStatuses}
-        chosen={order.status}
-        onChoose={(status) => orderChange.mutate({ status })}
-      />
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <b className={order.isPaid ? "text-gold" : undefined}>
-          {order.isPaid ? "Paid" : "Not paid yet"}
-        </b>
+    <fieldset disabled={change.isPending} className="space-y-4">
+      <legend className="sr-only">{orderNumber}</legend>
+      <div className="flex flex-wrap gap-2.5">
+        <NextStepButton order={order} change={change} />
         <button
           type="button"
-          onClick={() => orderChange.mutate({ isPaid: !order.isPaid })}
-          className={`${buttonStyles.outline} min-h-11 px-4 text-[15px]`}
+          onClick={() => send({ isPaid: !order.isPaid })}
+          className={`${buttonStyles.outline} ${smallButton}`}
         >
           {order.isPaid ? "Mark as not paid" : "Mark as paid"}
         </button>
@@ -45,21 +53,28 @@ export function OrderProgress({ order }: { order: AdminOrder }) {
           <button
             type="button"
             onClick={() =>
-              orderChange.mutate({
-                isPaymentRefused: !order.payment?.isRefused,
-              })
+              send({ isPaymentRefused: !order.payment?.isRefused })
             }
-            className={`${buttonStyles.outline} min-h-11 px-4 text-[15px]`}
+            className={`${buttonStyles.outline} ${smallButton}`}
           >
             {order.payment.isRefused ? "Check it again" : "I didn't get it"}
           </button>
         )}
       </div>
-      {orderChange.isError && (
-        <p role="alert" className="text-[15px] font-semibold text-error">
-          {orderChange.error.message}
-        </p>
-      )}
+      <details>
+        <summary className="flex min-h-11 w-fit cursor-pointer items-center font-bold underline decoration-2 underline-offset-4">
+          Change status
+        </summary>
+        <div className="pt-2">
+          <ChoiceButtons
+            label="Status"
+            options={orderStatuses}
+            chosen={order.status}
+            onChoose={chooseStatus}
+          />
+        </div>
+      </details>
+      {askDialog}
     </fieldset>
   );
 }

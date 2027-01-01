@@ -5,8 +5,12 @@ import {
   Outlet,
   useMatchRoute,
 } from "@tanstack/react-router";
+import { useEffect } from "react";
 import { Footer } from "../components/layout/Footer";
 import { Header } from "../components/layout/Header";
+import { MessagePage } from "../components/MessagePage";
+import { useLanguage, useT } from "../lib/language";
+import { useShowPageTitle } from "../lib/pageTitle";
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   {
@@ -17,9 +21,19 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 );
 
 function RootLayout() {
+  useShowPageTitle();
+  const language = useLanguage();
+  // Tells the browser and screen readers which language the page is in
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
+
   // The owner's pages have their own menu.
   const matchRoute = useMatchRoute();
-  if (matchRoute({ to: "/admin", fuzzy: true })) return <Outlet />;
+  const isForOwner =
+    matchRoute({ to: "/admin", fuzzy: true }) ||
+    matchRoute({ to: "/admin-sign-in" });
+  if (isForOwner) return <Outlet />;
 
   return (
     <>
@@ -31,20 +45,25 @@ function RootLayout() {
 }
 
 function PageNotFound() {
-  return (
-    <main className="mx-auto max-w-5xl p-4 py-10">
-      <p>We could not find that page.</p>
-    </main>
-  );
+  const t = useT();
+  return <MessagePage title={t("We could not find that page")} />;
 }
 
 function RootError({ error }: ErrorComponentProps) {
+  const t = useT();
   return (
-    <main className="mx-auto max-w-5xl p-4 py-10">
-      <h1 className="text-2xl font-bold">Something went wrong</h1>
-      <p className="mt-2 text-neutral-400">
-        {error instanceof Error ? error.message : "Unknown error"}
+    <MessagePage title={t("Something went wrong")}>
+      <p>{error instanceof Error ? t(error.message) : null}</p>
+      <p className="text-muted">
+        {t("Check your internet, then load the page again.")}
       </p>
-    </main>
+      <button
+        type="button"
+        onClick={() => window.location.reload()}
+        className="min-h-11 font-bold underline hover:text-gold"
+      >
+        {t("Load it again")}
+      </button>
+    </MessagePage>
   );
 }

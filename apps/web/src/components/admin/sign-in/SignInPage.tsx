@@ -1,31 +1,38 @@
+import { Link } from "@tanstack/react-router";
+import { ArrowLeft } from "lucide-react";
 import goldWall from "../../../assets/gold-wall.webp";
+import { Logo } from "../../layout/Logo";
 import { ShirtPhoto } from "../../ShirtPhoto";
-import { TibebStrip } from "../../TibebStrip";
 import { SignInForm } from "./SignInForm";
 
+// Without the shop's menu, so it is clear that this is not for customers.
+// Phones only show the form.
 export function SignInPage() {
   return (
-    <main>
-      <div className="grid md:min-h-160 md:grid-cols-2">
-        <div
-          className="flex items-center justify-center bg-size-[auto_100%] bg-center bg-no-repeat px-[24%] pt-22.5 pb-27.5 md:order-2 md:bg-size-[100%_100%] md:px-[12%] md:pt-27.5 md:pb-35"
-          style={{ backgroundImage: `url(${goldWall})` }}
-        >
-          <ShirtPhoto
-            slug="gigi"
-            alt="Black oversized tee with the Gigi print"
-          />
-        </div>
-
-        <div className="mx-auto w-full space-y-5 px-5 pt-7 pb-14 md:max-w-130 md:self-center md:px-10 md:py-15">
-          <h1 className="text-4xl leading-[1.02] font-black font-stretch-expanded tracking-[-0.03em] uppercase md:text-[56px]">
-            Sign in
-          </h1>
-          <p className="text-muted">For the shop owner.</p>
-          <SignInForm />
-        </div>
+    <main className="grid min-h-svh md:grid-cols-2">
+      <div
+        className="hidden items-center justify-center bg-size-[100%_100%] px-[12%] py-20 md:order-2 md:flex"
+        style={{ backgroundImage: `url(${goldWall})` }}
+      >
+        <ShirtPhoto slug="gigi" alt="Black oversized tee with the Gigi print" />
       </div>
-      <TibebStrip height="h-8 md:h-11" />
+
+      <div className="mx-auto w-full space-y-5 px-5 py-7 md:max-w-130 md:self-center md:px-10">
+        <div className="flex items-center justify-between gap-4 pb-3">
+          <Logo />
+          <Link
+            to="/shirts"
+            className="inline-flex min-h-11 items-center gap-2 font-semibold hover:text-gold"
+          >
+            <ArrowLeft size={20} aria-hidden="true" />
+            Back to the shop
+          </Link>
+        </div>
+        <h1 className="text-4xl leading-[1.02] font-black font-stretch-expanded tracking-[-0.03em] uppercase md:text-[56px]">
+          Owner sign in
+        </h1>
+        <SignInForm />
+      </div>
     </main>
   );
 }

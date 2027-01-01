@@ -1,28 +1,20 @@
 import { Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { ZoomIn } from "lucide-react";
+import { useState } from "react";
 import {
   changeQuantity,
   type DesignLine,
   removeFromCart,
 } from "../../lib/cart";
 import { formatPrice } from "../../lib/formatPrice";
+import { useT } from "../../lib/language";
 import type { SavedDesign } from "../../lib/savedDesigns";
+import { Dialog } from "../Dialog";
 import { QuantityField } from "../order/QuantityField";
+import { useFileLink } from "./useFileLink";
 
 const linkStyle =
   "flex min-h-11 items-center font-semibold underline hover:text-gold";
-
-// A link to a file that is only in the browser
-function useFileLink(file: Blob | undefined) {
-  const [link, setLink] = useState<string>();
-  useEffect(() => {
-    if (!file) return;
-    const newLink = URL.createObjectURL(file);
-    setLink(newLink);
-    return () => URL.revokeObjectURL(newLink);
-  }, [file]);
-  return link;
-}
 
 type DesignItemProps = {
   line: DesignLine;
@@ -36,33 +28,64 @@ type DesignItemProps = {
 export function DesignItem(props: DesignItemProps) {
   const { line, design, priceEtb, problem } = props;
   const preview = useFileLink(design?.preview.file);
+  const [isLarge, setIsLarge] = useState(false);
+  const t = useT();
 
   return (
-    <li className="grid grid-cols-[96px_minmax(0,1fr)] gap-4 border-t border-line py-5 md:grid-cols-[150px_minmax(0,1fr)] md:gap-6">
+    <li className="grid gap-4 border-t border-line py-5 md:grid-cols-[300px_minmax(0,1fr)] md:gap-6">
       <div className="self-start overflow-hidden rounded-md bg-[#a9a69f]">
         {preview ? (
-          <img
-            src={preview}
-            alt="The front and back of your design"
-            className="aspect-5/3 w-full object-contain"
-          />
+          <button
+            type="button"
+            aria-label={t("Make the picture bigger")}
+            onClick={() => setIsLarge(true)}
+            className="relative block w-full cursor-zoom-in"
+          >
+            <img
+              src={preview}
+              alt={t("The front and back of your design")}
+              className="aspect-5/3 w-full object-contain"
+            />
+            <span className="absolute right-2 bottom-2 flex size-10 items-center justify-center rounded-full bg-ink">
+              <ZoomIn size={18} aria-hidden="true" />
+            </span>
+          </button>
         ) : (
           <div className="aspect-5/3" />
         )}
       </div>
+      {isLarge && (
+        <Dialog
+          title={t("Your own design")}
+          isWide
+          onClose={() => setIsLarge(false)}
+        >
+          {/* Wider than a phone, so people can move it to look closely. */}
+          <div className="overflow-auto rounded-md bg-[#a9a69f]">
+            <img
+              src={preview}
+              alt={t("The front and back of your design")}
+              className="w-[220%] max-w-none md:w-full"
+            />
+          </div>
+        </Dialog>
+      )}
 
       <div className="space-y-3">
         <div className="flex flex-wrap justify-between gap-x-4 text-lg font-bold">
-          <span>Your own design</span>
+          <span>{t("Your own design")}</span>
           {design && <span>{formatPrice(priceEtb)}</span>}
         </div>
         {design && (
           <p className="text-muted first-letter:uppercase">
-            {design.color}, size {design.size}
+            {t("{color}, size {size}", {
+              color: t(design.color),
+              size: design.size,
+            })}
           </p>
         )}
         {problem ? (
-          <p className="font-semibold text-error">{problem}</p>
+          <p className="font-semibold text-error">{t(problem)}</p>
         ) : (
           <QuantityField
             quantity={line.quantity}
@@ -76,16 +99,16 @@ export function DesignItem(props: DesignItemProps) {
               search={{ design: line.designId }}
               className={linkStyle}
             >
-              Edit
+              {t("Edit")}
             </Link>
           )}
           <button
             type="button"
-            aria-label="Remove your own design"
+            aria-label={t("Remove your own design")}
             onClick={() => removeFromCart(line)}
             className={linkStyle}
           >
-            Remove
+            {t("Remove")}
           </button>
         </div>
       </div>

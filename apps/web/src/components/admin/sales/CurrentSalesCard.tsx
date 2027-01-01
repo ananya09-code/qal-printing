@@ -5,7 +5,6 @@ import {
 } from "../../../lib/adminSales";
 import { formatPrice } from "../../../lib/formatPrice";
 import { countOrders } from "./countOrders";
-import { MoneySplit } from "./MoneySplit";
 
 const texts: Record<SalesPeriod, { title: string; before: string }> = {
   day: { title: "Today", before: "yesterday" },
@@ -31,10 +30,19 @@ export function CurrentSalesCard({ sales }: { sales: CurrentSales }) {
         <h2 className="font-bold">{title}</h2>
         <span className="font-semibold">{countOrders(sales.orderCount)}</span>
       </div>
-      <p className="text-[30px] leading-none font-black">
-        {formatPrice(soldEtb)}
+      {/* Only what is really there is big. */}
+      <p>
+        <span className="block text-[32px] leading-tight font-black text-gold">
+          {formatPrice(sales.paidEtb)}
+        </span>
+        <b>paid</b>
       </p>
-      <MoneySplit {...sales} />
+      <p>
+        <b className="text-xl">{formatPrice(sales.toCollectEtb)}</b> to collect
+      </p>
+      <p className="text-sm text-muted">
+        All orders: {formatPrice(soldEtb)}, without delivery
+      </p>
       <p className="text-sm text-muted">
         {compare(soldEtb, sales.previousEtb, before)}
       </p>

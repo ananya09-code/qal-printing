@@ -12,6 +12,8 @@ const phrases = [
   "MY TURN",
 ];
 
+export const findPhrase = (number: number) => phrases[number % phrases.length]!;
+
 const bigText = "text-[18cqw] md:text-[min(12.5cqw,170px)]";
 const mediumText = "text-[13.2cqw] md:text-[min(9cqw,122px)]";
 
@@ -30,7 +32,7 @@ type GraffitiPhraseProps = {
 };
 
 export function GraffitiPhrase({ ref, number, onClick }: GraffitiPhraseProps) {
-  const phrase = phrases[number % phrases.length];
+  const phrase = findPhrase(number);
   const graffitiStyle = graffitiStyles[number % graffitiStyles.length];
   const tilt = number % 2 ? "[--pop-from:-9deg]" : "[--pop-from:9deg]";
 

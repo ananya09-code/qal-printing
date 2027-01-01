@@ -1,7 +1,7 @@
-import type { AdminOrder } from "../../../lib/adminOrders";
+import { type AdminOrder, needsPaymentCheck } from "../../../lib/adminOrders";
 import { buttonStyles } from "../../buttonStyles";
 import { OrderPayment } from "../orders/OrderPayment";
-import { CallButton } from "./CallButton";
+import { CallButton } from "../orders/CallButton";
 import { TodayOrder } from "./TodayOrder";
 
 type PaymentsToCheckProps = {
@@ -16,13 +16,7 @@ type PaymentsToCheckProps = {
 // didn't come, it leaves this list until the customer sends something new.
 export function PaymentsToCheck(props: PaymentsToCheckProps) {
   const { orders, now, onPaid, onRefused } = props;
-  const toCheck = orders.filter(
-    ({ status, isPaid, payment }) =>
-      payment?.problem &&
-      !payment.isRefused &&
-      !isPaid &&
-      status !== "cancelled",
-  );
+  const toCheck = orders.filter(needsPaymentCheck);
   if (toCheck.length === 0) return null;
 
   return (

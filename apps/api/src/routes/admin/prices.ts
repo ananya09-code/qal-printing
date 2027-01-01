@@ -1,8 +1,9 @@
+import { eq } from "drizzle-orm";
 import { Hono } from "hono";
 import { db } from "../../db/client.ts";
 import { prices, shirts } from "../../db/schema.ts";
 import { readPrices } from "../readPrices.ts";
-import { checkPrices, checkShopPrice } from "./checkPrices.ts";
+import { checkOldPrices, checkPrices, checkShopPrice } from "./checkPrices.ts";
 
 // Orders keep a copy of the price they were placed at, so they never change.
 export const adminPriceRoutes = new Hono()
@@ -15,11 +16,25 @@ export const adminPriceRoutes = new Hono()
       .onConflictDoUpdate({ target: prices.id, set: changed });
     return c.json(changed, 200);
   })
-  // Gives every shirt in the shop the same price, hidden ones too.
+  // Gives every shirt in the shop the same price, hidden ones too. Answers the
+  // prices from before, so the owner can take it back.
   .put("/shirts", checkShopPrice, async (c) => {
-    const changed = await db
-      .update(shirts)
-      .set(c.req.valid("json"))
-      .returning({ id: shirts.id });
-    return c.json({ shirtCount: changed.length }, 200);
+    const change = c.req.valid("json");
+    const before = await db.transaction(async (tx) => {
+      const rows = await tx
+        .select({ id: shirts.id, priceEtb: shirts.priceEtb })
+        .from(shirts)
+        .for("update");
+      await tx.update(shirts).set(change);
+      return rows;
+    });
+    return c.json(before, 200);
+  })
+  .put("/shirts/undo", checkOldPrices, async (c) => {
+    await db.transaction(async (tx) => {
+      for (const { id, priceEtb } of c.req.valid("json")) {
+        await tx.update(shirts).set({ priceEtb }).where(eq(shirts.id, id));
+      }
+    });
+    return c.json({ ok: true }, 200);
   });

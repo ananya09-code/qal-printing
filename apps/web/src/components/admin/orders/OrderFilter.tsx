@@ -1,13 +1,14 @@
 import { getRouteApi } from "@tanstack/react-router";
 import {
   type AdminOrder,
-  type OrderStatus,
+  isUnpaid,
+  type OrderFilterName,
   orderStatuses,
 } from "../../../lib/adminOrders";
 
 const route = getRouteApi("/admin/orders");
 
-type OrderFilterProps = { orders: AdminOrder[]; chosen?: OrderStatus };
+type OrderFilterProps = { orders: AdminOrder[]; chosen?: OrderFilterName };
 
 export function OrderFilter({ orders, chosen }: OrderFilterProps) {
   const navigate = route.useNavigate();
@@ -18,6 +19,11 @@ export function OrderFilter({ orders, chosen }: OrderFilterProps) {
       label: status,
       count: orders.filter((order) => order.status === status).length,
     })),
+    {
+      status: "unpaid" as const,
+      label: "not paid",
+      count: orders.filter(isUnpaid).length,
+    },
   ];
 
   return (
@@ -28,10 +34,14 @@ export function OrderFilter({ orders, chosen }: OrderFilterProps) {
           key={label}
           type="button"
           aria-pressed={status === chosen}
-          onClick={() => navigate({ search: { status }, resetScroll: false })}
-          className="flex min-h-11.5 items-center gap-2 rounded-md border-[1.5px] border-field px-3.5 font-bold capitalize aria-pressed:border-paper aria-pressed:bg-paper aria-pressed:text-ink"
+          onClick={() => navigate({
+              search: ({ find }) => ({ status, find }),
+              resetScroll: false,
+            })}
+          className="flex min-h-11.5 items-center gap-2 rounded-md border-[1.5px] border-field px-3.5 font-bold aria-pressed:border-paper aria-pressed:bg-paper aria-pressed:text-ink"
         >
-          {label} <span className="font-medium">{count}</span>
+          <span className="inline-block first-letter:uppercase">{label}</span>{" "}
+          <span className="font-medium">{count}</span>
         </button>
       ))}
     </fieldset>

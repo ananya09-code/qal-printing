@@ -1,19 +1,46 @@
-import { eq } from "drizzle-orm";
+import { and, eq, exists, or, sql } from "drizzle-orm";
 import { Hono } from "hono";
 import { db } from "../db/client.ts";
-import { pictures, shirts } from "../db/schema.ts";
+import { pictures, shirts, shopSettings } from "../db/schema.ts";
 import { readFile } from "../storage.ts";
 
-// The bucket is private, so photos go through here. The join means only shirt
-// photos can be opened, never a picture that a customer uploads.
+// Shirt photos, and the owner's photos for How it works
+const isShopPhoto = or(
+  exists(
+    db
+      .select({ id: shirts.id })
+      .from(shirts)
+      .where(
+        or(
+          eq(shirts.photoId, pictures.id),
+          eq(shirts.backPhotoId, pictures.id),
+          eq(shirts.closePhotoId, pictures.id),
+          eq(shirts.wornPhotoId, pictures.id),
+        ),
+      ),
+  ),
+  exists(
+    db
+      .select({ id: shopSettings.id })
+      .from(shopSettings)
+      .where(
+        sql`exists (
+          select from jsonb_each_text(${shopSettings.stepPhotos}) as step
+          where step.value = ${pictures.id}::text
+        )`,
+      ),
+  ),
+);
+
+// The bucket is private, so photos go through here. Only photos of the shop can
+// be opened, never a picture that a customer uploads.
 export const shirtPhotoRoutes = new Hono().get(
   "/:id{[0-9a-f-]{36}}",
   async (c) => {
     const [photo] = await db
       .select({ fileKey: pictures.fileKey, fileType: pictures.fileType })
       .from(pictures)
-      .innerJoin(shirts, eq(shirts.photoId, pictures.id))
-      .where(eq(pictures.id, c.req.param("id")))
+      .where(and(eq(pictures.id, c.req.param("id")), isShopPhoto))
       .limit(1);
 
     if (!photo) return c.json({ error: "Photo not found" }, 404);

@@ -1,9 +1,16 @@
 import { Link } from "@tanstack/react-router";
-import { type ShirtLine, changeQuantity, removeFromCart } from "../../lib/cart";
+import {
+  changeQuantity,
+  changeSize,
+  removeFromCart,
+  type ShirtLine,
+} from "../../lib/cart";
 import { formatPrice } from "../../lib/formatPrice";
+import { useT } from "../../lib/language";
 import { shirtImage } from "../../lib/shirtImage";
 import type { Shirt } from "../../lib/shirts";
 import { QuantityField } from "../order/QuantityField";
+import { SizePicker } from "./SizePicker";
 
 type CartItemProps = {
   line: ShirtLine;
@@ -13,6 +20,7 @@ type CartItemProps = {
 };
 
 export function CartItem({ line, shirt, problem }: CartItemProps) {
+  const t = useT();
   const photo = shirt && shirtImage(shirt);
 
   return (
@@ -44,11 +52,20 @@ export function CartItem({ line, shirt, problem }: CartItemProps) {
             <span>{formatPrice(line.quantity * shirt.priceEtb)}</span>
           </div>
         )}
-        <p className="text-muted first-letter:uppercase">
-          {line.color}, size {line.size}
-        </p>
+        <p className="text-muted first-letter:uppercase">{t(line.color)}</p>
+        {shirt?.isInStock ? (
+          <SizePicker
+            shirt={shirt}
+            size={line.size}
+            onChange={(size) => changeSize(line, size)}
+          />
+        ) : (
+          <p className="text-muted">
+            {t("Size")} {line.size}
+          </p>
+        )}
         {problem ? (
-          <p className="font-semibold text-error">{problem}</p>
+          <p className="font-semibold text-error">{t(problem)}</p>
         ) : (
           <QuantityField
             quantity={line.quantity}
@@ -57,11 +74,11 @@ export function CartItem({ line, shirt, problem }: CartItemProps) {
         )}
         <button
           type="button"
-          aria-label={`Remove ${shirt?.name ?? "this shirt"}`}
+          aria-label={`${t("Remove")} ${shirt?.name ?? ""}`}
           onClick={() => removeFromCart(line)}
           className="min-h-11 font-semibold underline hover:text-gold"
         >
-          Remove
+          {t("Remove")}
         </button>
       </div>
     </li>

@@ -1,20 +1,25 @@
 import { useMutation } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
 import { signIn } from "../../lib/account";
-import { shopContact } from "../../lib/shopContact";
+import { useT } from "../../lib/language";
+import { phoneLink, useShop } from "../../lib/shop";
+import { getTypedPhone, rememberTypedPhone } from "../../lib/typedPhone";
 import { buttonStyles } from "../buttonStyles";
 import { PasswordField } from "../PasswordField";
 import { PhoneField } from "../PhoneField";
 import { useSignedIn } from "./useSignedIn";
 
 export function SignInForm({ onDone }: { onDone?: () => void }) {
-  const [phone, setPhone] = useState("");
+  const [phone, setPhone] = useState(getTypedPhone);
   const [password, setPassword] = useState("");
   const setSignedIn = useSignedIn();
+  const shopPhone = useShop()?.phone;
+  const t = useT();
 
   const signInMutation = useMutation({
     mutationFn: () => signIn({ phone, password }),
     onSuccess: (account) => {
+      rememberTypedPhone("");
       setSignedIn(account);
       onDone?.();
     },
@@ -28,19 +33,19 @@ export function SignInForm({ onDone }: { onDone?: () => void }) {
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <PhoneField
-        label="Phone number"
+        label={t("Phone number")}
         value={phone}
         onChange={(event) => setPhone(event.target.value)}
       />
       <PasswordField
-        label="Password"
+        label={t("Password")}
         autoComplete="current-password"
         value={password}
         onChange={(event) => setPassword(event.target.value)}
       />
       {signInMutation.isError && (
         <p role="alert" className="text-[15px] font-semibold text-error">
-          {signInMutation.error.message}
+          {t(signInMutation.error.message)}
         </p>
       )}
       <button
@@ -48,12 +53,19 @@ export function SignInForm({ onDone }: { onDone?: () => void }) {
         disabled={signInMutation.isPending}
         className={`${buttonStyles.gold} min-h-12.5 w-full`}
       >
-        {signInMutation.isPending ? "Signing in…" : "Sign in"}
+        {t(signInMutation.isPending ? "Signing in…" : "Sign in")}
       </button>
-      <p className="text-sm text-muted">
-        Forgot your password?{" "}
-        {shopContact.phone ? `Call us on ${shopContact.phone}` : "Contact us"},
-        and we will help you make a new one.
+      <p>
+        <b>{t("Forgot your password?")}</b>{" "}
+        {t("Call us, and we give you a new one.")}{" "}
+        {shopPhone && (
+          <a
+            href={phoneLink(shopPhone)}
+            className="font-bold whitespace-nowrap underline hover:text-gold"
+          >
+            {shopPhone}
+          </a>
+        )}
       </p>
     </form>
   );

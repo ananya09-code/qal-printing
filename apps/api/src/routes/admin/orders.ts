@@ -1,4 +1,5 @@
 import { and, desc, eq, inArray, isNotNull, sql } from "drizzle-orm";
+import type { PgColumn } from "drizzle-orm/pg-core";
 import { Hono } from "hono";
 import { db } from "../../db/client.ts";
 import {
@@ -13,6 +14,21 @@ import { createReadLink } from "../../storage.ts";
 import { checkOrderChange } from "./checkOrderChange.ts";
 
 const mostOrders = 300;
+
+// The day an order reached each step. Going back, after a wrong tap, empties the
+// steps that did not happen.
+function stepTimes(status: string | undefined) {
+  const reached = ["printing", "ready", "delivered"].indexOf(status ?? "");
+  if (status === undefined || status === "cancelled") return {};
+  const time = (step: number, saved: PgColumn) =>
+    reached < step ? null : sql<Date>`coalesce(${saved}, now())`;
+  return {
+    printingAt: time(0, orders.printingAt),
+    readyAt: time(1, orders.readyAt),
+    deliveredAt: time(2, orders.deliveredAt),
+  };
+}
+
 const isFinished = inArray(orders.status, ["delivered", "cancelled"]);
 
 // Without a removed background, both are the same file.
@@ -113,7 +129,7 @@ export const adminOrderRoutes = new Hono()
       const payment = paymentRows.find((row) => row.orderId === orderId);
       if (!payment) return null;
       const sameReceipt = paymentRows
-        .filter((row) => row.receiptNo === payment.receiptNo)
+        .filter((row) => row.receiptNo && row.receiptNo === payment.receiptNo)
         .map((row) => row.orderId);
       const alsoOn = orderRows
         .filter(({ id }) => id !== orderId && sameReceipt.includes(id))
@@ -140,7 +156,7 @@ export const adminOrderRoutes = new Hono()
   })
   .patch("/:id{[0-9a-f-]{36}}", checkOrderChange, async (c) => {
     const id = c.req.param("id");
-    const { isPaymentRefused, ...change } = c.req.valid("json");
+    const { isPaymentRefused, isCallMissed, ...change } = c.req.valid("json");
 
     if (isPaymentRefused !== undefined) {
       await db
@@ -148,8 +164,23 @@ export const adminOrderRoutes = new Hono()
         .set({ isRefused: isPaymentRefused })
         .where(eq(payments.orderId, id));
     }
+    if (isCallMissed !== undefined) {
+      const missedCalls = isCallMissed
+        ? sql`${orders.missedCalls} + 1`
+        : sql`greatest(${orders.missedCalls} - 1, 0)`;
+      const lastCalledAt = isCallMissed
+        ? new Date()
+        : sql`case when ${orders.missedCalls} > 1 then ${orders.lastCalledAt} end`;
+      await db
+        .update(orders)
+        .set({ missedCalls, lastCalledAt })
+        .where(eq(orders.id, id));
+    }
     if (Object.keys(change).length > 0) {
-      await db.update(orders).set(change).where(eq(orders.id, id));
+      await db
+        .update(orders)
+        .set({ ...change, ...stepTimes(change.status) })
+        .where(eq(orders.id, id));
     }
     const [order] = await db
       .select({ status: orders.status, isPaid: orders.isPaid })

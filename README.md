@@ -70,7 +70,8 @@ get it**. The files show names and accounts, so they stay private in R2 under
 ## Telegram alerts
 
 The owner gets a Telegram message for each new order and each payment, with a
-button that opens the order. New orders with a pin also get one that opens it in Google Maps. To set it up:
+button that opens the order. New orders with a pin also get one that opens it in
+Google Maps. To set it up:
 
 1. In Telegram, open **@BotFather**, send `/newbot` and follow the steps. It gives
    you the token. Save it as `TELEGRAM_BOT_TOKEN`. Keep it secret.
@@ -79,7 +80,7 @@ button that opens the order. New orders with a pin also get one that opens it in
 3. Get the owner's chat ID, a number, for example from **@userinfobot**. Save it as
    `TELEGRAM_CHAT_ID`.
 4. Deploy again, then press **Send a test message** at the bottom of
-   `/admin/orders`. If it fails, it says why.
+   `/admin/settings`. If it fails, it says why.
 
 Without both values, everything else works and no alerts are sent. Alerts from
 previews and your own computer start with "TEST SITE". If the live site's alerts
@@ -117,8 +118,24 @@ order. To show more, first add a code by Telegram or SMS to the sign-up in
 
 Each phone number gets 10 tries in 10 minutes, and each internet address 100. If a
 customer forgets their password, the owner resets it at `/admin/customers`, and
-the customer signs up again with the same number. That page also shows how many
+the page shows a new password to read to them on the phone. They can change it
+under My details. That page also shows how many
 customers are in each age group.
+
+## Two languages
+
+The menu, the cart, signing up, paying, My orders and Help are also in Amharic.
+The Amharic is in `apps/web/src/lib/amharic.ts`, with the English sentence as the
+key. If you change an English sentence inside `t("...")`, change its key too.
+Without a key, the sentence shows in English. The owner's pages are only in
+English.
+
+## What the browser keeps
+
+Three things are only in the customer's own browser, never on the server until
+they order: the cart, designs that are not finished, and small pictures of their
+own designs for My orders. On another phone, My orders shows those orders without
+pictures.
 
 ## The owner's login
 
@@ -156,10 +173,11 @@ same email. That sets a new one and signs out every browser.
 ## Everyday tasks
 
 - **New page:** add a file in `apps/web/src/routes` while `pnpm dev` is running.
-- **Phone number, opening hours, Instagram or TikTok:** fill them in in
-  `apps/web/src/lib/shopContact.ts`. The site leaves out what is `null`.
-- **Prices:** the owner changes them on `/admin/prices`, or for one shirt on
-  `/admin/shirts`. Never write a price in the code. The API works out every total
+- **Phone number, opening hours, links, size chart, exchange rules and photos of
+  the steps:** the owner fills them in on `/admin/settings`. The site leaves out
+  what is empty.
+- **Prices:** the owner changes them on `/admin/prices`, with the price of delivery
+  to each sub-city, or for one shirt on `/admin/shirts`. Never write a price in the code. The API works out every total
   from the database, and orders keep the price they were placed at.
 - **New endpoint:** add it in `apps/api/src/routes` and chain it in `app.ts`.
   The React client gets its types from there.

@@ -1,27 +1,25 @@
 import { Link } from "@tanstack/react-router";
+import { ArrowLeft } from "lucide-react";
 import { formatPrice } from "../../lib/formatPrice";
-import { shirtImage } from "../../lib/shirtImage";
+import { useT } from "../../lib/language";
 import type { Shirt } from "../../lib/shirts";
 import { AddToCart } from "./AddToCart";
+import { ShirtPhotos } from "./ShirtPhotos";
 
 export function ShirtPage({ shirt }: { shirt: Shirt }) {
-  const { image, background } = shirtImage(shirt);
+  const t = useT();
 
   return (
     <main className="lg:grid lg:grid-cols-[minmax(0,1fr)_420px]">
-      <div
-        className={`flex h-[62svh] min-h-90 items-center justify-center p-5 lg:sticky lg:top-0 lg:h-[calc(100svh-76px)] ${background}`}
-      >
-        <img
-          src={image}
-          alt={shirt.name}
-          className="aspect-5/6 h-full max-w-full object-contain"
-        />
-      </div>
+      <ShirtPhotos shirt={shirt} />
 
-      <div className="space-y-7 px-5 py-7 md:px-10 lg:px-7">
-        <Link to="/shirts" className="inline-block text-muted hover:text-paper">
-          All shirts
+      <div className="space-y-6 px-5 pt-3 pb-7 md:px-10 lg:px-7">
+        <Link
+          to="/shirts"
+          className="inline-flex min-h-11 items-center gap-2 font-semibold hover:text-gold"
+        >
+          <ArrowLeft size={20} aria-hidden="true" />
+          {t("All shirts")}
         </Link>
         <div className="space-y-3 wrap-anywhere">
           <h1 className="text-[32px] leading-[1.02] font-black font-stretch-expanded tracking-[-0.03em] uppercase">
@@ -30,7 +28,7 @@ export function ShirtPage({ shirt }: { shirt: Shirt }) {
           <p className="text-xl font-extrabold">
             {formatPrice(shirt.priceEtb)}
           </p>
-          <p className="text-muted">{shirt.description}</p>
+          <p className="whitespace-pre-line text-muted">{shirt.description}</p>
         </div>
         <AddToCart shirt={shirt} />
       </div>

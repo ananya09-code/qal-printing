@@ -80,10 +80,19 @@ export async function savePaymentPicture(
       .returning();
     if (!changed) return "not_needed";
     // The owner looks again, also after saying that the money didn't come.
+    // Without a transaction number, the picture is all there is to look at.
     await tx
-      .update(payments)
-      .set({ isRefused: false })
-      .where(eq(payments.orderId, orderId));
+      .insert(payments)
+      .values({
+        orderId,
+        receiptNo: "",
+        isConfirmed: false,
+        problem: "only_picture",
+      })
+      .onConflictDoUpdate({
+        target: payments.orderId,
+        set: { isRefused: false },
+      });
     return "saved";
   });
 }

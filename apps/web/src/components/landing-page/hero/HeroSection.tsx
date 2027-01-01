@@ -1,6 +1,8 @@
 import { Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import type { Shirt } from "../../../lib/shirts";
+import { formatPrice } from "../../../lib/formatPrice";
+import { type Shirt, shopShirtsQuery } from "../../../lib/shirts";
 import { buttonStyles } from "../../buttonStyles";
 import { ShirtRing } from "./ShirtRing";
 
@@ -16,6 +18,12 @@ export function HeroSection({ isMoving, onToggleMoving }: HeroSectionProps) {
       <h1 className="page-width pt-3 pb-1.5 text-center text-[11.4cqw] leading-[0.98] font-black font-stretch-expanded tracking-[-0.045em] text-balance uppercase md:pt-3.5 md:pb-1 md:text-[min(5.95cqw,76px)] md:whitespace-nowrap">
         <span className="text-backdrop inline-block">Wear what you mean.</span>
       </h1>
+      <p className="page-width pb-3 text-center text-[17px] font-semibold text-balance md:text-xl">
+        <span className="text-backdrop inline-block">
+          Custom oversized shirts, printed and delivered in Addis Ababa.
+          <LowestPrice />
+        </span>
+      </p>
 
       <ShirtRing
         isMoving={isMoving}
@@ -33,7 +41,7 @@ export function HeroSection({ isMoving, onToggleMoving }: HeroSectionProps) {
             params={{ slug: pickedShirt.slug }}
             className={`${buttonStyles.outline} ${buttonSize}`}
           >
-            Use this print
+            See {pickedShirt.name}
           </Link>
         ) : (
           <Link
@@ -45,5 +53,22 @@ export function HeroSection({ isMoving, onToggleMoving }: HeroSectionProps) {
         )}
       </div>
     </section>
+  );
+}
+
+// Shirts can have different prices. Shows nothing until they load.
+function LowestPrice() {
+  const { data: shirts = [] } = useQuery(shopShirtsQuery);
+  const prices = shirts.map((shirt) => shirt.priceEtb);
+  if (prices.length === 0) return null;
+
+  const lowest = Math.min(...prices);
+  const isSame = lowest === Math.max(...prices);
+  return (
+    <b className="whitespace-nowrap">
+      {" "}
+      {!isSame && "From "}
+      {formatPrice(lowest)}.
+    </b>
   );
 }

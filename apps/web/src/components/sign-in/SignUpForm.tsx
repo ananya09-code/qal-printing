@@ -1,28 +1,34 @@
 import { useMutation } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";
 import {
   type AgeGroup,
   ageGroups,
   type Details,
+  formatTypedPhone,
+  HasAccountError,
   signUp,
 } from "../../lib/account";
+import { useT } from "../../lib/language";
 import { noPlace } from "../../lib/places";
+import { rememberTypedPhone } from "../../lib/typedPhone";
 import { DetailsFields } from "../account/DetailsFields";
 import { buttonStyles } from "../buttonStyles";
 import { PasswordField } from "../PasswordField";
 import { PhoneField } from "../PhoneField";
 import { SelectField } from "../SelectField";
+import { useAsk } from "../useAsk";
 import { useSignedIn } from "./useSignedIn";
 
-const notSaid = "not-said";
-const ageOptions = [
-  ...Object.entries(ageGroups),
-  [notSaid, "I'd rather not say"] as const,
-];
+type SignUpFormProps = {
+  buttonText: string;
+  onDone?: () => void;
+  // In the cart, the sign-in form opens on the same page.
+  onHasAccount?: () => void;
+};
 
-type SignUpFormProps = { buttonText: string; onDone?: () => void };
-
-export function SignUpForm({ buttonText, onDone }: SignUpFormProps) {
+export function SignUpForm(props: SignUpFormProps) {
+  const { buttonText, onDone, onHasAccount } = props;
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [details, setDetails] = useState<Details>({
@@ -32,6 +38,8 @@ export function SignUpForm({ buttonText, onDone }: SignUpFormProps) {
   });
   const [age, setAge] = useState("");
   const setSignedIn = useSignedIn();
+  const { ask, askDialog } = useAsk();
+  const t = useT();
 
   const signUpMutation = useMutation({
     mutationFn: () =>
@@ -39,7 +47,7 @@ export function SignUpForm({ buttonText, onDone }: SignUpFormProps) {
         phone,
         password,
         ...details,
-        ageGroup: age === notSaid ? null : (age as AgeGroup),
+        ageGroup: (age as AgeGroup) || null,
       }),
     onSuccess: (account) => {
       setSignedIn(account);
@@ -47,15 +55,29 @@ export function SignUpForm({ buttonText, onDone }: SignUpFormProps) {
     },
   });
 
-  function handleSubmit(event: FormEvent) {
+  // One wrong digit and we can never call them, so they look at it once more.
+  async function handleSubmit(event: FormEvent) {
     event.preventDefault();
-    signUpMutation.mutate();
+    const isRight = await ask({
+      title: t("Is this your number?"),
+      text: (
+        <>
+          <p className="text-3xl font-black tabular-nums">
+            {formatTypedPhone(phone)}
+          </p>
+          <p>{t("We call this number before we print your order.")}</p>
+        </>
+      ),
+      yes: t("Yes, it is right"),
+      no: t("Change it"),
+    });
+    if (isRight) signUpMutation.mutate();
   }
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <PhoneField
-        label="Phone number"
+        label={t("Phone number")}
         value={phone}
         onChange={(event) => setPhone(event.target.value)}
       />
@@ -64,16 +86,19 @@ export function SignUpForm({ buttonText, onDone }: SignUpFormProps) {
         onChange={(changes) => setDetails({ ...details, ...changes })}
       />
       <SelectField
-        label="Your age"
-        placeholder="Pick your age group"
-        options={ageOptions}
+        label={t("Your age (optional)")}
+        placeholder={t("I'd rather not say")}
+        options={Object.entries(ageGroups).map(
+          ([group, name]) => [group, t(name)] as const,
+        )}
+        isOptional
         value={age}
         onChange={setAge}
       />
       <PasswordField
-        label="Choose a password"
+        label={t("Choose a password")}
         autoComplete="new-password"
-        placeholder="At least 8 characters"
+        placeholder={t("At least 8 characters")}
         minLength={8}
         maxLength={100}
         value={password}
@@ -81,7 +106,21 @@ export function SignUpForm({ buttonText, onDone }: SignUpFormProps) {
       />
       {signUpMutation.isError && (
         <p role="alert" className="text-[15px] font-semibold text-error">
-          {signUpMutation.error.message}
+          {t(signUpMutation.error.message)}{" "}
+          {signUpMutation.error instanceof HasAccountError && (
+            <Link
+              to="/sign-in"
+              onClick={(event) => {
+                rememberTypedPhone(phone);
+                if (!onHasAccount) return;
+                event.preventDefault();
+                onHasAccount();
+              }}
+              className="inline-flex min-h-11 items-center font-bold text-paper underline hover:text-gold"
+            >
+              {t("Sign in")}
+            </Link>
+          )}
         </p>
       )}
       <button
@@ -89,12 +128,14 @@ export function SignUpForm({ buttonText, onDone }: SignUpFormProps) {
         disabled={signUpMutation.isPending}
         className={`${buttonStyles.gold} min-h-12.5 w-full`}
       >
-        {signUpMutation.isPending ? "Signing up…" : buttonText}
+        {signUpMutation.isPending ? t("Signing up…") : buttonText}
       </button>
       <p className="text-sm text-muted">
-        We use your phone and place to deliver your orders, and your age only to
-        know who our shirts are for.
+        {t(
+          "We use your phone and place to deliver your orders, and your age only to know who our shirts are for.",
+        )}
       </p>
+      {askDialog}
     </form>
   );
 }

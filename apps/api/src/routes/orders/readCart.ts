@@ -40,6 +40,11 @@ export async function readCart(cart: CartShirt[]) {
         error: `${shirt.name} no longer comes in ${line.color}, size ${line.size}. Remove it and pick again.`,
       };
     }
+    if (shirt.soldOutSizes.includes(line.size)) {
+      return {
+        error: `${shirt.name} is sold out in size ${line.size}. Pick another size.`,
+      };
+    }
     items.push({
       ...line,
       shirtName: shirt.name,

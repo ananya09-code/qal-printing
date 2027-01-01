@@ -48,8 +48,12 @@ export const accountOrdersQuery = queryOptions({
   },
 });
 
+// The number already has an account, so they should sign in.
+export class HasAccountError extends Error {}
+
 export async function signUp(form: SignUp) {
   const res = await accountApi["sign-up"].$post({ json: form });
+  if (res.status === 409) throw new HasAccountError((await res.json()).error);
   if (!res.ok) throw new Error((await res.json()).error);
   return res.json();
 }
@@ -71,6 +75,20 @@ export async function saveDetails(details: Details) {
   if (!res.ok) throw new Error((await res.json()).error);
   return res.json();
 }
+
+// Signs out every other phone and computer.
+export async function changePassword(passwords: {
+  oldPassword: string;
+  password: string;
+}) {
+  const res = await accountApi.password.$put({ json: passwords });
+  if (!res.ok) throw new Error((await res.json()).error);
+}
+
+// A number as the customer typed it, such as "+251 911223344" or "911223344",
+// becomes "0911 22 33 44".
+export const formatTypedPhone = (typed: string) =>
+  formatPhone(`+251${typed.replace(/\D/g, "").slice(-9)}`);
 
 // "+251911223344" becomes "0911 22 33 44".
 export const formatPhone = (phone: string) =>

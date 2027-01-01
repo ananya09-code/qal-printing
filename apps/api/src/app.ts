@@ -7,6 +7,7 @@ import { priceRoutes } from "./routes/prices.ts";
 import { printAreaRoutes } from "./routes/printAreas.ts";
 import { shirtPhotoRoutes } from "./routes/shirtPhotos.ts";
 import { shirtRoutes } from "./routes/shirts.ts";
+import { shopRoutes } from "./routes/shop.ts";
 
 export const app = new Hono();
 
@@ -24,6 +25,7 @@ const routes = app
   .route("/api/shirt-photos", shirtPhotoRoutes)
   .route("/api/print-areas", printAreaRoutes)
   .route("/api/prices", priceRoutes)
+  .route("/api/shop", shopRoutes)
   .route("/api/orders", orderRoutes)
   .route("/api/account", accountRoutes)
   .route("/api/admin", adminRoutes);

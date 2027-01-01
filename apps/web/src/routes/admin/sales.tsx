@@ -8,8 +8,10 @@ import {
 
 // The address keeps the choice, such as ?by=month, so Back and refresh work.
 type SalesSearch = { by?: SalesPeriod };
+import { pageTitle } from "../../lib/pageTitle";
 
 export const Route = createFileRoute("/admin/sales")({
+  head: () => pageTitle("Sales"),
   validateSearch: (search): SalesSearch => ({
     by: salesPeriods.find((period) => period === search.by),
   }),

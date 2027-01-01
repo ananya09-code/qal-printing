@@ -14,6 +14,13 @@ type PrintSizeProps = {
 export function PrintSize(props: PrintSizeProps) {
   const { print, area, shirtSize, isLoading } = props;
   if (isLoading) return null;
+  if (!shirtSize) {
+    return (
+      <p className="rounded-md bg-charcoal p-3.5 text-[15px]">
+        Pick a shirt size to see how large your print will be.
+      </p>
+    );
+  }
   if (!area) {
     return (
       <p className="rounded-md bg-charcoal p-3.5 text-[15px]">

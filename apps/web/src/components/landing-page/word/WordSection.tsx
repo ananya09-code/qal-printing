@@ -1,10 +1,11 @@
+import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useIsOnScreen } from "../../../hooks/useIsOnScreen";
 import { prefersReducedMotion } from "../../../lib/prefersReducedMotion";
 import { buttonStyles } from "../../buttonStyles";
 import { SectionHeading } from "../SectionHeading";
 import { FadeInWords } from "./FadeInWords";
-import { GraffitiPhrase } from "./GraffitiPhrase";
+import { findPhrase, GraffitiPhrase } from "./GraffitiPhrase";
 
 const FIRST_WAIT = 3000;
 const NORMAL_WAIT = 2600;
@@ -41,13 +42,22 @@ export function WordSection({ isMoving }: { isMoving: boolean }) {
       />
 
       <div className="page-width flex flex-col items-center gap-5.5">
-        <button
-          type="button"
-          onClick={() => showNextPhrase(WAIT_AFTER_TAP)}
-          className={`${buttonStyles.outline} min-h-11 px-4 text-[15px]`}
-        >
-          Say something else
-        </button>
+        <div className="flex flex-wrap justify-center gap-3">
+          <Link
+            to="/create"
+            search={{ word: findPhrase(phrase.number) }}
+            className={`${buttonStyles.gold} min-h-12.5 px-5.5`}
+          >
+            Put your word on a shirt
+          </Link>
+          <button
+            type="button"
+            onClick={() => showNextPhrase(WAIT_AFTER_TAP)}
+            className={`${buttonStyles.outline} min-h-12.5 px-5.5`}
+          >
+            Say something else
+          </button>
+        </div>
         <FadeInWords text="We make a good oversized blank and give you the tools to put your own voice on it." />
       </div>
     </section>

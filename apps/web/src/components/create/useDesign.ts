@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useReducer, useState } from "react";
+import type { Words } from "../../lib/savedDesigns";
 import { fitInArea, type Placement } from "../../lib/placement";
 import { type PrintArea, printAreasQuery } from "../../lib/printAreas";
 import {
@@ -16,7 +17,7 @@ import type { Color, Side } from "./shirt-view/shirtTypes";
 // The API has the same limit, in routes/orders/checkOrder.ts.
 export const maxPicturesOnSide = 5;
 
-const startPlacement: Placement = {
+export const startPlacement: Placement = {
   centerXPercent: 50,
   centerYPercent: 35,
   widthPercent: 60,
@@ -25,7 +26,7 @@ const startPlacement: Placement = {
 
 export const emptyDesign: DesignState = {
   color: "black",
-  size: "L",
+  size: "",
   prints: { front: [], back: [] },
 };
 
@@ -113,6 +114,20 @@ export function useDesign(start: DesignState) {
     setSelectedId(id);
   }
 
+  // Every size has a button. This one is off when the shirt has pictures on a
+  // side that the owner has not measured for that size.
+  const printedSides = (["front", "back"] as const).filter(
+    (side) => prints[side].length > 0,
+  );
+  const canPrintOn = (size: string) => {
+    const measured = printAreas.filter((area) => area.shirtSize === size);
+    return printedSides.length === 0
+      ? measured.length > 0
+      : printedSides.every((side) =>
+          measured.some((area) => area.side === side),
+        );
+  };
+
   return {
     // As the customer placed the pictures, before they are made to fit
     state: history.now,
@@ -120,6 +135,7 @@ export function useDesign(start: DesignState) {
     size,
     areas,
     areAreasLoading: isPending,
+    canPrintOn,
     selected,
     select: setSelectedId,
     setSide,
@@ -133,8 +149,10 @@ export function useDesign(start: DesignState) {
     undo: () => dispatch({ type: "undo" }),
     redo: () => dispatch({ type: "redo" }),
 
-    addPicture: (picture: Picture) =>
-      addPrint({ picture, cutOut: null, placement: startPlacement }),
+    addPicture: (picture: Picture, words?: Words) =>
+      addPrint({ picture, words, cutOut: null, placement: startPlacement }),
+    // An empty shirt. Undo brings everything back.
+    startAgain: () => change("start again", () => emptyDesign),
     changePrint,
     place: (side: Side, id: string, changes: Partial<Placement>) =>
       changePrints(`${id} ${Object.keys(changes)}`, side, (before) =>

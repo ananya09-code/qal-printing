@@ -7,6 +7,7 @@ import { buttonStyles } from "../buttonStyles";
 import { QuantityField } from "../order/QuantityField";
 import { findDesignProblem } from "./findDesignProblem";
 import { packDesign } from "./finishDesign";
+import { ReadyTime } from "../ReadyTime";
 import { DesignPrice } from "./DesignPrice";
 import type { ShirtStage } from "./shirt-view/ShirtStage";
 import type { Design } from "./useDesign";
@@ -16,10 +17,15 @@ type SaveDesignProps = {
   stageRef: RefObject<ShirtStage | null>;
   // Set when the customer came back to change a design in the cart
   editedId: string | undefined;
+  // Called when it is in the cart
+  onSaved: () => Promise<void>;
+  // Called when something is missing. The page then shows where.
+  onTooEarly: () => void;
 };
 
 // Puts the design in the cart, or saves the changes to one that is there.
-export function SaveDesign({ design, stageRef, editedId }: SaveDesignProps) {
+export function SaveDesign(props: SaveDesignProps) {
+  const { design, stageRef, editedId, onSaved, onTooEarly } = props;
   const line = useCart()
     .filter(isDesignLine)
     .find((line) => line.designId === editedId);
@@ -27,6 +33,7 @@ export function SaveDesign({ design, stageRef, editedId }: SaveDesignProps) {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const problem = findDesignProblem(design);
+  const [isTooEarly, setIsTooEarly] = useState(false);
 
   const save = useMutation({
     // It works without internet.
@@ -42,6 +49,7 @@ export function SaveDesign({ design, stageRef, editedId }: SaveDesignProps) {
       await saveDesign(saved);
       queryClient.setQueryData(savedDesignQuery(saved.id).queryKey, saved);
       putDesignInCart({ designId: saved.id, quantity });
+      await onSaved().catch(console.error);
       await navigate({ to: "/cart" });
     },
   });
@@ -49,25 +57,44 @@ export function SaveDesign({ design, stageRef, editedId }: SaveDesignProps) {
   return (
     <section className="space-y-5">
       <QuantityField quantity={quantity} onChange={setQuantity} />
-      <DesignPrice prints={design.state.prints} quantity={quantity} />
-      {problem && <p className="font-semibold">{problem}</p>}
+      <ReadyTime className="font-semibold" />
       {save.isError && (
         <p role="alert" className="text-[15px] font-semibold text-error">
           {save.error.message}
         </p>
       )}
-      <button
-        type="button"
-        disabled={problem !== null || save.isPending}
-        onClick={() => save.mutate()}
-        className={`${buttonStyles.gold} min-h-13 w-full px-6 text-lg disabled:opacity-45`}
-      >
-        {save.isPending ? "Saving…" : editedId ? "Save changes" : "Add to cart"}
-      </button>
       <p className="text-sm text-muted">
         Your cart keeps this design on this device only. We get your pictures
         when you send the order.
       </p>
+
+      {/* Stays at the bottom of the screen, so the price is always there. */}
+      <div className="sticky bottom-0 z-10 -mx-5 space-y-2 border-t border-line bg-ink px-5 py-3 md:-mx-10 md:px-10 lg:-mx-7 lg:px-7">
+        {isTooEarly && problem && (
+          <p role="alert" className="font-semibold text-error">
+            {problem}
+          </p>
+        )}
+        <div className="flex items-center justify-between gap-4">
+          <DesignPrice prints={design.state.prints} quantity={quantity} />
+          <button
+            type="button"
+            disabled={save.isPending}
+            onClick={() => {
+              setIsTooEarly(problem !== null);
+              if (problem) onTooEarly();
+              else save.mutate();
+            }}
+            className={`${buttonStyles.gold} min-h-13 flex-1 px-4 text-lg disabled:opacity-45`}
+          >
+            {save.isPending
+              ? "Saving…"
+              : editedId
+                ? "Save changes"
+                : "Add to cart"}
+          </button>
+        </div>
+      </div>
     </section>
   );
 }

@@ -1,21 +1,32 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import type { ReactNode } from "react";
+import { MessagePage } from "../../components/MessagePage";
 import { ShirtPage } from "../../components/shirt/ShirtPage";
+import { useT } from "../../lib/language";
+import { pageTitle } from "../../lib/pageTitle";
 import { shirtQuery } from "../../lib/shirts";
 
 export const Route = createFileRoute("/shirts/$slug")({
   loader: ({ context, params }) =>
     context.queryClient.ensureQueryData(shirtQuery(params.slug)),
-  pendingComponent: () => <ShirtMessage>Loading shirt…</ShirtMessage>,
-  notFoundComponent: () => (
-    <ShirtMessage>We could not find that shirt.</ShirtMessage>
-  ),
+  head: ({ loaderData }) => pageTitle(`${loaderData?.name ?? "Our"} shirt`),
+  pendingComponent: LoadingShirt,
+  notFoundComponent: ShirtNotFound,
   component: Shirt,
 });
 
-function ShirtMessage({ children }: { children: ReactNode }) {
-  return <main className="page-width py-16">{children}</main>;
+function LoadingShirt() {
+  const t = useT();
+  return (
+    <main role="status" className="page-width min-h-[62svh] py-16">
+      {t("Loading the shirt…")}
+    </main>
+  );
+}
+
+function ShirtNotFound() {
+  const t = useT();
+  return <MessagePage title={t("We could not find that shirt")} />;
 }
 
 function Shirt() {

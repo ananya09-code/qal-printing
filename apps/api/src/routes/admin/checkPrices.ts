@@ -21,3 +21,17 @@ export const checkShopPrice = validator("json", (body, c) => {
   if (!isPriceValid(priceEtb)) return c.json({ error: wholeBirr }, 400);
   return { priceEtb };
 });
+
+// The prices that shirts had before, to take back a change
+export const checkOldPrices = validator("json", (body, c) => {
+  const sent: any[] = Array.isArray(body) ? body : [];
+  const prices = sent.map((row) => ({
+    id: String(row?.id),
+    priceEtb: Number(row?.priceEtb),
+  }));
+  const isValid = prices.every(
+    ({ id, priceEtb }) => /^[0-9a-f-]{36}$/.test(id) && isPriceValid(priceEtb),
+  );
+  if (!isValid) return c.json({ error: wholeBirr }, 400);
+  return prices;
+});

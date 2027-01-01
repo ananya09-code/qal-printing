@@ -1,5 +1,6 @@
 import type { InferRequestType } from "hono/client";
 import { api } from "./api";
+import { rememberPayLink } from "./payLinks";
 
 const ordersApi = api.api.orders;
 
@@ -75,7 +76,10 @@ export async function sendCart({ designs, ...order }: CartToSend) {
     json: { ...order, designs: sentDesigns },
   });
   if (!res.ok) throw new Error((await res.json()).error);
-  return (await res.json()).id;
+  const { id, orderNumber } = await res.json();
+  // Before the payment page opens, in case the customer leaves right away
+  rememberPayLink(orderNumber, id);
+  return id;
 }
 
 // 1001 becomes "QAL-1001".
