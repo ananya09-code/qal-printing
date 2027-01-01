@@ -35,7 +35,7 @@ export function PageError({ error }: ErrorComponentProps) {
   return (
     <div
       role="alert"
-      className="page-width flex animate-rise-in flex-col items-start gap-5 py-16 md:py-24"
+      className={`flex animate-rise-in flex-col items-start gap-5 py-16 md:py-24 ${isForOwner ? "" : "page-width"}`}
     >
       <span className="flex size-18 items-center justify-center rounded-full bg-charcoal text-error">
         <Icon aria-hidden="true" size={34} />

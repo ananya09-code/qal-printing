@@ -34,19 +34,25 @@ function countProgress(
   onProgress: (progress: SendProgress) => void,
 ) {
   const parts: number[] = [];
+  const report = () =>
+    onProgress({
+      picture: Math.min(
+        parts.filter((part) => part === 1).length + 1,
+        pictureCount,
+      ),
+      pictureCount,
+      part: Math.min(
+        parts.reduce((sum, part) => sum + part, 0) / pictureCount,
+        1,
+      ),
+    });
+
   return () => {
     const index = parts.push(0) - 1;
+    report();
     return (part: number) => {
       parts[index] = part;
-      const sent = parts.filter((part) => part === 1).length;
-      onProgress({
-        picture: Math.min(sent + 1, pictureCount),
-        pictureCount,
-        part: Math.min(
-          1,
-          parts.reduce((sum, part) => sum + part, 0) / pictureCount,
-        ),
-      });
+      report();
     };
   };
 }
