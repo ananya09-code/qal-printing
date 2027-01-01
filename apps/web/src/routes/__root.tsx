@@ -5,10 +5,11 @@ import {
   Outlet,
   useMatchRoute,
 } from "@tanstack/react-router";
+import { useEffect } from "react";
 import { Footer } from "../components/layout/Footer";
 import { Header } from "../components/layout/Header";
 import { MessagePage } from "../components/MessagePage";
-import { useT } from "../lib/language";
+import { useLanguage, useT } from "../lib/language";
 import { useShowPageTitle } from "../lib/pageTitle";
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
@@ -21,6 +22,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootLayout() {
   useShowPageTitle();
+  const language = useLanguage();
+  // Tells the browser and screen readers which language the page is in
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
+
   // The owner's pages have their own menu.
   const matchRoute = useMatchRoute();
   const isForOwner =
