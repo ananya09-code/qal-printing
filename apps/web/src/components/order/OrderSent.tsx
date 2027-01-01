@@ -1,22 +1,27 @@
 import { Link } from "@tanstack/react-router";
+import { useT } from "../../lib/language";
 import { formatOrderNumber } from "../../lib/orders";
 import { buttonStyles } from "../buttonStyles";
+import { ReadyTime } from "../ReadyTime";
 import { MyOrdersNote } from "./MyOrdersNote";
 
 type OrderSentProps = { title: string; orderNumber: number };
 
 export function OrderSent({ title, orderNumber }: OrderSentProps) {
+  const t = useT();
+
   return (
     <main className="page-width space-y-5 py-16 md:py-24">
       <h1 className="text-[40px] leading-[1.02] font-black font-stretch-expanded tracking-[-0.03em] uppercase md:text-[64px]">
         {title}
       </h1>
       <p className="max-w-140 text-lg">
-        Your order is <b>{formatOrderNumber(orderNumber)}</b>. Keep this number.
-        We will call you to confirm it before we print.
+        {t("Your order number:")} <b>{formatOrderNumber(orderNumber)}</b>.{" "}
+        {t("We will call you to confirm it before we print.")}
       </p>
+      <ReadyTime className="text-lg font-semibold" />
       <Link to="/shirts" className={`${buttonStyles.gold} min-h-12.5 px-5.5`}>
-        Back to the shop
+        {t("Back to the shop")}
       </Link>
       <MyOrdersNote />
     </main>

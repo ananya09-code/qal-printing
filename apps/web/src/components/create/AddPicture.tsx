@@ -12,7 +12,7 @@ export function AddPicture({ design }: { design: Design }) {
 
   const openPicture = useMutation({
     mutationFn: readPicture,
-    onSuccess: design.addPicture,
+    onSuccess: (picture) => design.addPicture(picture),
   });
 
   if (isFull) {
@@ -32,8 +32,8 @@ export function AddPicture({ design }: { design: Design }) {
         {openPicture.isPending
           ? "Opening…"
           : count > 0
-            ? `Add another ${side} picture`
-            : `Add a ${side} picture`}
+            ? "Add another picture"
+            : `Add a picture to the ${side}`}
         <input
           type="file"
           accept="image/png,image/jpeg"

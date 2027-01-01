@@ -6,10 +6,12 @@ import {
   deleteShirt,
 } from "../../../lib/adminShirts";
 import { buttonStyles } from "../../buttonStyles";
+import { useAsk } from "../../useAsk";
 
 export function DeleteShirtButton({ shirt }: { shirt: AdminShirt }) {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
+  const { ask, askDialog } = useAsk();
 
   const deleteMutation = useMutation({
     mutationFn: () => deleteShirt(shirt.slug),
@@ -19,10 +21,14 @@ export function DeleteShirtButton({ shirt }: { shirt: AdminShirt }) {
     },
   });
 
-  function askFirst() {
-    const isSure = window.confirm(
-      `Delete "${shirt.name}" and its photo? You can't undo this. To take it out of the shop for a while, use Hide instead.`,
-    );
+  async function askFirst() {
+    const isSure = await ask({
+      title: `Delete ${shirt.name}?`,
+      text: "Its photos go too, and you can't undo this. To take it out of the shop for a while, use Hide instead.",
+      yes: "Delete it",
+      no: "Keep it",
+      isDanger: true,
+    });
     if (isSure) deleteMutation.mutate();
   }
 
@@ -35,13 +41,14 @@ export function DeleteShirtButton({ shirt }: { shirt: AdminShirt }) {
         aria-label={`Delete ${shirt.name}`}
         className={`${buttonStyles.danger} min-h-11 px-4 text-[15px]`}
       >
-        {deleteMutation.isPending ? "Deleting…" : "Delete"}
+        {deleteMutation.isPending ? "Deleting…" : "Delete this shirt"}
       </button>
       {deleteMutation.isError && (
         <p role="alert" className="text-[15px] font-semibold text-error">
           {deleteMutation.error.message}
         </p>
       )}
+      {askDialog}
     </>
   );
 }

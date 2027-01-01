@@ -1,14 +1,20 @@
 import { Link } from "@tanstack/react-router";
-import { shopContact } from "../../lib/shopContact";
+import { useT } from "../../lib/language";
+import { useShop } from "../../lib/shop";
 import { PhoneLink } from "../PhoneLink";
+import { hasSizeChart } from "../size-guide/SizeTable";
 import { Logo } from "./Logo";
 
-const linkStyle = "flex min-h-10 items-center hover:underline";
+const linkStyle = "flex min-h-11 items-center hover:underline";
 
-// Size guide and Offers do not exist yet.
-// When you make each page, change its link to <Link to="...">.
 export function Footer() {
-  const { phone, instagramUrl, tiktokUrl } = shopContact;
+  const shop = useShop();
+  const t = useT();
+  const socialLinks = [
+    ["Telegram", shop?.telegramUrl],
+    ["Instagram", shop?.instagramUrl],
+    ["TikTok", shop?.tiktokUrl],
+  ] as const;
 
   return (
     <footer className="relative border-t border-line bg-black pt-11 pb-8">
@@ -16,38 +22,41 @@ export function Footer() {
         <div className="space-y-3">
           <Logo height="h-8.5" />
           <p className="text-sm text-pretty">
-            Custom oversized shirts, printed in Addis Ababa.
+            {t("Custom oversized shirts, printed in Addis Ababa.")}
           </p>
         </div>
 
-        <nav aria-label="Footer">
+        <nav aria-label={t("Footer")}>
           {/* The router doesn't scroll if this page is already open. */}
           <Link
             to="/about"
             className={linkStyle}
             onClick={() => window.scrollTo(0, 0)}
           >
-            About
+            {t("About")}
           </Link>
-          <a href="/size-guide" className={linkStyle}>
-            Size guide
-          </a>
-          <a href="/offers" className={linkStyle}>
-            Offers
-          </a>
+          <Link to="/about" hash="help" className={linkStyle}>
+            {t("Help")}
+          </Link>
+          {hasSizeChart(shop) && (
+            <Link to="/size-guide" className={linkStyle}>
+              {t("Size guide")}
+            </Link>
+          )}
         </nav>
 
-        <div className="text-sm">
-          {phone && <PhoneLink phone={phone} />}
-          {instagramUrl && (
-            <a href={instagramUrl} className={linkStyle}>
-              Instagram
-            </a>
+        <div>
+          {shop?.phone && <PhoneLink phone={shop.phone} />}
+          {shop?.openingHours && (
+            <p className="pb-2 text-sm text-muted">{shop.openingHours}</p>
           )}
-          {tiktokUrl && (
-            <a href={tiktokUrl} className={linkStyle}>
-              TikTok
-            </a>
+          {socialLinks.map(
+            ([name, url]) =>
+              url && (
+                <a key={name} href={url} className={linkStyle}>
+                  {name}
+                </a>
+              ),
           )}
         </div>
       </div>

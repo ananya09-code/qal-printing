@@ -16,7 +16,12 @@ export type ShirtDetails = Pick<
   | "priceEtb"
   | "colors"
   | "sizes"
+  | "soldOutSizes"
+  | "category"
   | "photoId"
+  | "backPhotoId"
+  | "closePhotoId"
+  | "wornPhotoId"
   | "isVisible"
   | "isInStock"
 >;
@@ -37,6 +42,12 @@ export async function addShirt(details: ShirtDetails) {
 
 export async function updateShirt(slug: string, details: ShirtDetails) {
   const res = await shirtsApi[":slug"].$put({ param: { slug }, json: details });
+  if (!res.ok) throw new Error((await res.json()).error);
+}
+
+// Every shirt's id, in the order the shop should show them
+export async function saveShirtOrder(ids: string[]) {
+  const res = await shirtsApi.$put({ json: ids });
   if (!res.ok) throw new Error((await res.json()).error);
 }
 

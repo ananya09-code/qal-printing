@@ -1,6 +1,9 @@
 import type { CustomerOrder } from "../../lib/account";
+import { formatDay } from "../../lib/formatDay";
+import { useLanguage, useT } from "../../lib/language";
+import { useShop } from "../../lib/shop";
 
-const steps = ["Placed", "Printing", "Ready", "Delivered"];
+const dayMs = 24 * 60 * 60 * 1000;
 
 // How many steps are reached, and what happens now. Cancelled orders have none.
 const progress: Record<
@@ -16,24 +19,55 @@ const progress: Record<
   cancelled: { reached: 0, text: "This order was cancelled." },
 };
 
-export function OrderSteps({ status }: { status: CustomerOrder["status"] }) {
-  const { reached, text } = progress[status];
-  if (reached === 0) return <p className="font-semibold text-error">{text}</p>;
+export function OrderSteps({ order }: { order: CustomerOrder }) {
+  const { reached, text } = progress[order.status];
+  const readyDays = useShop()?.readyDays;
+  const language = useLanguage();
+  const t = useT();
+  if (reached === 0) {
+    return <p className="font-semibold text-error">{t(text)}</p>;
+  }
+
+  // Older orders have no day for some steps.
+  const steps = [
+    ["Placed", order.createdAt],
+    ["Printing", order.printingAt],
+    ["Ready", order.readyAt],
+    ["Delivered", order.deliveredAt],
+  ] as const;
+  const expectedAt = new Date(
+    new Date(order.createdAt).getTime() + (readyDays ?? 0) * dayMs,
+  );
+  const isExpected = readyDays && reached < 4 && expectedAt > new Date();
 
   return (
     <div className="space-y-2">
       <ol className="grid grid-cols-4 gap-1.5">
-        {steps.map((step, index) => (
+        {steps.map(([step, date], index) => (
           <li
             key={step}
             aria-current={index === reached - 1 ? "step" : undefined}
             className={`border-t-4 pt-1.5 text-sm font-bold ${index < reached ? "border-gold" : "border-line text-muted"}`}
           >
-            {step}
+            {t(step)}
+            {date && index < reached && (
+              <span className="block font-normal text-muted">
+                {formatDay(date, language)}
+              </span>
+            )}
           </li>
         ))}
       </ol>
-      <p>{text}</p>
+      <p>
+        {t(text)}{" "}
+        {isExpected && (
+          <b>
+            {t("We expect to bring it by {day}.", {
+              day: formatDay(expectedAt, language),
+            })}
+          </b>
+        )}
+      </p>
     </div>
   );
 }

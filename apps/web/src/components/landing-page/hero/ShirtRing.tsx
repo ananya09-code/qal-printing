@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Pause, Play } from "lucide-react";
 import goldBand from "../../../assets/landing-page/gold-band.webp";
+import { formatPrice } from "../../../lib/formatPrice";
 import { shirtImage } from "../../../lib/shirtImage";
 import { type Shirt, shopShirtsQuery } from "../../../lib/shirts";
 import { BlankShirt } from "./BlankShirt";
@@ -37,6 +38,8 @@ export function ShirtRing(props: ShirtRingProps) {
     onShirtTap: (index) => onPickShirt(ringShirts[index] ?? null),
   });
 
+  const tappedShirt = frontShirt === null ? null : ringShirts[frontShirt];
+
   return (
     <div
       ref={bandRef}
@@ -70,6 +73,15 @@ export function ShirtRing(props: ShirtRingProps) {
           </div>
         ))}
       </div>
+
+      {tappedShirt && (
+        <p
+          role="status"
+          className="pointer-events-none absolute bottom-[15%] left-1/2 w-max max-w-[calc(100%-7.5rem)] -translate-x-1/2 rounded-md bg-ink px-4 py-2 text-center font-bold"
+        >
+          {tappedShirt.name}, {formatPrice(tappedShirt.priceEtb)}
+        </p>
+      )}
 
       <button
         type="button"

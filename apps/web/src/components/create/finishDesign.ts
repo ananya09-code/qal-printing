@@ -1,7 +1,11 @@
 import type { DesignToSend, FileToSend } from "../../lib/orders";
 import { fitInArea } from "../../lib/placement";
 import type { PrintArea } from "../../lib/printAreas";
-import type { SavedDesign, SavedPrint } from "../../lib/savedDesigns";
+import type {
+  SavedDesign,
+  SavedDraft,
+  SavedPrint,
+} from "../../lib/savedDesigns";
 import type { DesignState, Print } from "./designHistory";
 import { makePrintFile } from "./makePrintFile";
 import { type CutOut, removeBackground } from "./removeBackground";
@@ -9,18 +13,18 @@ import { type Picture, readPicture } from "./readPicture";
 
 const sides = ["front", "back"] as const;
 
-const savePrint = ({ picture, cutOut, placement }: Print): SavedPrint => ({
-  file: picture.file,
-  cutOut: cutOut && { where: cutOut.where, strength: cutOut.strength },
-  placement,
-});
+const savePrint = (print: Print): SavedPrint => {
+  const { picture, cutOut, placement, words } = print;
+  return {
+    file: picture.file,
+    cutOut: cutOut && { where: cutOut.where, strength: cutOut.strength },
+    placement,
+    words,
+  };
+};
 
-// What the cart keeps of a design
-export const packDesign = (
-  { color, size, prints }: DesignState,
-  rest: Pick<SavedDesign, "id" | "areas" | "preview">,
-): SavedDesign => ({
-  ...rest,
+// What the browser keeps of a design that is not in the cart yet
+export const packDraft = ({ color, size, prints }: DesignState): SavedDraft => ({
   color,
   size,
   prints: {
@@ -29,24 +33,30 @@ export const packDesign = (
   },
 });
 
+// What the cart keeps of a design
+export const packDesign = (
+  state: DesignState,
+  rest: Pick<SavedDesign, "id" | "areas" | "preview">,
+): SavedDesign => ({ ...rest, ...packDraft(state) });
+
 // Opens a design from the cart, to change it or to send it.
-export async function unpackDesign(saved: SavedDesign): Promise<DesignState> {
+export async function unpackDesign(saved: SavedDraft): Promise<DesignState> {
   // Copies of a picture share it again, so it is opened and sent only once.
   const pictures = new Map<File, Picture>();
   const cutOuts = new Map<string, CutOut>();
 
-  async function openPrint({ file, cutOut, placement }: SavedPrint) {
+  async function openPrint({ file, cutOut, placement, words }: SavedPrint) {
     const picture = pictures.get(file) ?? (await readPicture(file));
     pictures.set(file, picture);
 
     const id = crypto.randomUUID();
-    if (!cutOut) return { id, picture, placement, cutOut: null };
+    if (!cutOut) return { id, picture, placement, words, cutOut: null };
 
     const pictureNumber = [...pictures.keys()].indexOf(file);
     const key = `${pictureNumber} ${cutOut.where} ${cutOut.strength}`;
     const cut = cutOuts.get(key) ?? removeBackground(picture.view, cutOut);
     cutOuts.set(key, cut);
-    return { id, picture, placement, cutOut: cut };
+    return { id, picture, placement, words, cutOut: cut };
   }
 
   const prints: DesignState["prints"] = { front: [], back: [] };

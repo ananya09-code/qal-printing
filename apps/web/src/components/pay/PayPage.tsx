@@ -1,9 +1,18 @@
+import { useEffect } from "react";
 import { formatPrice } from "../../lib/formatPrice";
+import { useT } from "../../lib/language";
 import { formatOrderNumber } from "../../lib/orders";
+import { rememberPayLink } from "../../lib/payLinks";
 import type { PaymentPageData } from "../../lib/payments";
-import { OrderSent } from "../order/OrderSent";
+import { phoneLink, useShop } from "../../lib/shop";
+import { MessagePage } from "../MessagePage";
 import { MyOrdersNote } from "../order/MyOrdersNote";
+import { OrderSent } from "../order/OrderSent";
+import { ReadyTime } from "../ReadyTime";
 import { AddPaymentPicture } from "./AddPaymentPicture";
+import { isForUsToCheck } from "./customerPaymentTexts";
+import { NextSteps } from "./NextSteps";
+import { PaymentAnswer } from "./PaymentAnswer";
 import { PayTo } from "./PayTo";
 import { ReceiptForm } from "./ReceiptForm";
 
@@ -11,62 +20,124 @@ type PayPageProps = { orderId: string; page: PaymentPageData };
 
 export function PayPage({ orderId, page }: PayPageProps) {
   const { orderNumber, totalEtb, isPaid, isCancelled, payTo, payment } = page;
+  const shopPhone = useShop()?.phone;
+  const t = useT();
+
+  // My orders gets a "Pay now" button for this order.
+  useEffect(() => {
+    rememberPayLink(orderNumber, orderId);
+  }, [orderNumber, orderId]);
 
   if (isCancelled) {
     return (
-      <main className="page-width py-16">
-        Order {formatOrderNumber(orderNumber)} is cancelled. Please don't pay
-        for it.
-      </main>
+      <MessagePage title={t("This order is cancelled")}>
+        <p>
+          {formatOrderNumber(orderNumber)}. {t("Please don't pay for it.")}
+        </p>
+      </MessagePage>
     );
   }
   if (isPaid) {
     return (
-      <OrderSent title="We got your payment" orderNumber={orderNumber} />
+      <OrderSent title={t("We got your payment")} orderNumber={orderNumber} />
     );
   }
   // The owner's Telebirr account isn't set up yet.
   if (!payTo) {
-    return <OrderSent title="We got your order" orderNumber={orderNumber} />;
+    return (
+      <OrderSent title={t("We got your order")} orderNumber={orderNumber} />
+    );
   }
+
+  // Then they have done their part, so nothing may look like paying again.
+  const isChecking = isForUsToCheck(payment);
+  const payForm = (
+    <>
+      <section className="space-y-4">
+        <h2 className="text-xl font-extrabold">1. {t("Send the money")}</h2>
+        <PayTo {...payTo} totalEtb={totalEtb} />
+        <p className="text-sm text-muted">{t("This is without delivery.")}</p>
+      </section>
+      <SendProof orderId={orderId} page={page} number="2. " />
+    </>
+  );
 
   return (
     <main className="page-width max-w-140 space-y-8 py-10 md:py-16">
       <header className="space-y-3">
-        <h1 className="text-[32px] leading-[1.02] font-black font-stretch-expanded tracking-[-0.03em] uppercase md:text-[44px]">
-          We got your order
+        <h1 className="text-[32px] leading-[1.02] font-black font-stretch-expanded tracking-[-0.03em] text-balance uppercase md:text-[44px]">
+          {isChecking
+            ? t("Thank you. We are checking your payment.")
+            : t("We got your order")}
         </h1>
         <p className="text-lg">
-          Your order is <b>{formatOrderNumber(orderNumber)}</b>. Now pay with
-          Telebirr.
+          {t("Your order number:")} <b>{formatOrderNumber(orderNumber)}</b>.{" "}
+          {!isChecking && t("Now pay with Telebirr.")}
         </p>
+        <ReadyTime className="font-semibold" />
       </header>
 
-      <section className="space-y-4">
-        <h2 className="text-xl font-extrabold">1. Send the money</h2>
-        <PayTo name={payTo.name} number={payTo.number} />
-        <p className="flex justify-between border-t border-line pt-4 text-xl font-extrabold">
-          <span>Send exactly</span>
-          <span>{formatPrice(totalEtb)}</span>
-        </p>
-        <p className="text-sm text-muted">
-          Delivery is not in this price. We call you about it.
-        </p>
-      </section>
+      {payment?.problem && <PaymentAnswer payment={payment} page={page} />}
+
+      {isChecking ? (
+        <details className="group rounded-md border-[1.5px] border-field px-4">
+          <summary className="flex min-h-13 cursor-pointer items-center font-bold">
+            {t("Send another number or a screenshot")}
+          </summary>
+          <div className="pb-5">
+            <SendProof orderId={orderId} page={page} number="" />
+          </div>
+        </details>
+      ) : (
+        payForm
+      )}
 
       <section className="space-y-4">
-        <h2 className="text-xl font-extrabold">
-          2. Tell us the transaction number
-        </h2>
-        <ReceiptForm orderId={orderId} payment={payment} />
-        {payment?.problem && <AddPaymentPicture orderId={orderId} page={page} />}
+        <NextSteps />
+        {page.deliveryFeeEtb !== null && page.deliveryFeeEtb > 0 && (
+          <p>
+            {t("Delivery, to pay at the door:")}{" "}
+            <b>{formatPrice(page.deliveryFeeEtb)}</b>
+          </p>
+        )}
+        {shopPhone && (
+          <p>
+            {t("Something wrong? Call us:")}{" "}
+            <a
+              href={phoneLink(shopPhone)}
+              className="font-bold whitespace-nowrap underline hover:text-gold"
+            >
+              {shopPhone}
+            </a>
+          </p>
+        )}
+        {!isChecking && (
+          <p className="text-sm text-muted">
+            {t(
+              'Paying later? Open My orders on this phone or computer and press "Pay now".',
+            )}
+          </p>
+        )}
       </section>
-
-      <p className="text-sm text-muted">
-        Paying later? Save this page's link, and open it again when you have
-        paid.
-      </p>
       <MyOrdersNote />
     </main>
+  );
+}
+
+type SendProofProps = PayPageProps & { number: string };
+
+// The transaction number, or a screenshot for who can't find it
+function SendProof({ orderId, page, number }: SendProofProps) {
+  const t = useT();
+
+  return (
+    <section className="space-y-4">
+      <h2 className="text-xl font-extrabold">
+        {number}
+        {t("Tell us the transaction number")}
+      </h2>
+      <ReceiptForm orderId={orderId} />
+      <AddPaymentPicture orderId={orderId} page={page} />
+    </section>
   );
 }

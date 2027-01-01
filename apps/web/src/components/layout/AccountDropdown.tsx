@@ -1,10 +1,12 @@
 import { ChevronDown } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { useT } from "../../lib/language";
 import { AccountLinks } from "./AccountLinks";
 
 // Only on computers. On phones, the links are in the menu.
 export function AccountDropdown() {
   const [open, setOpen] = useState(false);
+  const t = useT();
   const boxRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
 
@@ -37,7 +39,7 @@ export function AccountDropdown() {
         onClick={() => setOpen(!open)}
         className="flex min-h-11 items-center gap-1 font-semibold hover:text-gold"
       >
-        Account
+        {t("Account")}
         <ChevronDown
           size={18}
           aria-hidden="true"

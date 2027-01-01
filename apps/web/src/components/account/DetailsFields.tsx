@@ -1,4 +1,5 @@
 import type { Details } from "../../lib/account";
+import { useT } from "../../lib/language";
 import { noPlace, subCities } from "../../lib/places";
 import { SelectField } from "../SelectField";
 import { TextField } from "../TextField";
@@ -11,10 +12,12 @@ type DetailsFieldsProps = {
 
 // The name and address, for signing up and for changing them later
 export function DetailsFields({ details, onChange }: DetailsFieldsProps) {
+  const t = useT();
+
   return (
     <>
       <TextField
-        label="Your name"
+        label={t("Your name")}
         autoComplete="name"
         maxLength={100}
         required
@@ -22,9 +25,12 @@ export function DetailsFields({ details, onChange }: DetailsFieldsProps) {
         onChange={(event) => onChange({ name: event.target.value })}
       />
       <SelectField
-        label="Sub-city"
-        placeholder="Pick your sub-city"
-        options={Object.keys(subCities).map((subCity) => [subCity, subCity])}
+        label={t("Sub-city")}
+        placeholder={t("Pick your sub-city")}
+        options={Object.keys(subCities).map((subCity) => [
+          subCity,
+          t(subCity),
+        ])}
         value={details.subCity}
         onChange={(subCity) => onChange({ subCity, ...noPlace })}
       />

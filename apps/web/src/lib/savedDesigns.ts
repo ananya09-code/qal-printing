@@ -5,12 +5,16 @@ import type { PrintArea } from "./printAreas";
 
 // Pictures are too big for the cart's own storage, so designs in the cart are
 // kept in IndexedDB, in this browser only. Nothing is sent before the order.
+export type Words = { text: string; font: string; color: string };
+
 export type SavedPrint = {
   // The customer's own file, never changed
   file: File;
   // How its background was removed, or null
   cutOut: { where: "around" | "everywhere"; strength: number } | null;
   placement: Placement;
+  // Set when the picture is made of words, so they can be changed later
+  words?: Words;
 };
 
 type Area = Pick<PrintArea, "widthCm" | "heightCm">;
@@ -27,7 +31,21 @@ export type SavedDesign = {
   preview: FileToSend;
 };
 
+// What is on the create page right now. Saved after every change, so nothing is
+// lost when the page is closed.
+export type SavedDraft = Pick<SavedDesign, "color" | "size" | "prints">;
+
+// What an order looked like. My orders shows it, only in this browser.
+export type OrderPreview = Pick<SavedDesign, "color" | "size"> & {
+  quantity: number;
+  file: Blob;
+};
+
 const storeName = "designs";
+
+// Drafts and order pictures are in the same store as the designs in the cart.
+const draftKey = (designId = "new") => `draft:${designId}`;
+const orderKey = (orderId: string) => `order:${orderId}`;
 
 const finish = <Result>(request: IDBRequest<Result>) =>
   new Promise<Result>((resolve, reject) => {
@@ -64,14 +82,67 @@ export async function saveDesign(design: SavedDesign) {
   }
 }
 
-// Deletes every design that is not in this list.
+// Deletes every design that is not in this list, and the drafts of them.
 export async function keepOnlyDesigns(ids: string[]) {
+  const kept = [draftKey(), ...ids, ...ids.map(draftKey)];
   const { store, isSaved } = await openStore("readwrite");
   for (const key of await finish(store.getAllKeys())) {
-    if (!ids.includes(String(key))) store.delete(key);
+    const name = String(key);
+    if (!name.startsWith("order:") && !kept.includes(name)) store.delete(key);
   }
   await isSaved;
 }
+
+// Without a design from the cart, it is the draft of a new one.
+export async function readDraft(designId?: string): Promise<SavedDraft | null> {
+  try {
+    const { store } = await openStore("readonly");
+    return (await finish(store.get(draftKey(designId))))?.draft ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export async function saveDraft(draft: SavedDraft, designId?: string) {
+  const { store, isSaved } = await openStore("readwrite");
+  store.put({ id: draftKey(designId), draft });
+  await isSaved;
+}
+
+export async function deleteDraft(designId?: string) {
+  const { store, isSaved } = await openStore("readwrite");
+  store.delete(draftKey(designId));
+  await isSaved;
+}
+
+export async function saveOrderPreviews(
+  orderId: string,
+  previews: OrderPreview[],
+) {
+  const { store, isSaved } = await openStore("readwrite");
+  store.put({ id: orderKey(orderId), previews });
+  await isSaved;
+}
+
+export async function deleteOrderPreviews() {
+  const { store, isSaved } = await openStore("readwrite");
+  for (const key of await finish(store.getAllKeys())) {
+    if (String(key).startsWith("order:")) store.delete(key);
+  }
+  await isSaved;
+}
+
+// Empty if the order was sent from another phone or computer.
+export const orderPreviewsQuery = (orderId: string) =>
+  queryOptions({
+    queryKey: ["order-previews", orderId],
+    queryFn: async (): Promise<OrderPreview[]> => {
+      const { store } = await openStore("readonly");
+      return (await finish(store.get(orderKey(orderId))))?.previews ?? [];
+    },
+    networkMode: "always",
+    retry: false,
+  });
 
 // Null if this browser no longer has it.
 export const savedDesignQuery = (id: string) =>

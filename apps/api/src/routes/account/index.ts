@@ -48,7 +48,7 @@ export const accountRoutes = new Hono()
       })
       .returning({ id: customers.id });
     if (!customer) {
-      const error = "This number already has an account. Sign in instead.";
+      const error = "This number already has an account.";
       return c.json({ error }, 409);
     }
 

@@ -111,10 +111,12 @@ export function putDesignInCart(put: DesignLine) {
   deleteOldDesigns();
 }
 
-// Removes the pictures of designs that left the cart. If that fails they only
+// Removes the pictures of designs that left the cart, except the one that can
+// still come back. If that fails they only
 // take up room, and the next time tries again.
 function deleteOldDesigns() {
-  const ids = getCart()
+  const lines = removed ? [...getCart(), removed.line] : getCart();
+  const ids = lines
     .filter(isDesignLine)
     .map((line) => line.designId);
   keepOnlyDesigns(ids).catch(console.error);
@@ -127,12 +129,58 @@ export const changeQuantity = (changed: CartLine, quantity: number) =>
     ),
   );
 
-export function removeFromCart(removed: CartLine) {
-  saveCart(getCart().filter((line) => !isSameLine(line, removed)));
+// Another size of the same shirt. If that one is in the cart too, they become
+// one line.
+export function changeSize(changed: ShirtLine, size: string) {
+  const resized = { ...changed, size };
+  const other = getCart().find((line) => isSameLine(line, resized));
+  if (other) {
+    saveCart(getCart().filter((line) => !isSameLine(line, changed)));
+    return addToCart({ ...resized, quantity: changed.quantity });
+  }
+  saveCart(
+    getCart().map((line) => (isSameLine(line, changed) ? resized : line)),
+  );
+}
+
+// The line that was just removed, and where it was. It can come back for a few
+// seconds.
+type Removed = { line: CartLine; index: number };
+const undoMs = 8000;
+let removed: Removed | null = null;
+let forgetTimer: ReturnType<typeof setTimeout> | undefined;
+
+function setRemoved(next: Removed | null) {
+  clearTimeout(forgetTimer);
+  removed = next;
+  if (next) forgetTimer = setTimeout(() => setRemoved(null), undoMs);
+  for (const listener of listeners) listener();
   deleteOldDesigns();
+}
+
+export const useRemovedLine = () =>
+  useSyncExternalStore(
+    subscribe,
+    () => removed?.line ?? null,
+    () => null,
+  );
+
+export function removeFromCart(line: CartLine) {
+  const index = getCart().findIndex((other) => isSameLine(other, line));
+  saveCart(getCart().filter((other) => !isSameLine(other, line)));
+  setRemoved({ line, index });
+}
+
+export function undoRemove() {
+  if (!removed) return;
+  const { line, index } = removed;
+  const isBackAlready = getCart().some((other) => isSameLine(other, line));
+  if (isBackAlready && !isDesignLine(line)) addToCart(line);
+  else if (!isBackAlready) saveCart(getCart().toSpliced(index, 0, line));
+  setRemoved(null);
 }
 
 export function emptyTheCart() {
   saveCart(emptyCart);
-  deleteOldDesigns();
+  setRemoved(null);
 }

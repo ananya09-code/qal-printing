@@ -1,57 +1,73 @@
 import { useMutation } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
+import { formatTypedPhone } from "../../../lib/account";
 import { resetPassword } from "../../../lib/adminCustomers";
 import { buttonStyles } from "../../buttonStyles";
 import { PhoneField } from "../../PhoneField";
+import { useAsk } from "../../useAsk";
 
 export function ResetPasswordForm() {
   const [phone, setPhone] = useState("");
+  const { ask, askDialog } = useAsk();
   const resetMutation = useMutation({ mutationFn: resetPassword });
 
-  function handleSubmit(event: FormEvent) {
+  async function handleSubmit(event: FormEvent) {
     event.preventDefault();
-    const isSure = window.confirm(
-      `Reset the password for ${phone}? This also erases the saved name and address. The orders stay.`,
-    );
+    const isSure = await ask({
+      title: `Make a new password for ${formatTypedPhone(phone)}?`,
+      text: "The old password stops working. The name, address and orders stay.",
+      yes: "Make it",
+      no: "Go back",
+    });
     if (isSure) resetMutation.mutate(phone);
   }
 
   return (
-    <section className="max-w-160 space-y-4 border-t border-line pt-6.5">
-      <h2 className="text-xl font-extrabold">Customer forgot a password?</h2>
-      <p className="text-muted">
-        First call them back on the phone number of the account, so you know it
-        is them. Then reset it here, and ask them to sign up again with the same
-        number. Their orders will still be there.
-      </p>
-      <form onSubmit={handleSubmit} className="max-w-90 space-y-4">
-        <PhoneField
-          label="Customer's phone number"
-          autoComplete="off"
-          value={phone}
-          onChange={(event) => {
-            setPhone(event.target.value);
-            resetMutation.reset();
-          }}
-        />
-        <button
-          type="submit"
-          disabled={resetMutation.isPending}
-          className={`${buttonStyles.outline} min-h-12 px-5`}
-        >
-          {resetMutation.isPending ? "Resetting…" : "Reset password"}
-        </button>
-        {resetMutation.isError && (
-          <p role="alert" className="text-[15px] font-semibold text-error">
-            {resetMutation.error.message}
-          </p>
-        )}
+    <details className="max-w-160 rounded-md bg-charcoal px-4 md:px-6">
+      <summary className="flex min-h-14 cursor-pointer items-center text-lg font-extrabold">
+        Customer forgot a password?
+      </summary>
+      <div className="space-y-4 pb-5">
+        <p>
+          First call them back on the phone number of the account, so you know
+          it is them. Then make a new password here and read it to them.
+        </p>
+        <form onSubmit={handleSubmit} className="max-w-90 space-y-4">
+          <PhoneField
+            label="Customer's phone number"
+            autoComplete="off"
+            value={phone}
+            onChange={(event) => {
+              setPhone(event.target.value);
+              resetMutation.reset();
+            }}
+          />
+          <button
+            type="submit"
+            disabled={resetMutation.isPending}
+            className={`${buttonStyles.gold} min-h-12 px-5`}
+          >
+            {resetMutation.isPending ? "Making it…" : "Make a new password"}
+          </button>
+          {resetMutation.isError && (
+            <p role="alert" className="text-[15px] font-semibold text-error">
+              {resetMutation.error.message}
+            </p>
+          )}
+        </form>
         {resetMutation.isSuccess && (
-          <p role="status" className="font-semibold">
-            Done. Ask them to sign up again now.
-          </p>
+          <div role="status" className="space-y-1">
+            <p className="text-3xl font-black tabular-nums">
+              {resetMutation.data}
+            </p>
+            <p>
+              Read it to them now, because it shows only once. They can change
+              it in My details.
+            </p>
+          </div>
         )}
-      </form>
-    </section>
+      </div>
+      {askDialog}
+    </details>
   );
 }

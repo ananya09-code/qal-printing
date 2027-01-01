@@ -1,6 +1,5 @@
 import type { ShirtDetails } from "../../../../lib/adminShirts";
-import { formatPrice } from "../../../../lib/formatPrice";
-import { shirtImage } from "../../../../lib/shirtImage";
+import { PrintCardFace } from "../../../shop/prints/PrintCardFace";
 
 type ShirtPreviewProps = {
   details: ShirtDetails;
@@ -8,24 +7,21 @@ type ShirtPreviewProps = {
   newPhotoUrl?: string;
 };
 
+// The real card from the shop, and the words from the shirt's own page
 export function ShirtPreview({ details, newPhotoUrl }: ShirtPreviewProps) {
-  const { image, background } = shirtImage(details);
-
   return (
-    <section>
-      <div className={`px-[24%] py-3.5 ${background}`}>
-        <img
-          src={newPhotoUrl ?? image}
-          alt=""
-          className="aspect-5/6 w-full object-contain"
+    <section className="@container space-y-3">
+      <h2 className="font-bold">What customers see</h2>
+      <div className="max-w-80">
+        <PrintCardFace
+          shirt={{ ...details, name: details.name || "No name yet" }}
+          isLarge
+          newPhotoUrl={newPhotoUrl}
         />
       </div>
-      <div className="bg-charcoal p-4 wrap-anywhere">
-        <h2 className="font-bold">What customers see</h2>
-        <p>
-          {details.name || "No name yet"}, {formatPrice(details.priceEtb)}
-        </p>
-      </div>
+      <p className="wrap-anywhere whitespace-pre-line text-muted">
+        {details.description || "No description yet."}
+      </p>
     </section>
   );
 }

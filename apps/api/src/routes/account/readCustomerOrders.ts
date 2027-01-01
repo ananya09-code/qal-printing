@@ -1,4 +1,4 @@
-import { and, desc, eq, inArray, isNotNull } from "drizzle-orm";
+import { and, desc, eq, inArray, notInArray } from "drizzle-orm";
 import { db } from "../../db/client.ts";
 import { orderItems, orders, payments, shirts } from "../../db/schema.ts";
 
@@ -44,7 +44,15 @@ export async function readCustomerOrders(phone: string) {
     .from(payments)
     .where(
       and(
-        isNotNull(payments.problem),
+        // With these, the customer has to do something. Without a problem, SQL
+        // leaves the row out too. The payment page has the same list:
+        // apps/web/src/components/pay/customerPaymentTexts.ts
+        notInArray(payments.problem, [
+          "not_completed",
+          "wrong_receiver",
+          "too_little",
+          "already_used",
+        ]),
         eq(payments.isRefused, false),
         inArray(
           payments.orderId,

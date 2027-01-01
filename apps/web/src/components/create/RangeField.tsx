@@ -12,7 +12,7 @@ export function RangeField(props: RangeFieldProps) {
   const rounded = Math.round(value);
 
   return (
-    <label className="grid grid-cols-[80px_1fr_48px] items-center gap-3 text-[15px] font-semibold">
+    <label className="grid grid-cols-[104px_1fr_48px] items-center gap-3 text-[15px] font-semibold">
       {label}
       <input
         type="range"

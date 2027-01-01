@@ -15,6 +15,7 @@ const ownerPaymentTexts: Record<PaymentProblem, string> = {
   too_much: "It is more than the total.",
   wrong_date: "It may have been paid before this order was made.",
   already_used: "This receipt was already used for another order.",
+  only_picture: "The customer sent a picture, but no transaction number.",
 };
 
 type OrderPaymentProps = {
@@ -28,9 +29,11 @@ export function OrderPayment({ order, payment }: OrderPaymentProps) {
 
   return (
     <div className="space-y-1 border-t border-line pt-4 wrap-anywhere">
-      <p>
-        Transaction number: <b>{receiptNo}</b>
-      </p>
+      {receiptNo && (
+        <p>
+          Transaction number: <b>{receiptNo}</b>
+        </p>
+      )}
       {paidEtb !== null && (
         <p>
           Paid {formatPrice(paidEtb)} of{" "}
@@ -51,7 +54,7 @@ export function OrderPayment({ order, payment }: OrderPaymentProps) {
         <p className="font-semibold">
           {isRefused
             ? "You said that you didn't get this money. The customer sees that on their payment page."
-            : "Look for this number in your Telebirr app before you mark the order as paid."}
+            : "Look for this payment in your Telebirr app before you mark the order as paid."}
           {!isRefused &&
             pictures.length > 0 &&
             " A picture is not enough, because it can be fake."}

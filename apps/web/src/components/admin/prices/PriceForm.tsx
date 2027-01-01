@@ -1,4 +1,3 @@
-import type { UseMutationResult } from "@tanstack/react-query";
 import type { FormEvent, ReactNode } from "react";
 import { buttonStyles } from "../../buttonStyles";
 
@@ -6,13 +5,21 @@ type PriceFormProps = {
   title: string;
   children: ReactNode;
   buttonText: string;
-  save: UseMutationResult<void, Error, void>;
+  // The button is off until something is different.
+  hasChanged: boolean;
+  isSaving: boolean;
+  error: Error | null;
+  // What it says after saving, or null
+  doneText: string | null;
+  // Missing when there is nothing to take back
+  onUndo?: () => void;
   onSubmit: () => void;
 };
 
-// One group of prices with its own save button
+// One group of prices in its own box, with its own save button
 export function PriceForm(props: PriceFormProps) {
-  const { title, children, buttonText, save, onSubmit } = props;
+  const { title, children, buttonText, hasChanged, isSaving, error } = props;
+  const { doneText, onUndo, onSubmit } = props;
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
@@ -22,26 +29,36 @@ export function PriceForm(props: PriceFormProps) {
   return (
     <form
       onSubmit={handleSubmit}
-      className="space-y-5 border-t border-line pt-6"
+      className="space-y-5 rounded-md border-[1.5px] border-line bg-charcoal/50 p-4 md:p-6"
     >
       <h2 className="text-2xl font-black font-stretch-expanded">{title}</h2>
       {children}
-      {save.isError && (
+      {error && (
         <p role="alert" className="text-[15px] font-semibold text-error">
-          {save.error.message}
+          {error.message}
         </p>
       )}
       <div className="flex flex-wrap items-center gap-4">
         <button
           type="submit"
-          disabled={save.isPending}
-          className={`${buttonStyles.gold} min-h-12.5 px-6`}
+          disabled={!hasChanged || isSaving}
+          className={`${hasChanged ? buttonStyles.gold : buttonStyles.outline} min-h-12.5 px-6 disabled:opacity-45`}
         >
-          {save.isPending ? "Saving…" : buttonText}
+          {isSaving ? "Saving…" : buttonText}
         </button>
-        <p role="status" className="font-semibold">
-          {save.isSuccess && "Price saved."}
-        </p>
+        <div role="status" className="flex items-center gap-4 font-semibold">
+          {doneText}
+          {doneText && onUndo && (
+            <button
+              type="button"
+              disabled={isSaving}
+              onClick={onUndo}
+              className="min-h-11 font-bold underline decoration-2 underline-offset-4"
+            >
+              Undo
+            </button>
+          )}
+        </div>
       </div>
     </form>
   );

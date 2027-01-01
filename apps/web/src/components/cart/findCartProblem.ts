@@ -9,5 +9,8 @@ export function findCartProblem(line: ShirtLine, shirt: Shirt | undefined) {
   if (!shirt.colors.includes(line.color) || !shirt.sizes.includes(line.size)) {
     return "No longer comes in this color and size.";
   }
+  if (shirt.soldOutSizes.includes(line.size)) {
+    return "This size is sold out. Pick another one.";
+  }
   return null;
 }

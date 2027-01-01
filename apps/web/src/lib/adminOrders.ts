@@ -24,6 +24,17 @@ export const orderStatuses: OrderStatus[] = [
   "cancelled",
 ];
 
+// What the Orders page can show: one status, or every order without a payment
+export const orderFilters = [...orderStatuses, "unpaid"] as const;
+export type OrderFilterName = (typeof orderFilters)[number];
+
+export const isUnpaid = ({ isPaid, status }: AdminOrder) =>
+  !isPaid && status !== "cancelled";
+
+// The customer sent something, and the owner has not looked at it yet.
+export const needsPaymentCheck = (order: AdminOrder) =>
+  isUnpaid(order) && Boolean(order.payment?.problem) && !order.payment?.isRefused;
+
 // Up to 300 orders, newest first. Unfinished ones are never left out for
 // finished ones.
 export const adminOrdersQuery = queryOptions({
@@ -43,6 +54,15 @@ export const orderTotals = ({ items }: AdminOrder) => ({
     0,
   ),
 });
+
+// What the customer still has to pay, and if the delivery is in it
+export function findToCollect(order: AdminOrder) {
+  const shirtsEtb = order.isPaid ? 0 : orderTotals(order).priceEtb;
+  return {
+    etb: shirtsEtb + (order.deliveryFeeEtb ?? 0),
+    hasDelivery: order.deliveryFeeEtb !== null,
+  };
+}
 
 export async function changeOrder(id: string, change: OrderChange) {
   const res = await oneOrderApi.$patch({ param: { id }, json: change });

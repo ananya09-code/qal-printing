@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useT } from "../../lib/language";
 import { SignInForm } from "../sign-in/SignInForm";
 import { SignUpForm } from "../sign-in/SignUpForm";
 
@@ -6,23 +7,31 @@ import { SignUpForm } from "../sign-in/SignUpForm";
 // stays on the page, and the order form shows as soon as they are.
 export function CartSignUp() {
   const [isNew, setIsNew] = useState(true);
+  const t = useT();
 
   return (
     <section className="space-y-5">
       <h2 className="text-2xl font-black font-stretch-expanded uppercase">
-        {isNew ? "Sign up to order" : "Sign in to order"}
+        {t(isNew ? "Sign up to order" : "Sign in to order")}
       </h2>
       <p>
-        {isNew ? "Have an account?" : "New here?"}{" "}
+        {t(isNew ? "Have an account?" : "New here?")}{" "}
         <button
           type="button"
           onClick={() => setIsNew(!isNew)}
           className="min-h-11 font-bold underline hover:text-gold"
         >
-          {isNew ? "Sign in" : "Sign up"}
+          {t(isNew ? "Sign in" : "Sign up")}
         </button>
       </p>
-      {isNew ? <SignUpForm buttonText="Sign up and continue" /> : <SignInForm />}
+      {isNew ? (
+        <SignUpForm
+          buttonText={t("Sign up and continue")}
+          onHasAccount={() => setIsNew(false)}
+        />
+      ) : (
+        <SignInForm />
+      )}
     </section>
   );
 }

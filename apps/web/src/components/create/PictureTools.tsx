@@ -6,6 +6,8 @@ import { PictureThumb } from "./PictureThumb";
 import { PrintSize } from "./PrintSize";
 import { quickPlaces } from "./quickPlaces";
 import { RangeField } from "./RangeField";
+import { AddWords } from "./words/AddWords";
+import { ChangeWords } from "./words/ChangeWords";
 import { type Design, maxPicturesOnSide } from "./useDesign";
 
 const toolStyle = `${buttonStyles.outline} min-h-11 flex-auto px-3 text-[15px] disabled:opacity-40`;
@@ -35,10 +37,9 @@ export function PictureTools({ design }: { design: Design }) {
           ))}
         </div>
       )}
-      <AddPicture design={design} />
-
       {selected && (
         <>
+          <ChangeWords key={selected.id} design={design} print={selected} />
           <PrintSize
             print={selected}
             area={areas[side]}
@@ -57,7 +58,7 @@ export function PictureTools({ design }: { design: Design }) {
               }
             />
             <RangeField
-              label="Turn"
+              label="Rotate picture"
               min={-180}
               max={180}
               value={selected.placement.rotationDegrees}
@@ -85,12 +86,15 @@ export function PictureTools({ design }: { design: Design }) {
             ))}
           </div>
 
-          <BackgroundTools
-            print={selected}
-            onChange={(cutOut) =>
-              design.changePrint(side, selected.id, { cutOut })
-            }
-          />
+          {/* Words have no background. */}
+          {!selected.words && (
+            <BackgroundTools
+              print={selected}
+              onChange={(cutOut) =>
+                design.changePrint(side, selected.id, { cutOut })
+              }
+            />
+          )}
 
           <div className="flex flex-wrap gap-2">
             <button
@@ -121,6 +125,12 @@ export function PictureTools({ design }: { design: Design }) {
           </div>
         </>
       )}
+
+      {/* Most people add one thing, so its tools come first. */}
+      <div className="space-y-3">
+        <AddWords key={side} design={design} />
+        <AddPicture design={design} />
+      </div>
     </section>
   );
 }

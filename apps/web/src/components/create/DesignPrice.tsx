@@ -9,26 +9,21 @@ type DesignPriceProps = { prints: DesignState["prints"]; quantity: number };
 export function DesignPrice({ prints, quantity }: DesignPriceProps) {
   const { data: prices, isError } = useQuery(pricesQuery);
 
-  return (
-    <div className="space-y-1.5 border-t border-line pt-4">
-      <p className="flex justify-between text-xl font-extrabold">
-        <span>Total</span>
-        {prices && (
-          <span>{formatPrice(quantity * findDesignPrice(prices, prints))}</span>
-        )}
+  if (!prices) {
+    return isError ? (
+      <p role="alert" className="max-w-40 text-sm font-semibold text-error">
+        We could not load the price. You see it in your cart.
       </p>
-      {prices && prices.secondSideEtb > 0 && (
-        <p className="text-sm text-muted">
-          Printing on both sides adds {formatPrice(prices.secondSideEtb)} to
-          each shirt.
-        </p>
+    ) : null;
+  }
+  return (
+    <p className="text-xl leading-tight font-extrabold">
+      {formatPrice(quantity * findDesignPrice(prices, prints))}
+      {prices.secondSideEtb > 0 && (
+        <span className="block text-sm font-normal text-muted">
+          Front and back: +{formatPrice(prices.secondSideEtb)}
+        </span>
       )}
-      {!prices && isError && (
-        <p role="alert" className="text-[15px] font-semibold text-error">
-          We could not load the price. You will see it in your cart before you
-          order.
-        </p>
-      )}
-    </div>
+    </p>
   );
 }

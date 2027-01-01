@@ -12,6 +12,8 @@ import { MoneySplit, moneyStyles } from "./MoneySplit";
 
 // There is only room for a date under every fourth column.
 const dateEvery = 4;
+// A finger can't touch more columns than this on a phone.
+const mostOnPhones = 7;
 
 type SalesChartProps = { by: SalesPeriod; periods: PeriodSales[] };
 
@@ -25,6 +27,8 @@ export function SalesChart({ by, periods }: SalesChartProps) {
   if (!chosen) return null;
 
   const topEtb = findChartTop(Math.max(...periods.map(totalEtb)));
+  const hideOnPhones = (index: number) =>
+    index < periods.length - mostOnPhones ? "max-md:hidden" : "";
   const height = (etb: number) => `${(etb / topEtb) * 100}%`;
 
   return (
@@ -50,7 +54,7 @@ export function SalesChart({ by, periods }: SalesChartProps) {
           </div>
         ))}
         <div className="absolute inset-0 flex border-b border-field">
-          {periods.map((period) => (
+          {periods.map((period, index) => (
             <button
               key={period.startsOn}
               type="button"
@@ -59,7 +63,7 @@ export function SalesChart({ by, periods }: SalesChartProps) {
               onClick={() => setChosenStart(period.startsOn)}
               onFocus={() => setChosenStart(period.startsOn)}
               onPointerEnter={() => setChosenStart(period.startsOn)}
-              className="flex h-full flex-1 flex-col items-center justify-end gap-0.5 rounded-t aria-pressed:bg-paper/10"
+              className={`flex h-full flex-1 flex-col items-center justify-end gap-0.5 rounded-t aria-pressed:bg-paper/10 ${hideOnPhones(index)}`}
             >
               {period.toCollectEtb > 0 && (
                 <span
@@ -80,7 +84,10 @@ export function SalesChart({ by, periods }: SalesChartProps) {
 
       <div aria-hidden className="-mt-2 ml-14 flex h-5 text-[13px] text-muted">
         {periods.map(({ startsOn }, index) => (
-          <span key={startsOn} className="flex flex-1 justify-center">
+          <span
+            key={startsOn}
+            className={`flex flex-1 justify-center ${hideOnPhones(index)}`}
+          >
             {(periods.length - 1 - index) % dateEvery === 0 && (
               <span className="flex w-0 justify-center whitespace-nowrap">
                 {shortDate(startsOn, by)}
@@ -89,6 +96,12 @@ export function SalesChart({ by, periods }: SalesChartProps) {
           </span>
         ))}
       </div>
+      {periods.length > mostOnPhones && (
+        <p className="text-sm text-muted md:hidden">
+          The chart shows the newest {mostOnPhones}. The rest is under "All the
+          numbers".
+        </p>
+      )}
     </div>
   );
 }

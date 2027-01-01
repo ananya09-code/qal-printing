@@ -1,3 +1,4 @@
+import type { Words } from "../../lib/savedDesigns";
 import type { Placement } from "../../lib/placement";
 import type { CutOut } from "./removeBackground";
 import type { Picture } from "./readPicture";
@@ -10,11 +11,14 @@ export type Print = {
   // Set when its background is removed
   cutOut: CutOut | null;
   placement: Placement;
+  // Set when the picture is made of words
+  words?: Words;
 };
 
 // What undo and redo change
 export type DesignState = {
   color: Color;
+  // Empty until the customer picks one
   size: string;
   // The last picture of each side is on top.
   prints: Record<Side, Print[]>;

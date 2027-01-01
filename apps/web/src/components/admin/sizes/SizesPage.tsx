@@ -19,7 +19,10 @@ export function SizesPage() {
           whole shirt. Width is from left to right. Height is from top to
           bottom.
         </p>
-        <p>Leave both boxes empty for a size you have not measured yet.</p>
+        <p>
+          If a size is empty, customers can't order their own design in it.
+          Shirts from the shop still work.
+        </p>
       </div>
       <SizesForm savedAreas={savedAreas} />
     </>

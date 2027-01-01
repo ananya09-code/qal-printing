@@ -22,7 +22,7 @@ type PrintInstructionsProps = {
 };
 
 // How to print one picture. The cm come from the print area as it was when the
-// customer ordered, so changing the Sizes page never changes an order.
+// customer ordered, so changing the Print sizes page never changes an order.
 export function PrintInstructions(props: PrintInstructionsProps) {
   const { print, countOnSide } = props;
   const { areaWidthCm, areaHeightCm, widthPercent, rotationDegrees } = print;

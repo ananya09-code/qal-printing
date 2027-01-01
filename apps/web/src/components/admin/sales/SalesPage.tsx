@@ -1,5 +1,6 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { getRouteApi } from "@tanstack/react-router";
+import { getRouteApi, Link } from "@tanstack/react-router";
+import { ArrowRight } from "lucide-react";
 import { adminSalesQuery, type SalesPeriod } from "../../../lib/adminSales";
 import { formatPrice } from "../../../lib/formatPrice";
 import { AdminHeading } from "../AdminHeading";
@@ -48,16 +49,24 @@ export function SalesPage() {
             <CurrentSalesCard key={sales.period} sales={sales} />
           ))}
         </div>
-        <p>
-          {all.unpaidCount > 0 ? (
-            <>
-              <b>{formatPrice(all.toCollectEtb)} still to collect</b> from{" "}
-              {countOrders(all.unpaidCount)}, old and new.
-            </>
-          ) : (
-            <b>Every order is paid.</b>
-          )}
-        </p>
+        {all.unpaidCount > 0 ? (
+          <Link
+            to="/admin/orders"
+            search={{ status: "unpaid" }}
+            className="flex items-center justify-between gap-4 rounded-md border-2 border-gold p-4 hover:bg-charcoal"
+          >
+            <span>
+              <b className="block text-xl">
+                {formatPrice(all.toCollectEtb)} still to collect
+              </b>
+              From {countOrders(all.unpaidCount)}, old and new. See who has not
+              paid.
+            </span>
+            <ArrowRight aria-hidden="true" className="shrink-0" />
+          </Link>
+        ) : (
+          <b>Every order is paid.</b>
+        )}
       </section>
 
       <section aria-labelledby="over-time" className="space-y-5">

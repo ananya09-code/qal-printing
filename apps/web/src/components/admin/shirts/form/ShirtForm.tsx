@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";
 import {
@@ -9,21 +9,27 @@ import {
   type ShirtDetails,
   updateShirt,
 } from "../../../../lib/adminShirts";
-import { uploadPicture } from "../../../../lib/pictures";
 import { buttonStyles } from "../../../buttonStyles";
-import { TextField } from "../../../TextField";
+import { TextAreaField, TextField } from "../../../TextField";
+import { type PhotoChoice, savePhoto, startPhoto } from "../../PhotoField";
+import { useLeaveWarning } from "../../useLeaveWarning";
 import { CheckboxField } from "./CheckboxField";
 import { ChoiceChips } from "./ChoiceChips";
-import { PhotoField } from "./PhotoField";
+import { ShirtPhotoFields, type ShirtPhotos } from "./ShirtPhotoFields";
 import { ShirtPreview } from "./ShirtPreview";
 
 const newShirt: ShirtDetails = {
   name: "",
   description: "",
+  category: "",
   priceEtb: 0,
   colors: ["black"],
   sizes: allSizes,
+  soldOutSizes: [],
   photoId: null,
+  backPhotoId: null,
+  closePhotoId: null,
+  wornPhotoId: null,
   isVisible: true,
   isInStock: true,
 };
@@ -34,22 +40,41 @@ export function ShirtForm({ shirt, startPriceEtb = 0 }: ShirtFormProps) {
   const [details, setDetails] = useState<ShirtDetails>(
     shirt ?? { ...newShirt, priceEtb: startPriceEtb },
   );
-  const [newPhoto, setNewPhoto] = useState<{ file: File; url: string }>();
+  const [photos, setPhotos] = useState<ShirtPhotos>({
+    photoId: startPhoto(shirt?.photoId),
+    backPhotoId: startPhoto(shirt?.backPhotoId),
+    closePhotoId: startPhoto(shirt?.closePhotoId),
+    wornPhotoId: startPhoto(shirt?.wornPhotoId),
+  });
+  const [hasChanged, setHasChanged] = useState(false);
+  const { leaveDialog, allowLeave } = useLeaveWarning(hasChanged);
   const queryClient = useQueryClient();
   const navigate = useNavigate();
+  const categories = useCategories();
 
-  const change = (changes: Partial<ShirtDetails>) =>
+  const change = (changes: Partial<ShirtDetails>) => {
     setDetails({ ...details, ...changes });
+    setHasChanged(true);
+  };
+
+  function changePhoto(name: keyof ShirtPhotos, photo: PhotoChoice) {
+    setPhotos({ ...photos, [name]: photo });
+    setHasChanged(true);
+  }
 
   const saveMutation = useMutation({
     mutationFn: async () => {
-      const photoId = newPhoto
-        ? await uploadPicture(newPhoto.file)
-        : details.photoId;
-      const toSave = { ...details, photoId };
+      const toSave = {
+        ...details,
+        photoId: await savePhoto(photos.photoId),
+        backPhotoId: await savePhoto(photos.backPhotoId),
+        closePhotoId: await savePhoto(photos.closePhotoId),
+        wornPhotoId: await savePhoto(photos.wornPhotoId),
+      };
       await (shirt ? updateShirt(shirt.slug, toSave) : addShirt(toSave));
     },
     onSuccess: async () => {
+      allowLeave();
       await queryClient.invalidateQueries(adminShirtsQuery);
       await navigate({ to: "/admin/shirts" });
     },
@@ -72,8 +97,9 @@ export function ShirtForm({ shirt, startPriceEtb = 0 }: ShirtFormProps) {
           value={details.name}
           onChange={(event) => change({ name: event.target.value })}
         />
-        <TextField
+        <TextAreaField
           label="Description"
+          rows={4}
           value={details.description}
           onChange={(event) => change({ description: event.target.value })}
         />
@@ -86,6 +112,24 @@ export function ShirtForm({ shirt, startPriceEtb = 0 }: ShirtFormProps) {
             change({ priceEtb: Number(event.target.value.replace(/\D/g, "")) })
           }
         />
+        <div className="space-y-1.5">
+          <TextField
+            label="Category (optional)"
+            placeholder="Such as Music or Addis"
+            list="shirt-categories"
+            maxLength={30}
+            value={details.category}
+            onChange={(event) => change({ category: event.target.value })}
+          />
+          <datalist id="shirt-categories">
+            {categories.map((category) => (
+              <option key={category} value={category} />
+            ))}
+          </datalist>
+          <p className="text-sm text-muted">
+            The shop gets a button for each category.
+          </p>
+        </div>
         <ChoiceChips
           label="Colors"
           options={["black", "white"]}
@@ -93,7 +137,7 @@ export function ShirtForm({ shirt, startPriceEtb = 0 }: ShirtFormProps) {
           onChange={(colors) => change({ colors })}
         />
         <ChoiceChips
-          label="Sizes"
+          label="Sizes it comes in"
           options={allSizes}
           chosen={details.sizes}
           onChange={(sizes) => change({ sizes })}
@@ -101,7 +145,7 @@ export function ShirtForm({ shirt, startPriceEtb = 0 }: ShirtFormProps) {
         <div className="divide-y divide-line">
           <CheckboxField
             label="In stock"
-            hint="Turn this off when you run out."
+            hint="Turn this off when every size has run out. For one size, use the Shirts list."
             checked={details.isInStock}
             onChange={(isInStock) => change({ isInStock })}
           />
@@ -114,17 +158,11 @@ export function ShirtForm({ shirt, startPriceEtb = 0 }: ShirtFormProps) {
         </div>
       </div>
 
-      <div className="space-y-4.5">
-        <ShirtPreview details={details} newPhotoUrl={newPhoto?.url} />
-        <PhotoField
-          hasPhoto={Boolean(newPhoto || details.photoId)}
-          onChoose={(file) =>
-            setNewPhoto({ file, url: URL.createObjectURL(file) })
-          }
-          onRemove={() => {
-            setNewPhoto(undefined);
-            change({ photoId: null });
-          }}
+      <div className="space-y-6">
+        <ShirtPhotoFields photos={photos} onChange={changePhoto} />
+        <ShirtPreview
+          details={{ ...details, photoId: photos.photoId.id }}
+          newPhotoUrl={photos.photoId.url}
         />
         {saveMutation.isError && (
           <p role="alert" className="text-[15px] font-semibold text-error">
@@ -139,6 +177,14 @@ export function ShirtForm({ shirt, startPriceEtb = 0 }: ShirtFormProps) {
           {saveMutation.isPending ? "Saving…" : "Save shirt"}
         </button>
       </div>
+      {leaveDialog}
     </form>
   );
+}
+
+// The ones that other shirts have, so the owner doesn't write one in two ways
+function useCategories() {
+  const { data: shirts = [] } = useQuery(adminShirtsQuery);
+  const names = shirts.map((shirt) => shirt.category).filter(Boolean);
+  return [...new Set(names)].sort();
 }

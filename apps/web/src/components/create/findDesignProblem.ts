@@ -7,8 +7,9 @@ const sides: Side[] = ["front", "back"];
 export function findDesignProblem(design: Design) {
   const { look, areas, size, areAreasLoading } = design;
   const printed = sides.filter((side) => look.prints[side].length > 0);
-  if (printed.length === 0) return "Add a picture to order this shirt.";
+  if (printed.length === 0) return "Add a picture or words first.";
   if (areAreasLoading) return "Checking the print sizes…";
+  if (!size) return "Pick a size first.";
   const missing = printed.find((side) => !areas[side]);
   return missing
     ? `We can't print on the ${missing} of ${size} yet. Pick another size.`

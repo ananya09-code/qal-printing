@@ -2,18 +2,26 @@ import { createFileRoute } from "@tanstack/react-router";
 import { OrdersPage } from "../../components/admin/orders/OrdersPage";
 import {
   adminOrdersQuery,
-  type OrderStatus,
-  orderStatuses,
+  type OrderFilterName,
+  orderFilters,
 } from "../../lib/adminOrders";
 
 // The address keeps the filter and the open order, such as
 // ?status=printing&open=1003, so Back and refresh work.
-type OrdersSearch = { status?: OrderStatus; open?: number };
+type OrdersSearch = {
+  status?: OrderFilterName;
+  open?: number;
+  // What is in the search box
+  find?: string;
+};
+import { pageTitle } from "../../lib/pageTitle";
 
 export const Route = createFileRoute("/admin/orders")({
+  head: () => pageTitle("Orders"),
   validateSearch: (search): OrdersSearch => ({
-    status: orderStatuses.find((status) => status === search.status),
+    status: orderFilters.find((status) => status === search.status),
     open: Number(search.open) || undefined,
+    find: search.find ? String(search.find) : undefined,
   }),
   loader: ({ context }) => context.queryClient.fetchQuery(adminOrdersQuery),
   component: OrdersPage,

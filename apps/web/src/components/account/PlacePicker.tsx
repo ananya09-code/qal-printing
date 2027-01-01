@@ -1,5 +1,6 @@
 import { MapPin } from "lucide-react";
 import { useState } from "react";
+import { useT } from "../../lib/language";
 import {
   cityCenter,
   findPin,
@@ -23,6 +24,7 @@ type PlacePickerProps = {
 export function PlacePicker({ subCity, place, onChange }: PlacePickerProps) {
   const [isChanging, setIsChanging] = useState(false);
   const [isMapBroken, setIsMapBroken] = useState(false);
+  const t = useT();
   const pin = findPin(place);
   const isEmpty = !pin && !place.landmark;
 
@@ -30,8 +32,8 @@ export function PlacePicker({ subCity, place, onChange }: PlacePickerProps) {
     return (
       <div className="space-y-1">
         <TextField
-          label="Where should we deliver?"
-          placeholder="A church, school, hotel or café near you"
+          label={t("Where should we deliver?")}
+          placeholder={t("A church, school, hotel or café near you")}
           maxLength={200}
           required
           value={place.landmark ?? ""}
@@ -40,7 +42,7 @@ export function PlacePicker({ subCity, place, onChange }: PlacePickerProps) {
           }
         />
         <p className="text-sm text-muted">
-          The map did not load, so please type it.{" "}
+          {t("The map did not load, so please type it.")}{" "}
           <button
             type="button"
             onClick={() => {
@@ -49,7 +51,7 @@ export function PlacePicker({ subCity, place, onChange }: PlacePickerProps) {
             }}
             className={linkStyle}
           >
-            Try the map again
+            {t("Try the map again")}
           </button>
         </p>
         {pin && (
@@ -61,7 +63,7 @@ export function PlacePicker({ subCity, place, onChange }: PlacePickerProps) {
             }}
             className={linkStyle}
           >
-            Keep the saved place
+            {t("Keep the saved place")}
           </button>
         )}
       </div>
@@ -73,14 +75,14 @@ export function PlacePicker({ subCity, place, onChange }: PlacePickerProps) {
       <div className="flex items-center gap-3 rounded-md bg-charcoal px-4 py-2">
         <MapPin aria-hidden="true" className="size-5 shrink-0 text-gold" />
         <p role="status" className="min-w-0 flex-1 wrap-anywhere">
-          {pin ? "Place saved" : place.landmark}
+          {pin ? t("Place saved") : place.landmark}
         </p>
         <button
           type="button"
           onClick={() => setIsChanging(true)}
           className={linkStyle}
         >
-          {pin ? "Change" : "Use the map"}
+          {t(pin ? "Change" : "Use the map")}
         </button>
       </div>
     );
@@ -104,7 +106,7 @@ export function PlacePicker({ subCity, place, onChange }: PlacePickerProps) {
             onClick={() => setIsChanging(false)}
             className={linkStyle}
           >
-            Keep the saved place
+            {t("Keep the saved place")}
           </button>
         )}
       </div>

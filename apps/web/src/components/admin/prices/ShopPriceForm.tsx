@@ -1,10 +1,11 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { saveShopPrice } from "../../../lib/adminPrices";
+import { saveShopPrice, undoShopPrice } from "../../../lib/adminPrices";
 import { type AdminShirt, adminShirtsQuery } from "../../../lib/adminShirts";
 import { formatPrice } from "../../../lib/formatPrice";
 import { shopShirtsQuery } from "../../../lib/shirts";
+import { useAsk } from "../../useAsk";
 import { PriceField } from "./PriceField";
 import { PriceForm } from "./PriceForm";
 
@@ -14,52 +15,84 @@ export function ShopPriceForm({ shirts }: { shirts: AdminShirt[] }) {
   const lowest = Math.min(...prices);
   const highest = Math.max(...prices);
   const isSamePrice = lowest === highest;
+  const priceNow = isSamePrice
+    ? formatPrice(lowest)
+    : `${formatPrice(lowest)} to ${formatPrice(highest)}`;
 
   const [price, setPrice] = useState(isSamePrice ? String(lowest) : "");
+  const { ask, askDialog } = useAsk();
   const queryClient = useQueryClient();
 
-  const save = useMutation({
-    mutationFn: () => saveShopPrice(Number(price)),
+  async function refresh() {
+    await queryClient.invalidateQueries(adminShirtsQuery);
+    await queryClient.invalidateQueries(shopShirtsQuery);
+  }
+  const save = useMutation({ mutationFn: saveShopPrice, onSuccess: refresh });
+  const undo = useMutation({
+    mutationFn: undoShopPrice,
     onSuccess: async () => {
-      await queryClient.invalidateQueries(adminShirtsQuery);
-      await queryClient.invalidateQueries(shopShirtsQuery);
+      save.reset();
+      setPrice("");
+      await refresh();
     },
   });
 
-  function askFirst() {
-    const isSure =
-      isSamePrice ||
-      window.confirm(
-        `Your shirts have different prices now. Change all of them to ${formatPrice(Number(price))}?`,
-      );
-    if (isSure) save.mutate();
+  async function askFirst() {
+    const isSure = await ask({
+      title: `Change ${shirts.length} ${shirts.length === 1 ? "shirt" : "shirts"}?`,
+      text: (
+        <p className="text-lg">
+          From {priceNow} to <b>{formatPrice(Number(price))}</b>. Customers see
+          it within a minute.
+        </p>
+      ),
+      yes: "Change all",
+      no: "Go back",
+    });
+    if (!isSure) return;
+    undo.reset();
+    save.mutate(Number(price));
   }
 
   return (
-    <PriceForm
-      title="Shirts in the shop"
-      buttonText="Change all shirts"
-      save={save}
-      onSubmit={askFirst}
-    >
-      <p className="text-muted">
-        {isSamePrice
-          ? `Every shirt costs ${formatPrice(lowest)} now.`
-          : `Your shirts cost from ${formatPrice(lowest)} to ${formatPrice(highest)} now.`}{" "}
-        To change only one, open it on the{" "}
-        <Link to="/admin/shirts" className="font-semibold underline">
-          Shirts page
-        </Link>
-        .
-      </p>
-      <PriceField
-        label="New price for all shirts, ETB"
-        value={price}
-        onChange={(value) => {
-          setPrice(value);
-          save.reset();
-        }}
-      />
-    </PriceForm>
+    <>
+      <PriceForm
+        title="Shirts in the shop"
+        buttonText="Change all shirts"
+        hasChanged={price !== "" && !(isSamePrice && Number(price) === lowest)}
+        isSaving={save.isPending || undo.isPending}
+        error={save.error ?? undo.error}
+        doneText={
+          save.isSuccess
+            ? "All prices changed."
+            : undo.isSuccess
+              ? "The old prices are back."
+              : null
+        }
+        onUndo={save.data ? () => undo.mutate(save.data) : undefined}
+        onSubmit={askFirst}
+      >
+        <p>
+          {isSamePrice
+            ? `Every shirt costs ${priceNow} now.`
+            : `Your shirts cost ${priceNow} now.`}{" "}
+          To change only one, open it on the{" "}
+          <Link to="/admin/shirts" className="font-semibold underline">
+            Shirts page
+          </Link>
+          .
+        </p>
+        <PriceField
+          label="New price for all shirts, ETB"
+          value={price}
+          onChange={(value) => {
+            setPrice(value);
+            save.reset();
+            undo.reset();
+          }}
+        />
+      </PriceForm>
+      {askDialog}
+    </>
   );
 }

@@ -1,21 +1,31 @@
-import { shopContact } from "../../lib/shopContact";
+import { useT } from "../../lib/language";
+import { useShop } from "../../lib/shop";
 import { PhoneLink } from "../PhoneLink";
 
 export function ContactCard() {
-  const { phone, openingHours } = shopContact;
-  if (!phone && !openingHours) return null;
+  const shop = useShop();
+  const t = useT();
+  if (!shop?.phone && !shop?.openingHours && !shop?.telegramUrl) return null;
 
   return (
     <aside className="space-y-3 bg-gold px-6 py-6.5 text-ink">
       <h3 className="text-[28px] leading-tight font-black font-stretch-expanded tracking-[-0.03em] uppercase">
-        Talk to us
+        {t("Talk to us")}
       </h3>
-      {phone && (
+      {shop.phone && (
         <div className="text-xl font-bold">
-          <PhoneLink phone={phone} />
+          <PhoneLink phone={shop.phone} />
         </div>
       )}
-      {openingHours && <p>{openingHours}</p>}
+      {shop.telegramUrl && (
+        <a
+          href={shop.telegramUrl}
+          className="flex min-h-11 items-center font-bold underline"
+        >
+          {t("Write to us on Telegram")}
+        </a>
+      )}
+      {shop.openingHours && <p>{shop.openingHours}</p>}
     </aside>
   );
 }

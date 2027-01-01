@@ -1,21 +1,14 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
-import {
-  type PaymentPageData,
-  paymentQuery,
-  sendReceipt,
-} from "../../lib/payments";
+import { useT } from "../../lib/language";
+import { paymentQuery, sendReceipt } from "../../lib/payments";
 import { buttonStyles } from "../buttonStyles";
 import { TextField } from "../TextField";
-import { customerPaymentTexts, refusedPaymentText } from "./customerPaymentTexts";
+import { ExampleMessage } from "./ExampleMessage";
 
-type ReceiptFormProps = {
-  orderId: string;
-  payment: PaymentPageData["payment"];
-};
-
-export function ReceiptForm({ orderId, payment }: ReceiptFormProps) {
+export function ReceiptForm({ orderId }: { orderId: string }) {
   const queryClient = useQueryClient();
+  const t = useT();
   const [receipt, setReceipt] = useState("");
 
   const sendMutation = useMutation({
@@ -23,7 +16,8 @@ export function ReceiptForm({ orderId, payment }: ReceiptFormProps) {
     onSuccess: (page) => {
       queryClient.setQueryData(paymentQuery(orderId).queryKey, page);
       setReceipt("");
-      if (page.isPaid) window.scrollTo(0, 0);
+      // The answer is at the top.
+      window.scrollTo(0, 0);
     },
   });
 
@@ -34,19 +28,9 @@ export function ReceiptForm({ orderId, payment }: ReceiptFormProps) {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      {payment?.problem && !sendMutation.isPending && (
-        <div role="status" className="space-y-1 rounded-md bg-charcoal p-4">
-          <p className="font-bold">We got {payment.receiptNo}</p>
-          <p>
-            {payment.isRefused
-              ? refusedPaymentText
-              : customerPaymentTexts[payment.problem]}
-          </p>
-        </div>
-      )}
       <TextField
-        label="Transaction number or receipt link"
-        placeholder="From the Telebirr message"
+        label={t("Transaction number or receipt link")}
+        placeholder="ABV1CD2EF3"
         autoComplete="off"
         autoCapitalize="characters"
         maxLength={2000}
@@ -54,9 +38,10 @@ export function ReceiptForm({ orderId, payment }: ReceiptFormProps) {
         value={receipt}
         onChange={(event) => setReceipt(event.target.value)}
       />
+      <ExampleMessage />
       {sendMutation.isError && (
         <p role="alert" className="text-[15px] font-semibold text-error">
-          {sendMutation.error.message}
+          {t(sendMutation.error.message)}
         </p>
       )}
       <button
@@ -64,7 +49,7 @@ export function ReceiptForm({ orderId, payment }: ReceiptFormProps) {
         disabled={sendMutation.isPending}
         className={`${buttonStyles.gold} min-h-13 w-full px-6 text-lg disabled:opacity-45`}
       >
-        {sendMutation.isPending ? "Checking your payment…" : "I have paid"}
+        {t(sendMutation.isPending ? "Checking your payment…" : "I have paid")}
       </button>
     </form>
   );

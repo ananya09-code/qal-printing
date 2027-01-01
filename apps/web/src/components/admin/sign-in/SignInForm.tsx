@@ -3,6 +3,7 @@ import { getRouteApi, useRouter } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";
 import { adminQuery, signIn } from "../../../lib/admin";
 import { buttonStyles } from "../../buttonStyles";
+import { PasswordField } from "../../PasswordField";
 import { TextField } from "../../TextField";
 
 const route = getRouteApi("/admin-sign-in");
@@ -37,11 +38,9 @@ export function SignInForm() {
         value={email}
         onChange={(event) => setEmail(event.target.value)}
       />
-      <TextField
+      <PasswordField
         label="Password"
-        type="password"
         autoComplete="current-password"
-        required
         value={password}
         onChange={(event) => setPassword(event.target.value)}
       />
@@ -57,6 +56,10 @@ export function SignInForm() {
       >
         {signInMutation.isPending ? "Signing in…" : "Sign in"}
       </button>
+      <p className="text-[15px] text-muted">
+        <b className="text-paper">Forgot your password?</b> Ask the person who
+        built this site. They can make a new one in a minute.
+      </p>
     </form>
   );
 }

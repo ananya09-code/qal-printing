@@ -3,20 +3,24 @@ import {
   type AdminOrder,
   adminOrdersQuery,
   orderTotals,
-  type OrderStatus,
 } from "../../../lib/adminOrders";
 import { formatPrice } from "../../../lib/formatPrice";
 import { formatPlace } from "../../../lib/places";
 import { buttonStyles } from "../../buttonStyles";
 import { AdminHeading } from "../AdminHeading";
 import { MapButton } from "../MapButton";
+import { CallButton } from "../orders/CallButton";
+import { DeliveryFee } from "../orders/DeliveryFee";
+import { LastChange } from "../orders/LastChange";
+import { NextStepButton } from "../orders/NextStepButton";
+import { ToCollect } from "../orders/ToCollect";
+import { useOrderChange } from "../orders/useOrderChange";
 import { BigNumbers } from "./BigNumbers";
-import { CallButton } from "./CallButton";
-import { LastChange } from "./LastChange";
+import { MissedCalls } from "./MissedCalls";
 import { PaymentsToCheck } from "./PaymentsToCheck";
+import { SetupWarnings } from "./SetupWarnings";
 import { TodayList } from "./TodayList";
 import { TodayOrder } from "./TodayOrder";
-import { useTodayChange } from "./useTodayChange";
 
 const formatToday = (now: number) =>
   new Date(now).toLocaleDateString("en-GB", {
@@ -25,11 +29,12 @@ const formatToday = (now: number) =>
     month: "long",
   });
 
-// "2 × black L, 1 × white M"
-const listShirts = ({ items }: AdminOrder) =>
-  items
-    .map(({ quantity, color, size }) => `${quantity} × ${color} ${size}`)
-    .join(", ");
+// Who was never called comes first, oldest order on top. After that, who was
+// called longest ago.
+const sortCalls = (orders: AdminOrder[]) =>
+  orders.toSorted((a, b) =>
+    (a.lastCalledAt ?? "").localeCompare(b.lastCalledAt ?? ""),
+  );
 
 // What to do now, oldest orders first. It loads the orders again every minute
 // while it is on the screen.
@@ -40,21 +45,7 @@ export function TodayPage() {
     isRefetchError,
   } = useSuspenseQuery({ ...adminOrdersQuery, refetchInterval: 60_000 });
   const orders = data.toSorted((a, b) => a.orderNumber - b.orderNumber);
-  const change = useTodayChange();
-
-  const moveButton = (
-    order: AdminOrder,
-    status: OrderStatus,
-    label: string,
-  ) => (
-    <button
-      type="button"
-      onClick={() => change.mutate({ order, change: { status } })}
-      className={`${buttonStyles.gold} min-h-11 px-4 text-[15px]`}
-    >
-      {label}
-    </button>
-  );
+  const change = useOrderChange();
 
   return (
     <>
@@ -66,6 +57,7 @@ export function TodayPage() {
         </p>
       )}
       <BigNumbers orders={orders} />
+      <SetupWarnings />
 
       <fieldset disabled={change.isPending} className="space-y-9">
         <legend className="sr-only">Orders to work on</legend>
@@ -83,7 +75,7 @@ export function TodayPage() {
             title="Call these people first"
             status="placed"
             emptyText="Nobody to call. New orders show here by themselves."
-            orders={orders}
+            orders={sortCalls(orders)}
           >
             {(order) => (
               <TodayOrder
@@ -93,15 +85,25 @@ export function TodayPage() {
                 buttons={
                   <>
                     <CallButton order={order} />
-                    {moveButton(order, "printing", "Confirmed")}
+                    <button
+                      type="button"
+                      onClick={() =>
+                        change.mutate({ order, change: { isCallMissed: true } })
+                      }
+                      className={`${buttonStyles.outline} min-h-11 px-4 text-[15px]`}
+                    >
+                      No answer
+                    </button>
+                    <NextStepButton order={order} change={change} />
                   </>
                 }
               >
+                <MissedCalls order={order} />
                 <p>
-                  {listShirts(order)},{" "}
-                  {formatPrice(orderTotals(order).priceEtb)}
+                  {formatPlace(order)}. Shirts:{" "}
+                  <b>{formatPrice(orderTotals(order).priceEtb)}</b>
                 </p>
-                <p>{formatPlace(order)}</p>
+                <DeliveryFee order={order} change={change} />
                 {order.note && <p>Note: {order.note}</p>}
               </TodayOrder>
             )}
@@ -119,9 +121,8 @@ export function TodayPage() {
                   key={order.id}
                   order={order}
                   now={now}
-                  buttons={moveButton(order, "ready", "Printed")}
+                  buttons={<NextStepButton order={order} change={change} />}
                 >
-                  <p>{listShirts(order)}</p>
                   {order.note && <p>Note: {order.note}</p>}
                 </TodayOrder>
               )}
@@ -142,17 +143,13 @@ export function TodayPage() {
                     <>
                       <CallButton order={order} />
                       <MapButton place={order} />
-                      {moveButton(order, "delivered", "Delivered")}
+                      <NextStepButton order={order} change={change} />
                     </>
                   }
                 >
                   <p>{formatPlace(order)}</p>
                   {order.note && <p>Note: {order.note}</p>}
-                  <p className={order.isPaid ? "text-gold" : "font-semibold"}>
-                    {order.isPaid
-                      ? "Paid"
-                      : `Not paid yet: ${formatPrice(orderTotals(order).priceEtb)}, without delivery`}
-                  </p>
+                  <ToCollect order={order} />
                 </TodayOrder>
               )}
             </TodayList>

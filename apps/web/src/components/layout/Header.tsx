@@ -2,6 +2,8 @@ import { Link } from "@tanstack/react-router";
 import { Menu, X } from "lucide-react";
 import { useState } from "react";
 import { countShirts, useCart } from "../../lib/cart";
+import { useT } from "../../lib/language";
+import { LanguageSwitch } from "../language/LanguageSwitch";
 import { AccountDropdown } from "./AccountDropdown";
 import { AccountLinks } from "./AccountLinks";
 import { Logo } from "./Logo";
@@ -31,6 +33,7 @@ function BagIcon() {
 export function Header() {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
+  const t = useT();
   const cartCount = countShirts(useCart());
 
   return (
@@ -38,7 +41,7 @@ export function Header() {
       className={`bg-ink text-paper ${open ? "max-md:border-b max-md:border-white/15" : ""}`}
     >
       <div className="page-width flex h-16 items-center gap-5 md:h-19">
-        <Link to="/" aria-label="Qal, home" onClick={close}>
+        <Link to="/" aria-label={t("Qal, home")} onClick={close}>
           <Logo />
         </Link>
 
@@ -50,7 +53,7 @@ export function Header() {
               className: "shadow-[inset_0_-3px_0_var(--color-gold)]",
             }}
           >
-            Shop
+            {t("Shop")}
           </Link>
           <Link
             to="/create"
@@ -59,7 +62,7 @@ export function Header() {
               className: "shadow-[inset_0_-3px_0_var(--color-gold)]",
             }}
           >
-            Create
+            {t("Create")}
           </Link>
           <Link
             to="/about"
@@ -68,16 +71,17 @@ export function Header() {
               className: "shadow-[inset_0_-3px_0_var(--color-gold)]",
             }}
           >
-            About
+            {t("About")}
           </Link>
         </nav>
 
         <div className="ml-auto flex items-center gap-4.5">
+          <LanguageSwitch />
           <AccountDropdown />
           <Link
             to="/cart"
             onClick={close}
-            aria-label={`Cart, ${cartCount} ${cartCount === 1 ? "shirt" : "shirts"}`}
+            aria-label={t("Cart, {count} shirts", { count: cartCount })}
             className={`${linkStyle} gap-1.5`}
           >
             <BagIcon />
@@ -86,7 +90,7 @@ export function Header() {
           <button
             type="button"
             className="-mr-2.5 flex size-11 cursor-pointer items-center justify-center md:hidden"
-            aria-label={open ? "Close menu" : "Menu"}
+            aria-label={t(open ? "Close menu" : "Menu")}
             aria-expanded={open}
             onClick={() => setOpen(!open)}
           >
@@ -98,16 +102,16 @@ export function Header() {
       {open && (
         <nav aria-label="Menu" className="px-5 pt-1 pb-5 md:hidden">
           <Link to="/shirts" className={menuStyle} onClick={close}>
-            Shop
+            {t("Shop")}
           </Link>
           <Link to="/create" className={menuStyle} onClick={close}>
-            Create
+            {t("Create")}
           </Link>
           <Link to="/about" className={menuStyle} onClick={close}>
-            About
+            {t("About")}
           </Link>
           <div className="mt-3 border-t border-line pt-3">
-            <p className="text-sm font-semibold text-muted">Account</p>
+            <p className="text-sm font-semibold text-muted">{t("Account")}</p>
             <AccountLinks className={menuStyle} onClick={close} />
           </div>
         </nav>

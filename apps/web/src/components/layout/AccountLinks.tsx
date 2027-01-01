@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { accountQuery } from "../../lib/account";
+import { useT } from "../../lib/language";
 import { SignOutButton } from "../account/SignOutButton";
 
 type AccountLinksProps = { className: string; onClick: () => void };
@@ -8,16 +9,17 @@ type AccountLinksProps = { className: string; onClick: () => void };
 // The same links for the dropdown on computers and the menu on phones.
 export function AccountLinks({ className, onClick }: AccountLinksProps) {
   const { data: account } = useQuery(accountQuery);
+  const t = useT();
   const link = { className, onClick };
 
   if (!account) {
     return (
       <>
         <Link to="/sign-in" {...link}>
-          Sign in
+          {t("Sign in")}
         </Link>
         <Link to="/sign-up" {...link}>
-          Sign up
+          {t("Sign up")}
         </Link>
       </>
     );
@@ -25,10 +27,10 @@ export function AccountLinks({ className, onClick }: AccountLinksProps) {
   return (
     <>
       <Link to="/account" {...link}>
-        My orders
+        {t("My orders")}
       </Link>
       <Link to="/account/details" {...link}>
-        My details
+        {t("My details")}
       </Link>
       <SignOutButton
         className={`${className} w-full text-left`}

@@ -9,6 +9,7 @@ import { formatPrice } from "../../../lib/formatPrice";
 import { formatOrderNumber } from "../../../lib/orders";
 import { OrderDetails } from "./OrderDetails";
 import { OrderTags } from "./OrderTags";
+import type { OrderChanger } from "./useOrderChange";
 
 const formatDay = (date: string) =>
   new Date(date).toLocaleDateString("en-GB", {
@@ -17,8 +18,13 @@ const formatDay = (date: string) =>
   });
 
 // One line to scan. Clicking it opens the whole order underneath.
-export function OrderRow(props: { order: AdminOrder; isOpen: boolean }) {
-  const { order, isOpen } = props;
+type OrderRowProps = {
+  order: AdminOrder;
+  isOpen: boolean;
+  change: OrderChanger;
+};
+
+export function OrderRow({ order, isOpen, change }: OrderRowProps) {
   const { shirtCount, priceEtb } = orderTotals(order);
   const [firstItem] = order.items;
 
@@ -30,8 +36,9 @@ export function OrderRow(props: { order: AdminOrder; isOpen: boolean }) {
     >
       <Link
         to="/admin/orders"
-        search={({ status }) => ({
+        search={({ status, find }) => ({
           status,
+          find,
           open: isOpen ? undefined : order.orderNumber,
         })}
         resetScroll={false}
@@ -69,7 +76,7 @@ export function OrderRow(props: { order: AdminOrder; isOpen: boolean }) {
           className={`size-5 transition-transform max-md:col-start-3 max-md:row-start-1 ${isOpen ? "rotate-180" : ""}`}
         />
       </Link>
-      {isOpen && <OrderDetails order={order} />}
+      {isOpen && <OrderDetails order={order} change={change} />}
     </li>
   );
 }

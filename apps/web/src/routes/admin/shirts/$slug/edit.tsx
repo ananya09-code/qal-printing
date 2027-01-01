@@ -2,8 +2,10 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { ShirtFormPage } from "../../../../components/admin/shirts/form/ShirtFormPage";
 import { adminShirtsQuery } from "../../../../lib/adminShirts";
+import { pageTitle } from "../../../../lib/pageTitle";
 
 export const Route = createFileRoute("/admin/shirts/$slug/edit")({
+  head: () => pageTitle("Edit a shirt"),
   loader: ({ context }) => context.queryClient.fetchQuery(adminShirtsQuery),
   component: EditShirt,
 });

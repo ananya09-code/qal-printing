@@ -56,7 +56,7 @@ export function StoryDetails(props: StoryDetailsProps) {
           params={{ slug: story.shirt.slug }}
           className={`${buttonStyles.ink} ${buttonSize}`}
         >
-          Use this print
+          See this shirt
         </Link>
         <Link
           to="/create"
