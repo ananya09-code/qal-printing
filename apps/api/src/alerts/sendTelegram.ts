@@ -53,7 +53,7 @@ export async function sendTelegram(
     const url = `https://${siteDomain}${button.path}`;
     buttons.push([{ text: button.text, url }]);
   }
-  if (mapUrl) buttons.push([{ text: "Open the map", url: mapUrl }]);
+  if (mapUrl) buttons.push([{ text: "Open in Google Maps", url: mapUrl }]);
   const message = {
     chat_id: env.TELEGRAM_CHAT_ID,
     text: isLiveSite

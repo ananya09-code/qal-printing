@@ -70,7 +70,7 @@ get it**. The files show names and accounts, so they stay private in R2 under
 ## Telegram alerts
 
 The owner gets a Telegram message for each new order and each payment, with a
-button that opens the order. New orders with a pin also get one that opens the map. To set it up:
+button that opens the order. New orders with a pin also get one that opens it in Google Maps. To set it up:
 
 1. In Telegram, open **@BotFather**, send `/newbot` and follow the steps. It gives
    you the token. Save it as `TELEGRAM_BOT_TOKEN`. Keep it secret.

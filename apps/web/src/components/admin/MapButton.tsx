@@ -15,7 +15,7 @@ export function MapButton({ place }: { place: Place }) {
       className={`${buttonStyles.outline} min-h-11 gap-2 px-3.5 text-[15px] whitespace-nowrap`}
     >
       <MapPin aria-hidden="true" className="size-4" />
-      Open the map
+      Open in Google Maps
     </a>
   );
 }
