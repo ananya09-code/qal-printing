@@ -14,7 +14,7 @@ export const shirtRoutes = new Hono()
       .select()
       .from(shirts)
       .where(eq(shirts.isVisible, true))
-      .orderBy(asc(shirts.createdAt));
+      .orderBy(asc(shirts.sortOrder), asc(shirts.createdAt));
     return c.json(rows, 200, cacheOneMinute);
   })
   .get("/:slug", async (c) => {

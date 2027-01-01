@@ -4,6 +4,7 @@ import {
   check,
   doublePrecision,
   integer,
+  jsonb,
   pgEnum,
   pgTable,
   primaryKey,
@@ -65,6 +66,19 @@ export const shirts = pgTable("shirts", {
   sizes: text().array().notNull(),
   // The photo customers see in the shop
   photoId: uuid("photo_id").references(() => pictures.id),
+  // More photos for the shirt's own page. Each one can be empty.
+  backPhotoId: uuid("back_photo_id").references(() => pictures.id),
+  closePhotoId: uuid("close_photo_id").references(() => pictures.id),
+  wornPhotoId: uuid("worn_photo_id").references(() => pictures.id),
+  // Such as "Music". The shop has a filter for each one. Empty for none.
+  category: text().notNull().default(""),
+  // Sizes the shirt comes in, but that have run out
+  soldOutSizes: text("sold_out_sizes")
+    .array()
+    .notNull()
+    .default(sql`'{}'`),
+  // The shop shows the lowest number first.
+  sortOrder: integer("sort_order").notNull().default(0),
   isVisible: boolean("is_visible").notNull().default(true),
   isInStock: boolean("is_in_stock").notNull().default(true),
   createdAt,
@@ -85,6 +99,57 @@ export const prices = pgTable(
     check("prices_has_one_row", sql`${table.id} = 1`),
     check("design_price_is_positive", sql`${table.designPriceEtb} > 0`),
     check("second_side_is_not_negative", sql`${table.secondSideEtb} >= 0`),
+  ],
+);
+
+export type ShirtMeasures = { chestCm: number; lengthCm: number };
+export const howItWorksSteps = ["make", "order", "print", "wear"] as const;
+export type HowItWorksStep = (typeof howItWorksSteps)[number];
+
+// Facts about the shop that only the owner knows. Always one row, added by its
+// migration. The owner fills them in on /admin/settings. The site leaves out
+// what is still empty, so it never says something that isn't true.
+export const shopSettings = pgTable(
+  "shop_settings",
+  {
+    id: integer().primaryKey().default(1),
+    phone: text(),
+    openingHours: text("opening_hours"),
+    telegramUrl: text("telegram_url"),
+    instagramUrl: text("instagram_url"),
+    tiktokUrl: text("tiktok_url"),
+    // How many days an order takes, from the order to the door
+    readyDays: integer("ready_days"),
+    // Such as "The person in the photos is 1.75 m and wears L."
+    modelNote: text("model_note"),
+    // The answers in Help
+    exchangeRule: text("exchange_rule"),
+    badPrintRule: text("bad_print_rule"),
+    refundRule: text("refund_rule"),
+    // The size of the shirt itself, for the sizes that are measured
+    sizeChart: jsonb("size_chart")
+      .$type<Partial<Record<string, ShirtMeasures>>>()
+      .notNull()
+      .default({}),
+    // Real photos for How it works. Each one is the id of a picture.
+    stepPhotos: jsonb("step_photos")
+      .$type<Partial<Record<HowItWorksStep, string>>>()
+      .notNull()
+      .default({}),
+  },
+  (table) => [check("shop_settings_has_one_row", sql`${table.id} = 1`)],
+);
+
+// What delivery costs in each sub-city. One that is missing has no price yet.
+export const deliveryPrices = pgTable(
+  "delivery_prices",
+  {
+    subCity: text("sub_city").primaryKey(),
+    // Whole Ethiopian birr. 0 means free.
+    priceEtb: integer("price_etb").notNull(),
+  },
+  (table) => [
+    check("delivery_price_is_not_negative", sql`${table.priceEtb} >= 0`),
   ],
 );
 
@@ -154,11 +219,19 @@ export const orders = pgTable("orders", {
   landmark: text(),
   ...pin,
   note: text(),
-  // Empty until the owner agrees it with the customer by phone
+  // The price for the sub-city when the order was placed. The owner can change
+  // it on the phone. Empty when there was no price for that place.
   deliveryFeeEtb: integer("delivery_fee_etb"),
   // How many times the customer sent a transaction number. We only ask links.et
   // about the first ones, because each check may cost money.
   paymentChecks: integer("payment_checks").notNull().default(0),
+  // How often the owner called and nobody answered
+  missedCalls: integer("missed_calls").notNull().default(0),
+  lastCalledAt: timestamp("last_called_at", { withTimezone: true }),
+  // When the order reached each step. Empty for older orders.
+  printingAt: timestamp("printing_at", { withTimezone: true }),
+  readyAt: timestamp("ready_at", { withTimezone: true }),
+  deliveredAt: timestamp("delivered_at", { withTimezone: true }),
   createdAt,
 });
 
@@ -174,7 +247,9 @@ export type PaymentProblem =
   | "too_much"
   // Paid before the order was made, or the date can't be read
   | "wrong_date"
-  | "already_used";
+  | "already_used"
+  // The customer only sent a picture, and no transaction number
+  | "only_picture";
 
 // The Telebirr payment a customer says they made, one for each order. Sending
 // another number replaces it, until the order is paid.
@@ -184,7 +259,7 @@ export const payments = pgTable(
     orderId: uuid("order_id")
       .primaryKey()
       .references(() => orders.id, { onDelete: "cascade" }),
-    // Such as "ABV1CD2EF3"
+    // Such as "ABV1CD2EF3". Empty text when they only sent a picture.
     receiptNo: text("receipt_no").notNull(),
     // links.et confirmed it, and it pays for this order
     isConfirmed: boolean("is_confirmed").notNull(),

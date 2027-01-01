@@ -9,6 +9,7 @@ import { adminPriceRoutes } from "./prices.ts";
 import { adminPrintAreaRoutes } from "./printAreas.ts";
 import { adminSalesRoutes } from "./sales.ts";
 import { adminShirtRoutes } from "./shirts.ts";
+import { adminShopRoutes } from "./shop.ts";
 import { signInRoutes } from "./signIn.ts";
 
 // Everything below requireAdmin needs a signed-in admin.
@@ -24,4 +25,5 @@ export const adminRoutes = new Hono()
   .route("/customers", adminCustomerRoutes)
   .route("/prices", adminPriceRoutes)
   .route("/sales", adminSalesRoutes)
-  .route("/alerts", adminAlertRoutes);
+  .route("/alerts", adminAlertRoutes)
+  .route("/shop", adminShopRoutes);

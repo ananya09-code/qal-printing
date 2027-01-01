@@ -1,13 +1,14 @@
-import { desc, eq, inArray } from "drizzle-orm";
+import { and, desc, eq, inArray, isNotNull } from "drizzle-orm";
 import { db } from "../../db/client.ts";
-import { orderItems, orders, shirts } from "../../db/schema.ts";
+import { orderItems, orders, payments, shirts } from "../../db/schema.ts";
 
 const mostOrders = 50;
 
 // The orders with this phone number, newest first.
 // Nobody proves that a number is theirs, so pick each field by hand. Never add the
-// name, address, pin, note, payment or uploaded pictures. The order's id stays out
-// too, because it opens the payment page.
+// name, address, pin, note, payment or uploaded pictures. Only say that we are
+// looking at a payment, never which one. The order's id stays out too, because it
+// opens the payment page.
 export async function readCustomerOrders(phone: string) {
   const orderRows = await db
     .select()
@@ -38,6 +39,21 @@ export async function readCustomerOrders(phone: string) {
     );
   const shopPhotoIds = shopPhotos.map((row) => row.photoId);
 
+  const checking = await db
+    .select({ orderId: payments.orderId })
+    .from(payments)
+    .where(
+      and(
+        isNotNull(payments.problem),
+        eq(payments.isRefused, false),
+        inArray(
+          payments.orderId,
+          orderRows.map((order) => order.id),
+        ),
+      ),
+    );
+  const checkingIds = checking.map((row) => row.orderId);
+
   return orderRows.map((order) => {
     const items = itemRows.filter((item) => item.orderId === order.id);
     return {
@@ -45,6 +61,11 @@ export async function readCustomerOrders(phone: string) {
       createdAt: order.createdAt,
       status: order.status,
       isPaid: order.isPaid,
+      isPaymentChecked: !order.isPaid && checkingIds.includes(order.id),
+      printingAt: order.printingAt,
+      readyAt: order.readyAt,
+      deliveredAt: order.deliveredAt,
+      deliveryFeeEtb: order.deliveryFeeEtb,
       // Without delivery
       totalEtb: items.reduce(
         (sum, item) => sum + item.quantity * item.unitPriceEtb,

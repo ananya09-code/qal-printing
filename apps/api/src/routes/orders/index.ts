@@ -1,9 +1,10 @@
 import { randomUUID } from "node:crypto";
+import { eq } from "drizzle-orm";
 import { Hono } from "hono";
 import { alertNewOrder } from "../../alerts/alertOwner.ts";
 import { requireCustomer } from "../../auth/requireCustomer.ts";
 import { db } from "../../db/client.ts";
-import { orderItems, orders } from "../../db/schema.ts";
+import { deliveryPrices, orderItems, orders } from "../../db/schema.ts";
 import { createUploadLink } from "../../storage.ts";
 import { checkCart } from "./checkCart.ts";
 import { checkUpload } from "./checkUpload.ts";
@@ -54,10 +55,17 @@ export const orderRoutes = new Hono()
       return c.json({ error }, 400);
     }
 
+    // Saved with the order, so a later change never changes what they agreed to.
+    const [delivery] = await db
+      .select({ priceEtb: deliveryPrices.priceEtb })
+      .from(deliveryPrices)
+      .where(eq(deliveryPrices.subCity, contact.subCity));
+    const deliveryFeeEtb = delivery?.priceEtb ?? null;
+
     const sentOrder = await db.transaction(async (tx) => {
       const [order] = await tx
         .insert(orders)
-        .values({ customerName: name, ...contact, note })
+        .values({ customerName: name, ...contact, note, deliveryFeeEtb })
         .returning();
       if (!order) throw new Error("The order was not saved");
 

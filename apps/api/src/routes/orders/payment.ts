@@ -79,6 +79,7 @@ async function readPaymentPage(orderId: string) {
       (sum, item) => sum + item.quantity * item.unitPriceEtb,
       0,
     ),
+    deliveryFeeEtb: order.deliveryFeeEtb,
     isPaid: order.isPaid,
     isCancelled: order.status === "cancelled",
     // Null until the owner's account is set up
@@ -86,7 +87,7 @@ async function readPaymentPage(orderId: string) {
     payment: payment ?? null,
     pictureCount,
     canAddPicture:
-      Boolean(payment?.problem) &&
+      payTo !== null &&
       !order.isPaid &&
       order.status !== "cancelled" &&
       pictureCount < maxPaymentPictures,
@@ -139,7 +140,8 @@ export const paymentRoutes = new Hono()
     if (!updated) return c.json({ error: "Order not found." }, 404);
     return c.json(updated, 200);
   })
-  // The check failed, so the customer adds a screenshot or receipt for the owner.
+  // The check failed or the customer can't find the number, so they add a
+  // screenshot or receipt for the owner.
   // Step 1: the browser asks where to send it.
   .post(
     "/:id{[0-9a-f-]{36}}/payment/pictures",

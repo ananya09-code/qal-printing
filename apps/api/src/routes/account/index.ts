@@ -19,7 +19,7 @@ import { db } from "../../db/client.ts";
 import { customers } from "../../db/schema.ts";
 import { checkDetails } from "./checkDetails.ts";
 import { checkSignIn } from "./checkSignIn.ts";
-import { checkSignUp } from "./checkSignUp.ts";
+import { checkNewPassword, checkSignUp } from "./checkSignUp.ts";
 import { readCustomerOrders } from "./readCustomerOrders.ts";
 
 // What the browser may know about the customer who is signed in
@@ -99,6 +99,34 @@ export const accountRoutes = new Hono()
   .get("/orders", async (c) =>
     c.json(await readCustomerOrders(c.get("customer").phone), 200),
   )
+  .put("/password", checkNewPassword, async (c) => {
+    const { id, phone } = c.get("customer");
+    const { oldPassword, password } = c.req.valid("json");
+    if (!(await countTry(c, phone))) {
+      return c.json({ error: tooManyTries }, 429);
+    }
+
+    const [saved] = await db
+      .select({ passwordHash: customers.passwordHash })
+      .from(customers)
+      .where(eq(customers.id, id));
+    if (
+      !saved?.passwordHash ||
+      !(await isPasswordCorrect(oldPassword, saved.passwordHash))
+    ) {
+      return c.json({ error: "Your old password is wrong." }, 400);
+    }
+
+    await forgetTries(phone);
+    await db
+      .update(customers)
+      .set({ passwordHash: await hashPassword(password) })
+      .where(eq(customers.id, id));
+    // Signs out every other browser.
+    await deleteCustomerSessions(id);
+    saveCustomerCookie(c, await createCustomerSession(id));
+    return c.json({ ok: true }, 200);
+  })
   // For the next orders. Old orders keep the address they were sent with.
   .put("/details", checkDetails, async (c) => {
     const customer = c.get("customer");

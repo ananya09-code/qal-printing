@@ -105,4 +105,9 @@ export const sharedDetails = {
   sizes: ["S", "M", "L", "XL", "XXL"],
   isInStock: true,
   isVisible: true,
+  soldOutSizes: [],
+  category: "",
+  backPhotoId: null,
+  closePhotoId: null,
+  wornPhotoId: null,
 };
