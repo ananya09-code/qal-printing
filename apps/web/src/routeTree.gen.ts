@@ -16,6 +16,7 @@ import { Route as AdminRouteRouteImport } from './routes/admin/route'
 import { Route as AdminSignInRouteImport } from './routes/admin-sign-in'
 import { Route as CartRouteImport } from './routes/cart'
 import { Route as CreateRouteImport } from './routes/create'
+import { Route as PrivacyAndTermsRouteImport } from './routes/privacy-and-terms'
 import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as SignUpRouteImport } from './routes/sign-up'
 import { Route as SizeGuideRouteImport } from './routes/size-guide'
@@ -68,6 +69,11 @@ const CartRoute = CartRouteImport.update({
 const CreateRoute = CreateRouteImport.update({
   id: '/create',
   path: '/create',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyAndTermsRoute = PrivacyAndTermsRouteImport.update({
+  id: '/privacy-and-terms',
+  path: '/privacy-and-terms',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SignInRoute = SignInRouteImport.update({
@@ -169,6 +175,7 @@ export interface FileRoutesByFullPath {
   '/admin-sign-in': typeof AdminSignInRoute
   '/cart': typeof CartRoute
   '/create': typeof CreateRoute
+  '/privacy-and-terms': typeof PrivacyAndTermsRoute
   '/sign-in': typeof SignInRoute
   '/sign-up': typeof SignUpRoute
   '/size-guide': typeof SizeGuideRoute
@@ -194,6 +201,7 @@ export interface FileRoutesByTo {
   '/admin-sign-in': typeof AdminSignInRoute
   '/cart': typeof CartRoute
   '/create': typeof CreateRoute
+  '/privacy-and-terms': typeof PrivacyAndTermsRoute
   '/sign-in': typeof SignInRoute
   '/sign-up': typeof SignUpRoute
   '/size-guide': typeof SizeGuideRoute
@@ -222,6 +230,7 @@ export interface FileRoutesById {
   '/admin-sign-in': typeof AdminSignInRoute
   '/cart': typeof CartRoute
   '/create': typeof CreateRoute
+  '/privacy-and-terms': typeof PrivacyAndTermsRoute
   '/sign-in': typeof SignInRoute
   '/sign-up': typeof SignUpRoute
   '/size-guide': typeof SizeGuideRoute
@@ -251,6 +260,7 @@ export interface FileRouteTypes {
     | '/admin-sign-in'
     | '/cart'
     | '/create'
+    | '/privacy-and-terms'
     | '/sign-in'
     | '/sign-up'
     | '/size-guide'
@@ -276,6 +286,7 @@ export interface FileRouteTypes {
     | '/admin-sign-in'
     | '/cart'
     | '/create'
+    | '/privacy-and-terms'
     | '/sign-in'
     | '/sign-up'
     | '/size-guide'
@@ -303,6 +314,7 @@ export interface FileRouteTypes {
     | '/admin-sign-in'
     | '/cart'
     | '/create'
+    | '/privacy-and-terms'
     | '/sign-in'
     | '/sign-up'
     | '/size-guide'
@@ -331,6 +343,7 @@ export interface RootRouteChildren {
   AdminSignInRoute: typeof AdminSignInRoute
   CartRoute: typeof CartRoute
   CreateRoute: typeof CreateRoute
+  PrivacyAndTermsRoute: typeof PrivacyAndTermsRoute
   SignInRoute: typeof SignInRoute
   SignUpRoute: typeof SignUpRoute
   SizeGuideRoute: typeof SizeGuideRoute
@@ -388,6 +401,13 @@ declare module '@tanstack/react-router' {
       path: '/create'
       fullPath: '/create'
       preLoaderRoute: typeof CreateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy-and-terms': {
+      id: '/privacy-and-terms'
+      path: '/privacy-and-terms'
+      fullPath: '/privacy-and-terms'
+      preLoaderRoute: typeof PrivacyAndTermsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sign-in': {
@@ -571,6 +591,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminSignInRoute: AdminSignInRoute,
   CartRoute: CartRoute,
   CreateRoute: CreateRoute,
+  PrivacyAndTermsRoute: PrivacyAndTermsRoute,
   SignInRoute: SignInRoute,
   SignUpRoute: SignUpRoute,
   SizeGuideRoute: SizeGuideRoute,

@@ -122,6 +122,15 @@ the page shows a new password to read to them on the phone. They can change it
 under My details. That page also shows how many
 customers are in each age group.
 
+## Privacy and terms
+
+`/privacy-and-terms` tells customers what the site saves, why, and which services
+get it. **Change it whenever that changes**, for example with a new field, a new
+service, or something new in the Telegram messages, and change `lastChanged` in
+`apps/web/src/components/privacy/PrivacyPage.tsx`. The Amharic is in
+`apps/web/src/lib/amharic/privacy.ts`. The rules for exchange, bad prints and
+money back come from Settings.
+
 ## Two languages
 
 Every page is in English and in Amharic, for the customers and for the owner. The
@@ -129,6 +138,7 @@ Amharic is in `apps/web/src/lib/amharic`, with the English sentence as the key:
 
 - `customer.ts` is for the customers' pages, and `owner.ts` for the owner's.
 - `server.ts` is for what the API answers, which is always in English.
+- `privacy.ts` is for the privacy and terms page.
 - `shirts.ts` is for the shirts that `prints.ts` adds.
 
 If you change an English sentence inside `t("...")`, change its key too. Without a
