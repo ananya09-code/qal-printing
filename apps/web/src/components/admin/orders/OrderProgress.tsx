@@ -1,13 +1,20 @@
 import {
   type AdminOrder,
+  findBalance,
+  isOpenPayment,
+  markPaid,
+  markUnpaid,
   type OrderChange,
   type OrderStatus,
   orderStatuses,
+  refusePayments,
+  reopenPayments,
 } from "../../../lib/adminOrders";
 import { useFormatOrderNumber } from "../../../lib/orders";
 import { buttonStyles } from "../../buttonStyles";
 import { ChoiceButtons } from "../../create/ChoiceButtons";
 import { useAsk } from "../../useAsk";
+import { MoneyButton } from "./MoneyButton";
 import { NextStepButton } from "./NextStepButton";
 import type { OrderChanger } from "./useOrderChange";
 import { useT } from "../../../lib/language";
@@ -22,6 +29,10 @@ export function OrderProgress({ order, change }: OrderProgressProps) {
   const formatOrderNumber = useFormatOrderNumber();
   const t = useT();
   const { ask, askDialog } = useAsk();
+  const hasOpen = order.payments.some(isOpenPayment);
+  const hasRefused = order.payments.some((payment) => payment.isRefused);
+  // After a change, a paid order can have money missing, or too much.
+  const isExactlyPaid = order.isPaid && findBalance(order).tooMuchEtb === 0;
   const orderNumber = formatOrderNumber(order.orderNumber);
   const send = (changes: OrderChange) =>
     change.mutate({ order, change: changes });
@@ -49,22 +60,27 @@ export function OrderProgress({ order, change }: OrderProgressProps) {
         <NextStepButton order={order} change={change} />
         <button
           type="button"
-          onClick={() => send({ isPaid: !order.isPaid })}
+          onClick={() =>
+            send(isExactlyPaid ? markUnpaid(order) : markPaid(order))
+          }
           className={`${buttonStyles.outline} ${smallButton}`}
         >
-          {order.isPaid ? t("Mark as not paid") : t("Mark as paid")}
+          {isExactlyPaid
+            ? t("Mark as not paid")
+            : order.isPaid
+              ? t("I gave it back")
+              : t("Mark as paid")}
         </button>
-        {order.payment?.problem && !order.isPaid && (
+        <MoneyButton order={order} change={change} />
+        {(hasOpen || hasRefused) && !order.isPaid && (
           <button
             type="button"
             onClick={() =>
-              send({ isPaymentRefused: !order.payment?.isRefused })
+              send(hasOpen ? refusePayments(order) : reopenPayments(order))
             }
             className={`${buttonStyles.outline} ${smallButton}`}
           >
-            {order.payment.isRefused
-              ? t("Check it again")
-              : t("I didn't get it")}
+            {hasOpen ? t("I didn't get it") : t("Check it again")}
           </button>
         )}
       </div>

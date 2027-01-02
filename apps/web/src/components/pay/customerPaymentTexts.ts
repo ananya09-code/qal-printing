@@ -1,4 +1,4 @@
-import type { PaymentPageData, PaymentProblem } from "../../lib/payments";
+import type { PaymentProblem } from "../../lib/payments";
 
 const weCheck = "Your order is safe. We will check the payment ourselves.";
 
@@ -21,20 +21,6 @@ export const customerPaymentTexts: Record<PaymentProblem, string> = {
   already_used:
     "This number was already used for another order. Send the number of the payment for this order.",
 };
-
-// Then the customer has to send something else or wait for our call. For every
-// other problem, they are done and we look at it.
-const needsCustomer: PaymentProblem[] = [
-  "not_completed",
-  "wrong_receiver",
-  "too_little",
-  "already_used",
-];
-
-export const isForUsToCheck = (payment: PaymentPageData["payment"]) =>
-  Boolean(payment?.problem) &&
-  !payment?.isRefused &&
-  !needsCustomer.includes(payment!.problem!);
 
 // What the customer reads after the owner looked and found nothing
 export const refusedPaymentText =

@@ -1,8 +1,8 @@
 import { useSyncExternalStore } from "react";
 
-// Which order number belongs to which payment page. Only this browser knows,
-// because anyone with the link can open the payment page. My orders uses it for
-// "Pay now".
+// Which order number belongs to which payment page, for the orders this browser
+// sent. Anyone with the link can open the payment page. My orders uses it for the
+// pictures of own designs, and for "Pay now" on orders from before accounts.
 type PayLinks = Record<string, string>;
 
 const storageKey = "qal-pay-links";

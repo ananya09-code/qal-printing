@@ -6,8 +6,10 @@ import { deleteCustomerSessions } from "../../auth/customerSessions.ts";
 import { hashPassword } from "../../auth/password.ts";
 import { db } from "../../db/client.ts";
 import { ageGroup, customers } from "../../db/schema.ts";
+import { paidEtbSql } from "../../payments/orderMoney.ts";
 import { checkPhone } from "../account/checkPhone.ts";
 
+const itemsEtb = sql`sum(order_items.quantity * order_items.unit_price_etb)`;
 const mostCustomers = 1000;
 
 // Easy to read out on the phone. Each number of four digits is random.
@@ -25,21 +27,22 @@ export const adminCustomerRoutes = new Hono()
       orderCount: number;
       spentEtb: number;
     }>(sql`
-      with totals as (
+      with order_totals as (
         select
-          orders.phone,
-          (array_agg(orders.customer_name order by orders.order_number desc))[1]
-            as name,
-          count(distinct orders.id)
-            filter (where orders.status <> 'cancelled')::int as order_count,
-          coalesce(
-            sum(order_items.quantity * order_items.unit_price_etb)
-              filter (where orders.status <> 'cancelled' and orders.is_paid),
-            0
-          )::float8 as spent_etb
+          orders.*,
+          least(${paidEtbSql(itemsEtb)}, ${itemsEtb}) as spent_etb
         from orders
         left join order_items on order_items.order_id = orders.id
-        group by orders.phone
+        group by orders.id
+      ), totals as (
+        select
+          phone,
+          (array_agg(customer_name order by order_number desc))[1] as name,
+          count(*) filter (where status <> 'cancelled')::int as order_count,
+          coalesce(sum(spent_etb) filter (where status <> 'cancelled'), 0)::float8
+            as spent_etb
+        from order_totals
+        group by phone
       )
       select
         phone,

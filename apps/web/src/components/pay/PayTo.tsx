@@ -3,10 +3,10 @@ import { useFormatPrice } from "../../lib/formatPrice";
 import { useT } from "../../lib/language";
 import { buttonStyles } from "../buttonStyles";
 
-type PayToProps = { name: string; number: string; totalEtb: number };
+type PayToProps = { name: string; number: string; amountEtb: number };
 
 // Everything the customer types in the Telebirr app, each with a copy button
-export function PayTo({ name, number, totalEtb }: PayToProps) {
+export function PayTo({ name, number, amountEtb }: PayToProps) {
   const formatPrice = useFormatPrice();
   const t = useT();
 
@@ -21,8 +21,8 @@ export function PayTo({ name, number, totalEtb }: PayToProps) {
       />
       <CopyRow
         label={t("Send exactly")}
-        value={formatPrice(totalEtb)}
-        copied={String(totalEtb)}
+        value={formatPrice(amountEtb)}
+        copied={String(amountEtb)}
         button={t("Copy amount")}
       />
     </div>

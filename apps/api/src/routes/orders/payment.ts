@@ -1,4 +1,4 @@
-import { and, count, eq, isNotNull, sql } from "drizzle-orm";
+import { and, count, desc, eq, isNotNull, sql } from "drizzle-orm";
 import { Hono } from "hono";
 import { validator } from "hono/validator";
 import { alertPayment, alertPaymentPicture } from "../../alerts/alertOwner.ts";
@@ -11,6 +11,13 @@ import {
 } from "../../db/schema.ts";
 import { env } from "../../env.ts";
 import { checkReceipt } from "../../payments/checkReceipt.ts";
+import {
+  addUp,
+  isForOwner,
+  isOpen,
+  readPaidEtb,
+  roundEtb,
+} from "../../payments/orderMoney.ts";
 import { readReceiptNo } from "../../payments/readReceiptNo.ts";
 import {
   maxPaymentPictures,
@@ -52,15 +59,16 @@ async function readPaymentPage(orderId: string) {
     .select()
     .from(orderItems)
     .where(eq(orderItems.orderId, orderId));
-  const [payment] = await db
-    .select({
-      receiptNo: payments.receiptNo,
-      problem: payments.problem,
-      paidEtb: payments.paidEtb,
-      isRefused: payments.isRefused,
-    })
+  const sent = await db
+    .select()
     .from(payments)
-    .where(eq(payments.orderId, orderId));
+    .where(eq(payments.orderId, orderId))
+    .orderBy(desc(payments.createdAt));
+  // What the customer still waits for or has to fix. One that waits for the owner
+  // comes first. Payments that counted are in paidEtb.
+  const payment =
+    sent.find((row) => isOpen(row) && isForOwner(row)) ??
+    sent.find((row) => isOpen(row) || row.isRefused);
   const [pictures] = await db
     .select({ count: count() })
     .from(paymentPictures)
@@ -71,20 +79,31 @@ async function readPaymentPage(orderId: string) {
       ),
     );
   const pictureCount = pictures?.count ?? 0;
+  const totalEtb = addUp(items);
+  const paidEtb = readPaidEtb(order, totalEtb);
 
   return {
     orderNumber: order.orderNumber,
     // Without delivery
-    totalEtb: items.reduce(
-      (sum, item) => sum + item.quantity * item.unitPriceEtb,
-      0,
-    ),
+    totalEtb,
+    // What we have, and what is missing. Never below 0.
+    paidEtb,
+    leftEtb: Math.max(0, roundEtb(totalEtb - paidEtb)),
+    tooMuchEtb: Math.max(0, roundEtb(paidEtb - totalEtb)),
     deliveryFeeEtb: order.deliveryFeeEtb,
     isPaid: order.isPaid,
     isCancelled: order.status === "cancelled",
     // Null until the owner's account is set up
     payTo,
-    payment: payment ?? null,
+    payment: payment
+      ? {
+          receiptNo: payment.receiptNo,
+          problem: payment.problem,
+          isRefused: payment.isRefused,
+          // We look at it now, so the customer has done their part.
+          isChecking: isOpen(payment) && isForOwner(payment),
+        }
+      : null,
     pictureCount,
     canAddPicture:
       payTo !== null &&
@@ -129,15 +148,15 @@ export const paymentRoutes = new Hono()
         ? await checkReceipt(receiptNo, {
             receiverName: page.payTo.name,
             receiverAccount: page.payTo.number,
-            amountEtb: page.totalEtb,
+            amountEtb: page.leftEtb,
             orderedAt: order.orderedAt,
           })
         : ({ receiptNo, problem: "not_checked", paidEtb: null } as const);
     const saved = await savePayment(id, checked);
-    if (saved && order.tries <= maxAlerts) alertPayment(page, saved);
 
     const updated = await readPaymentPage(id);
     if (!updated) return c.json({ error: "Order not found." }, 404);
+    if (saved && order.tries <= maxAlerts) alertPayment(updated, saved);
     return c.json(updated, 200);
   })
   // The check failed or the customer can't find the number, so they add a

@@ -58,8 +58,16 @@ the owner got the money, and marks the order as paid. It needs three values:
 - `LINKS_ET_API_KEY`: keep it secret. Without it, or if links.et doesn't answer,
   the owner sees the transaction number on the Orders page and checks it by hand.
 
-An order is only marked as paid if the receiver, the exact amount and the date
-fit, and the receipt wasn't used before. Each order gets five automatic checks.
+A payment only counts if the receiver and the date fit, and the receipt wasn't used
+before. Each order gets five automatic checks.
+
+A customer can pay in parts. The order adds up every payment, the payment page asks
+only for what is left, and the order is paid when nothing is left. All of that is in
+`apps/api/src/payments/orderMoney.ts`. The owner can also type how much they got
+with **Another amount**, such as after giving money back. If somebody paid too much,
+both the owner and the customer see how much.
+
+The old `payments` table is not used any more. The payments are in `order_payments`.
 
 If the check fails, the customer can add up to three screenshots or receipts (PNG,
 JPG, WebP or PDF, up to 10 MB). They never mark an order as paid, because they are
@@ -104,6 +112,14 @@ The API refuses pins outside Addis Ababa. The edges are in
 `apps/web/src/lib/places.ts` and `apps/api/src/routes/account/readDetails.ts`, so
 change both.
 
+## Correcting an order
+
+The owner presses **Change the order** on the Orders page to change the size and
+number of each shirt, the name, the phone and the place, until the order is delivered
+or cancelled. Each shirt keeps the price it was ordered at. With another number of
+shirts, a paid order can have money missing again, or too much. An own design gets the
+print size of its new shirt size, and a new sub-city gets its own delivery price.
+
 ## Customer accounts
 
 Customers sign up once at `/sign-up`, or in the cart, with their phone number,
@@ -113,7 +129,8 @@ their number, also older ones.
 
 **Nobody proves that a phone number is theirs**, because we send no code. So
 `/account` never shows the name, address, pin, note, payment details or pictures of an
-order. To show more, first add a code by Telegram or SMS to the sign-up in
+order. Only the account that sent an order gets its payment page, as **Pay now**, on
+every phone where they sign in. To show more, first add a code by Telegram or SMS to the sign-up in
 `apps/api/src/routes/account/index.ts`.
 
 Each phone number gets 10 tries in 10 minutes, and each internet address 100. If a

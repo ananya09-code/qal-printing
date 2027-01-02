@@ -14,8 +14,10 @@ export function CustomerOrderCard({ order }: { order: CustomerOrder }) {
   const formatPrice = useFormatPrice();
   const formatOrderNumber = useFormatOrderNumber();
   const { orderNumber, createdAt, status, totalEtb, deliveryFeeEtb } = order;
-  // Only the browser that made the order has the link.
-  const orderId = usePayLinks()[orderNumber];
+  // The account that sent the order has its id on every phone. For an older order,
+  // only the browser that sent it knows.
+  const savedId = usePayLinks()[orderNumber];
+  const orderId = order.id ?? savedId;
   const phone = useShop()?.phone;
   const language = useLanguage();
   const t = useT();
@@ -49,6 +51,13 @@ export function CustomerOrderCard({ order }: { order: CustomerOrder }) {
         {/* A cancelled order must not look like it still needs paying. */}
         {(order.isPaid || !isCancelled) && <PaymentState order={order} />}
       </div>
+      {order.tooMuchEtb > 0 && !isCancelled && (
+        <p className="font-semibold">
+          {t("You paid {price} too much. We will call you about it.", {
+            price: formatPrice(order.tooMuchEtb),
+          })}
+        </p>
+      )}
 
       {canPay && (
         <Link
@@ -75,16 +84,17 @@ export function CustomerOrderCard({ order }: { order: CustomerOrder }) {
 }
 
 function PaymentState({ order }: { order: CustomerOrder }) {
+  const formatPrice = useFormatPrice();
   const t = useT();
 
   if (order.isPaid) return <p className="text-gold">{t("Paid")}</p>;
   return (
     <p className={order.isPaymentChecked ? "text-gold-light" : "text-muted"}>
-      {t(
-        order.isPaymentChecked
-          ? "We are checking your payment"
-          : "Not paid yet",
-      )}
+      {order.isPaymentChecked
+        ? t("We are checking your payment")
+        : order.paidEtb > 0
+          ? t("{price} left to pay", { price: formatPrice(order.leftEtb) })
+          : t("Not paid yet")}
     </p>
   );
 }

@@ -79,39 +79,64 @@ export function alertNewOrder(order: AlertedOrder) {
   send(lines, orderNumber, mapUrl);
 }
 
+// The order as it is after the payment
+type PaidOrder = {
+  orderNumber: number;
+  totalEtb: number;
+  leftEtb: number;
+  tooMuchEtb: number;
+};
+
+function describeGoodPayment(order: PaidOrder, paidEtb: number) {
+  const { orderNumber, totalEtb, leftEtb, tooMuchEtb } = order;
+  const checked = `${formatPrice(paidEtb)}, checked with Telebirr.`;
+  if (leftEtb > 0) {
+    return [
+      `🟡 <b>QAL-${orderNumber} is partly paid</b>`,
+      checked,
+      `Still missing: <b>${formatPrice(leftEtb)}</b> of ${formatPrice(totalEtb)}. The customer sees this too.`,
+    ];
+  }
+  return [
+    `✅ <b>QAL-${orderNumber} is paid</b>`,
+    `${checked} You don't need to check it.`,
+    ...(tooMuchEtb > 0
+      ? [`The customer paid <b>${formatPrice(tooMuchEtb)}</b> too much.`]
+      : []),
+  ];
+}
+
 export function alertPayment(
-  order: { orderNumber: number; totalEtb: number },
+  order: PaidOrder,
   { problem, paidEtb }: SavedPayment,
 ) {
-  const { orderNumber, totalEtb } = order;
+  const { orderNumber, leftEtb } = order;
   const lines = problem
     ? [
         `⚠️ <b>Check the payment for QAL-${orderNumber}</b>`,
         problemTexts[problem],
-        paidEtb === null
-          ? `Order total: ${formatPrice(totalEtb)}`
-          : `Paid: ${formatPrice(paidEtb)} of ${formatPrice(totalEtb)}`,
+        ...(paidEtb === null
+          ? []
+          : [`On the receipt: ${formatPrice(paidEtb)}`]),
+        `Left to pay: ${formatPrice(leftEtb)}`,
         "",
         "Look for it in your Telebirr app before you mark the order as paid.",
       ]
-    : [
-        `✅ <b>QAL-${orderNumber} is paid</b>`,
-        `${formatPrice(totalEtb)}, checked with Telebirr. You don't need to check it.`,
-      ];
+    : describeGoodPayment(order, paidEtb ?? 0);
   send(lines, orderNumber);
 }
 
 // The picture itself is never sent to Telegram, because it shows names and
 // accounts.
 export function alertPaymentPicture(
-  order: { orderNumber: number; totalEtb: number },
+  order: PaidOrder,
   problem: PaymentProblem | null,
 ) {
-  const { orderNumber, totalEtb } = order;
+  const { orderNumber, leftEtb } = order;
   const lines = [
     `📎 <b>QAL-${orderNumber}: the customer added a payment picture</b>`,
     ...(problem ? [problemTexts[problem]] : []),
-    `Order total: ${formatPrice(totalEtb)}`,
+    `Left to pay: ${formatPrice(leftEtb)}`,
     "",
     "Pictures can be fake. Look for the money in your Telebirr app before you mark the order as paid.",
   ];

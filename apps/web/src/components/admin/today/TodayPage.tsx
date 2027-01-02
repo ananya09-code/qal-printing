@@ -69,14 +69,7 @@ export function TodayPage() {
 
       <fieldset disabled={change.isPending} className="space-y-9">
         <legend className="sr-only">{t("Orders to work on")}</legend>
-        <PaymentsToCheck
-          orders={orders}
-          now={now}
-          onPaid={(order) => change.mutate({ order, change: { isPaid: true } })}
-          onRefused={(order) =>
-            change.mutate({ order, change: { isPaymentRefused: true } })
-          }
-        />
+        <PaymentsToCheck orders={orders} now={now} change={change} />
 
         <div className="grid gap-9 lg:grid-cols-2">
           <TodayList

@@ -2,7 +2,7 @@ import { type AdminOrder, paymentPictureLink } from "../../../lib/adminOrders";
 import { Photo } from "../../Photo";
 import { useT } from "../../../lib/language";
 
-type Pictures = NonNullable<AdminOrder["payment"]>["pictures"];
+type Pictures = AdminOrder["paymentPictures"];
 
 // The customer's screenshots and receipts. Each one opens in a new tab.
 export function PaymentPictures({ pictures }: { pictures: Pictures }) {

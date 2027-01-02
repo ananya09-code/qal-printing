@@ -11,7 +11,6 @@ import { MyOrdersNote } from "../order/MyOrdersNote";
 import { OrderSent } from "../order/OrderSent";
 import { ReadyTime } from "../ReadyTime";
 import { AddPaymentPicture } from "./AddPaymentPicture";
-import { isForUsToCheck } from "./customerPaymentTexts";
 import { NextSteps } from "./NextSteps";
 import { PaymentAnswer } from "./PaymentAnswer";
 import { PayTo } from "./PayTo";
@@ -22,7 +21,7 @@ type PayPageProps = { orderId: string; page: PaymentPageData };
 export function PayPage({ orderId, page }: PayPageProps) {
   const formatPrice = useFormatPrice();
   const formatOrderNumber = useFormatOrderNumber();
-  const { orderNumber, totalEtb, isPaid, isCancelled, payTo, payment } = page;
+  const { orderNumber, leftEtb, isPaid, isCancelled, payTo, payment } = page;
   const shopPhone = useShop()?.phone;
   const t = useT();
 
@@ -43,7 +42,15 @@ export function PayPage({ orderId, page }: PayPageProps) {
   }
   if (isPaid) {
     return (
-      <OrderSent title={t("We got your payment")} orderNumber={orderNumber} />
+      <OrderSent title={t("We got your payment")} orderNumber={orderNumber}>
+        {page.tooMuchEtb > 0 && (
+          <p className="max-w-140 rounded-md bg-charcoal p-4 font-semibold">
+            {t("You paid {price} too much. We will call you about it.", {
+              price: formatPrice(page.tooMuchEtb),
+            })}
+          </p>
+        )}
+      </OrderSent>
     );
   }
   // The owner's Telebirr account isn't set up yet.
@@ -54,12 +61,13 @@ export function PayPage({ orderId, page }: PayPageProps) {
   }
 
   // Then they have done their part, so nothing may look like paying again.
-  const isChecking = isForUsToCheck(payment);
+  const isChecking = payment?.isChecking ?? false;
+  const hasPaidPart = page.paidEtb > 0;
   const payForm = (
     <>
       <section className="space-y-4">
         <h2 className="text-xl font-extrabold">1. {t("Send the money")}</h2>
-        <PayTo {...payTo} totalEtb={totalEtb} />
+        <PayTo {...payTo} amountEtb={leftEtb} />
         <p className="text-sm text-muted">{t("This is without delivery.")}</p>
       </section>
       <SendProof orderId={orderId} page={page} number="2. " />
@@ -74,15 +82,24 @@ export function PayPage({ orderId, page }: PayPageProps) {
         <h1 className="text-[32px] leading-[1.02] font-black font-stretch-expanded tracking-[-0.03em] text-balance uppercase md:text-[44px]">
           {isChecking
             ? t("Thank you. We are checking your payment.")
-            : t("We got your order")}
+            : hasPaidPart
+              ? t("{price} left to pay", { price: formatPrice(leftEtb) })
+              : t("We got your order")}
         </h1>
         <p className="text-lg">
           {t("Your order number:")} <b>{formatOrderNumber(orderNumber)}</b>
-          {t(".")} {!isChecking && t("Now pay with Telebirr.")}
+          {t(".")} {!isChecking && !hasPaidPart && t("Now pay with Telebirr.")}
         </p>
         <ReadyTime className="font-semibold" />
       </header>
 
+      {hasPaidPart && (
+        <dl className="space-y-1 rounded-md bg-charcoal p-4">
+          <MoneyLine label={t("Price of the shirts")} etb={page.totalEtb} />
+          <MoneyLine label={t("You have paid")} etb={page.paidEtb} />
+          <MoneyLine label={t("Left to pay")} etb={leftEtb} isBold />
+        </dl>
+      )}
       {payment?.problem && <PaymentAnswer payment={payment} page={page} />}
 
       {isChecking ? (
@@ -119,14 +136,25 @@ export function PayPage({ orderId, page }: PayPageProps) {
         )}
         {!isChecking && (
           <p className="text-sm text-muted">
-            {t(
-              'Paying later? Open My orders on this phone or computer and press "Pay now".',
-            )}
+            {t('Paying later? Open My orders and press "Pay now".')}
           </p>
         )}
       </section>
       <MyOrdersNote />
     </main>
+  );
+}
+
+type MoneyLineProps = { label: string; etb: number; isBold?: boolean };
+
+function MoneyLine({ label, etb, isBold }: MoneyLineProps) {
+  const formatPrice = useFormatPrice();
+
+  return (
+    <div className={`flex justify-between gap-4 ${isBold ? "font-bold" : ""}`}>
+      <dt>{label}</dt>
+      <dd>{formatPrice(etb)}</dd>
+    </div>
   );
 }
 

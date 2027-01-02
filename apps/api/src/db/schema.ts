@@ -221,7 +221,16 @@ export const orders = pgTable("orders", {
     .generatedAlwaysAsIdentity({ startWith: 1001 }),
   status: orderStatus().notNull().default("placed"),
   // Customers pay the owner directly, before or after delivery
+  // True when paidEtb covers every shirt. payments/orderMoney.ts sets both.
   isPaid: boolean("is_paid").notNull().default(false),
+  // The money the owner has for the shirts, without delivery. Empty for orders
+  // from before this was counted: then isPaid says all or nothing.
+  paidEtb: doublePrecision("paid_etb"),
+  // The account that sent the order. Only that one gets "Pay now" on every phone.
+  // Empty for orders from before accounts.
+  customerId: uuid("customer_id").references(() => customers.id, {
+    onDelete: "set null",
+  }),
   customerName: text("customer_name").notNull(),
   // Always saved as +251…, so order tracking can match it
   phone: text().notNull(),
@@ -254,6 +263,7 @@ export type PaymentProblem =
   | "not_completed"
   | "wrong_receiver"
   | "unclear_receiver"
+  // Only on older payments. Now they count for what they are.
   | "too_little"
   | "too_much"
   // Paid before the order was made, or the date can't be read
@@ -262,28 +272,55 @@ export type PaymentProblem =
   // The customer only sent a picture, and no transaction number
   | "only_picture";
 
-// The Telebirr payment a customer says they made, one for each order. Sending
-// another number replaces it, until the order is paid.
+// The Telebirr payments a customer says they made for an order, one for each
+// transaction number. Together they can pay for it.
 export const payments = pgTable(
+  "order_payments",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    orderId: uuid("order_id")
+      .notNull()
+      .references(() => orders.id, { onDelete: "cascade" }),
+    // Such as "ABV1CD2EF3". Empty text when they only sent a picture.
+    receiptNo: text("receipt_no").notNull(),
+    // links.et confirmed it, and its money is in the order's paidEtb
+    isConfirmed: boolean("is_confirmed").notNull(),
+    // The owner looked, and wrote down the money by hand
+    isCounted: boolean("is_counted").notNull().default(false),
+    // The owner looked, and did not get this money
+    isRefused: boolean("is_refused").notNull().default(false),
+    // Empty when it is confirmed
+    problem: text().$type<PaymentProblem>(),
+    // What the owner received, if links.et knows it
+    paidEtb: doublePrecision("paid_etb"),
+    createdAt,
+  },
+  (table) => [
+    unique().on(table.orderId, table.receiptNo),
+    // One receipt never pays for two orders.
+    uniqueIndex("order_payments_confirmed_receipt")
+      .on(table.receiptNo)
+      .where(sql`${table.isConfirmed}`),
+  ],
+);
+
+// Not used any more: it had room for only one payment for each order. Its rows
+// were copied to order_payments. It is still here because the old site uses it
+// until the new one is live. Delete it in a later change.
+export const oldPayments = pgTable(
   "payments",
   {
     orderId: uuid("order_id")
       .primaryKey()
       .references(() => orders.id, { onDelete: "cascade" }),
-    // Such as "ABV1CD2EF3". Empty text when they only sent a picture.
     receiptNo: text("receipt_no").notNull(),
-    // links.et confirmed it, and it pays for this order
     isConfirmed: boolean("is_confirmed").notNull(),
-    // Empty when it is confirmed
     problem: text().$type<PaymentProblem>(),
-    // What the owner received, if links.et knows it
     paidEtb: doublePrecision("paid_etb"),
-    // The owner looked, and did not get this money
     isRefused: boolean("is_refused").notNull().default(false),
     createdAt,
   },
   (table) => [
-    // One receipt never pays for two orders.
     uniqueIndex("payments_confirmed_receipt")
       .on(table.receiptNo)
       .where(sql`${table.isConfirmed}`),

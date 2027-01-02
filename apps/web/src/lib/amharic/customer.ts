@@ -242,8 +242,14 @@ export const customerTexts: Record<string, string> = {
   "We got {count} pictures.": "{count} ሥዕሎች ደርሰውናል።",
   "Send another number or a screenshot": "ሌላ ቁጥር ወይም የስክሪን ፎቶ ይላኩ",
   "Something wrong? Call us:": "ችግር አለ? ይደውሉልን፦",
-  'Paying later? Open My orders on this phone or computer and press "Pay now".':
-    "በኋላ ይከፍላሉ? በዚህ ስልክ ወይም ኮምፒውተር ላይ «የእኔ ትዕዛዞች»ን ከፍተው «አሁን ይክፈሉ» የሚለውን ይጫኑ።",
+  'Paying later? Open My orders and press "Pay now".':
+    "በኋላ ይከፍላሉ? «የእኔ ትዕዛዞች»ን ከፍተው «አሁን ይክፈሉ» የሚለውን ይጫኑ።",
+  "{price} left to pay": "{price} ይቀራል",
+  "Price of the shirts": "የቲሸርቶቹ ዋጋ",
+  "You have paid": "የከፈሉት",
+  "Left to pay": "የሚቀረው",
+  "You paid {price} too much. We will call you about it.":
+    "{price} በትርፍ ከፍለዋል። ስለዚሁ እንደውልልዎታለን።",
   "Track your order": "ትዕዛዝዎን ይከታተሉ",
   "See how it is going in My orders, under Account in the menu.":
     "የት እንደደረሰ በማውጫው ውስጥ «መለያ» ሥር ባለው «የእኔ ትዕዛዞች» ይመልከቱ።",
@@ -317,8 +323,8 @@ export const customerTexts: Record<string, string> = {
     "በዚያው ገጽ ላይ ይጻፉት እና «ከፍያለሁ» የሚለውን ይጫኑ።",
   "No number? Add a screenshot of the payment instead.":
     "ቁጥር የለዎትም? በምትኩ የክፍያውን የስክሪን ፎቶ ይጨምሩ።",
-  'To pay later, open My orders on the same phone and press "Pay now".':
-    "በኋላ ለመክፈል በዚያው ስልክ ላይ «የእኔ ትዕዛዞች»ን ከፍተው «አሁን ይክፈሉ» የሚለውን ይጫኑ።",
+  'To pay later, open My orders and press "Pay now".':
+    "በኋላ ለመክፈል «የእኔ ትዕዛዞች»ን ከፍተው «አሁን ይክፈሉ» የሚለውን ይጫኑ።",
   "How much is delivery?": "ማድረሻ ስንት ነው?",
   "You pay for delivery when the shirt arrives. For other places, we tell you the price when we call.":
     "የማድረሻውን ዋጋ ቲሸርቱ ሲደርስዎ ይከፍላሉ። ለሌሎች ቦታዎች ዋጋውን ስንደውል እንነግርዎታለን።",

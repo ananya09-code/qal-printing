@@ -10,7 +10,7 @@ type Expected = {
 
 export type CheckedReceipt = {
   receiptNo: string;
-  // Null when the receipt pays for the order
+  // Null when the owner got the money, also if it is only a part
   problem: PaymentProblem | null;
   paidEtb: number | null;
 };
@@ -28,8 +28,8 @@ function readPaymentDate(value: unknown) {
   return Number.isNaN(date.getTime()) ? null : date;
 }
 
-// "ok" from links.et only means that the receipt is real. Whether it pays for
-// this order is decided here. Anything unclear goes to the owner.
+// "ok" from links.et only means that the receipt is real. Whether its money
+// counts for this order is decided here. Anything unclear goes to the owner.
 function findProblem(answer: any, orderedAt: Date): PaymentProblem | null {
   const { receipt, receiverCheck, amountCheck } = answer;
 
@@ -47,9 +47,8 @@ function findProblem(answer: any, orderedAt: Date): PaymentProblem | null {
   if (String(receipt.transactionStatus).toLowerCase() !== "completed") {
     return "not_completed";
   }
-  if (amountCheck?.result === "under") return "too_little";
-  if (amountCheck?.result === "over") return "too_much";
-  if (amountCheck?.result !== "exact") return "not_checked";
+  // Less or more than asked is fine: the order counts what arrived.
+  if (!(amountCheck?.paid > 0)) return "not_checked";
 
   // An older payment was for something else.
   const paidAt = readPaymentDate(receipt.paymentDate);

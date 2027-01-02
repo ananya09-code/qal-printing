@@ -36,7 +36,7 @@ export const orderRoutes = new Hono()
   // the shop and the customer's own designs become one order with one total.
   // The name, phone and address come from the signed-in customer's account.
   .post("/cart", requireCustomer, checkCart, async (c) => {
-    const { id: _, name, ...contact } = c.get("customer");
+    const { id: customerId, name, ...contact } = c.get("customer");
     const { id, note, shirts, designs, totalEtb } = c.req.valid("json");
 
     // The connection can drop after we saved the order but before the browser
@@ -87,7 +87,14 @@ export const orderRoutes = new Hono()
     const sentOrder = await db.transaction(async (tx) => {
       const [order] = await tx
         .insert(orders)
-        .values({ id, customerName: name, ...contact, note, deliveryFeeEtb })
+        .values({
+          id,
+          customerId,
+          customerName: name,
+          ...contact,
+          note,
+          deliveryFeeEtb,
+        })
         .onConflictDoNothing({ target: orders.id })
         .returning();
       // The same order came in twice at the same moment.

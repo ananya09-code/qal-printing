@@ -1,6 +1,6 @@
 import { allColors, allSizes } from "../admin/checkShirt.ts";
 
-const maxQuantity = 20;
+export const maxQuantity = 20;
 
 // Checks the color, size and quantity. The body can be anything until then.
 // Answers the choice, or what is wrong in words for the customer.

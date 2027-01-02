@@ -1,4 +1,9 @@
-import type { OrderChange, OrderStatus } from "../../../lib/adminOrders";
+import {
+  type AdminOrder,
+  findBalance,
+  type OrderChange,
+  type OrderStatus,
+} from "../../../lib/adminOrders";
 import { useFormatPrice } from "../../../lib/formatPrice";
 import { useFormatOrderNumber } from "../../../lib/orders";
 import { DrawnCheck } from "../../DrawnCheck";
@@ -15,13 +20,16 @@ const statusTexts: Record<OrderStatus, string> = {
 };
 
 // What happened to the order
-function describe(change: OrderChange) {
+function describe(change: OrderChange, order: AdminOrder) {
   if (change.status) return statusTexts[change.status];
-  if (change.isPaid !== undefined) {
-    return change.isPaid ? "{order} is paid." : "{order} is not paid.";
+  if (change.paidEtb !== undefined) {
+    if (change.paidEtb === 0) return "{order} is not paid.";
+    return findBalance({ ...order, paidEtb: change.paidEtb }).leftEtb === 0
+      ? "{order} is paid."
+      : "{order}: you have {paid}, {left} is missing.";
   }
-  if (change.isPaymentRefused !== undefined) {
-    return change.isPaymentRefused
+  if (change.payments) {
+    return change.payments[0]?.state === "refused"
       ? "{order} is marked as money not received."
       : "{order} is back in payments to check.";
   }
@@ -44,6 +52,7 @@ export function LastChange({ change }: { change: OrderChanger }) {
   const t = useT();
   const { variables, isSuccess, isError, error, isPending } = change;
   const order = variables?.order;
+  const paidEtb = variables?.change.paidEtb ?? 0;
 
   return (
     <div role="status" className="sticky bottom-4 z-10">
@@ -66,9 +75,13 @@ export function LastChange({ change }: { change: OrderChanger }) {
             <p className="flex items-center gap-2 py-2">
               <DrawnCheck className="size-5.5" />
               <span>
-                {t(describe(variables.change), {
+                {t(describe(variables.change, order), {
                   order: formatOrderNumber(order.orderNumber),
                   price: formatPrice(variables.change.deliveryFeeEtb ?? 0),
+                  paid: formatPrice(paidEtb),
+                  left: formatPrice(
+                    order ? findBalance({ ...order, paidEtb }).leftEtb : 0,
+                  ),
                 })}
               </span>
             </p>

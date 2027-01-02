@@ -1,23 +1,34 @@
 import { sql } from "drizzle-orm";
 import { db } from "../../db/client.ts";
+import { paidEtbSql } from "../../payments/orderMoney.ts";
 import type { SalesPeriod } from "./checkSalesPeriod.ts";
 
 // Weeks start on Monday, and days at midnight in Ethiopia, not in UTC.
 const localNow = sql`(now() at time zone 'Africa/Addis_Ababa')`;
 
+const itemsEtb = sql`sum(order_items.quantity * order_items.unit_price_etb)`;
+
 // What counts as a sale: every order that isn't cancelled, on the day it was
 // placed. Its money is the price of the shirts when they were ordered, without
-// delivery. We don't save when an order was paid, only if it was.
+// delivery. We don't save when an order was paid, only how much of it. Money that
+// a customer paid too much is not a sale.
 const sales = sql`(
   select
-    orders.id,
-    orders.is_paid,
-    orders.created_at at time zone 'Africa/Addis_Ababa' as placed_at,
-    sum(order_items.quantity * order_items.unit_price_etb) as total_etb
-  from orders
-  join order_items on order_items.order_id = orders.id
-  where orders.status <> 'cancelled'
-  group by orders.id
+    totals.*,
+    least(has_paid_etb, total_etb) as paid_etb,
+    total_etb - least(has_paid_etb, total_etb) as left_etb
+  from (
+    select
+      orders.id,
+      orders.is_paid,
+      orders.created_at at time zone 'Africa/Addis_Ababa' as placed_at,
+      ${itemsEtb} as total_etb,
+      ${paidEtbSql(itemsEtb)} as has_paid_etb
+    from orders
+    join order_items on order_items.order_id = orders.id
+    where orders.status <> 'cancelled'
+    group by orders.id
+  ) as totals
 )`;
 
 // How many days, weeks or months the chart shows
@@ -41,9 +52,9 @@ export async function readCurrentSales() {
       period,
       count(sales.id) filter (where placed_at >= starts_at)::int
         as "orderCount",
-      coalesce(sum(total_etb) filter (where placed_at >= starts_at and is_paid), 0)::float8
+      coalesce(sum(paid_etb) filter (where placed_at >= starts_at), 0)::float8
         as "paidEtb",
-      coalesce(sum(total_etb) filter (where placed_at >= starts_at and not is_paid), 0)::float8
+      coalesce(sum(left_etb) filter (where placed_at >= starts_at), 0)::float8
         as "toCollectEtb",
       coalesce(sum(total_etb) filter (where placed_at < ${localNow} - length), 0)::float8
         as "previousEtb"
@@ -71,8 +82,7 @@ export async function readAllSales() {
     select
       count(*)::int as "orderCount",
       count(*) filter (where not is_paid)::int as "unpaidCount",
-      coalesce(sum(total_etb) filter (where not is_paid), 0)::float8
-        as "toCollectEtb"
+      coalesce(sum(left_etb), 0)::float8 as "toCollectEtb"
     from ${sales} as sales
   `);
   if (!row) throw new Error("The sales were not added up");
@@ -85,9 +95,8 @@ export async function readSalesOverTime(by: SalesPeriod) {
     select
       to_char(starts_at, 'YYYY-MM-DD') as "startsOn",
       count(sales.id)::int as "orderCount",
-      coalesce(sum(total_etb) filter (where is_paid), 0)::float8 as "paidEtb",
-      coalesce(sum(total_etb) filter (where not is_paid), 0)::float8
-        as "toCollectEtb"
+      coalesce(sum(paid_etb), 0)::float8 as "paidEtb",
+      coalesce(sum(left_etb), 0)::float8 as "toCollectEtb"
     from generate_series(
       ${firstStart(by)},
       date_trunc(${by}::text, ${localNow}),
