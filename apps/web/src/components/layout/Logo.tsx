@@ -1,5 +1,12 @@
 import logoPhoto from "../../assets/qal.png";
 
 export function Logo({ height = "h-7" }: { height?: string }) {
-  return <img className={`w-auto ${height}`} src={logoPhoto} alt="QAL" />;
+  // The picture is white, so white mode turns it black.
+  return (
+    <img
+      className={`w-auto light:brightness-0 ${height}`}
+      src={logoPhoto}
+      alt="QAL"
+    />
+  );
 }

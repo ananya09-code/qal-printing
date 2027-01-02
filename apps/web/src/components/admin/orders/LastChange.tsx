@@ -46,7 +46,7 @@ export function LastChange({ change }: { change: OrderChanger }) {
         <div
           // Comes up again for every change
           key={change.submittedAt}
-          className="flex animate-rise-in flex-wrap items-center gap-x-5 rounded-md border border-field bg-charcoal px-4 py-1.5 shadow-lg shadow-black/50"
+          className="flex animate-rise-in flex-wrap items-center gap-x-5 rounded-md border border-field bg-charcoal px-4 py-1.5 shadow-lg shadow-black/50 light:shadow-black/15"
         >
           {isError ? (
             <div className="py-2">

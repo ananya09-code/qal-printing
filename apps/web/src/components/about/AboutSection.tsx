@@ -4,7 +4,7 @@ export function AboutSection() {
   return (
     <section id="about">
       <div
-        className="bg-size-[auto_100%] bg-center bg-no-repeat pt-[22cqw] pb-[32cqw] text-ink md:bg-size-[100%_100%] md:pt-27.5 md:pb-42.5"
+        className="always-dark bg-size-[auto_100%] bg-center bg-no-repeat pt-[22cqw] pb-[32cqw] text-ink md:bg-size-[100%_100%] md:pt-27.5 md:pb-42.5"
         style={{ backgroundImage: `url(${goldWall})` }}
       >
         <div className="page-width">

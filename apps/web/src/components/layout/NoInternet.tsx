@@ -37,7 +37,7 @@ export function NoInternet({ isForOwner }: { isForOwner: boolean }) {
       {state !== "online" && (
         <p
           key={state}
-          className={`flex animate-rise-in items-center justify-center gap-2.5 px-5 py-2.5 text-[15px] leading-snug font-bold ${isBack ? "bg-gold text-ink" : "bg-paper text-ink"}`}
+          className={`flex animate-rise-in items-center justify-center gap-2.5 px-5 py-2.5 text-[15px] leading-snug font-bold ${isBack ? "always-dark bg-gold text-ink" : "bg-paper text-ink"}`}
         >
           <Icon aria-hidden="true" size={20} className="shrink-0" />
           {isBack

@@ -34,7 +34,7 @@ export function CreatePage({ start, editedId }: CreatePageProps) {
     <main className="lg:grid lg:grid-cols-[minmax(0,1fr)_420px]">
       {/* On phones, the shirt stays on the screen while the tools move under it.
           On a phone that lies on its side, there is no room for that. */}
-      <div className="relative z-10 h-[44svh] min-h-72 bg-[#a9a69f] text-ink max-lg:portrait:sticky max-lg:portrait:top-0 lg:sticky lg:top-0 lg:h-[calc(100svh-76px)]">
+      <div className="always-dark relative z-10 h-[44svh] min-h-72 bg-[#a9a69f] text-ink max-lg:portrait:sticky max-lg:portrait:top-0 lg:sticky lg:top-0 lg:h-[calc(100svh-76px)]">
         <ShirtView
           look={look}
           stageRef={stageRef}

@@ -8,7 +8,7 @@ export function ContactCard() {
   if (!shop?.phone && !shop?.openingHours && !shop?.telegramUrl) return null;
 
   return (
-    <aside className="space-y-3 bg-gold px-6 py-6.5 text-ink">
+    <aside className="always-dark space-y-3 bg-gold px-6 py-6.5 text-ink">
       <h3 className="text-[28px] leading-tight font-black font-stretch-expanded tracking-[-0.03em] uppercase">
         {t("Talk to us")}
       </h3>

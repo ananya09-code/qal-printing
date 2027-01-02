@@ -42,7 +42,7 @@ export function StorySection() {
 
       <div
         {...swipeHandlers}
-        className="relative mt-6.5 touch-pan-y overflow-hidden bg-size-[auto_100%] bg-center bg-no-repeat pt-[32cqw] pb-[44cqw] text-ink md:mt-10 lg:bg-size-[100%_100%] lg:pt-37.5 lg:pb-47.5"
+        className="always-dark relative mt-6.5 touch-pan-y overflow-hidden bg-size-[auto_100%] bg-center bg-no-repeat pt-[32cqw] pb-[44cqw] text-ink md:mt-10 lg:bg-size-[100%_100%] lg:pt-37.5 lg:pb-47.5"
         style={{ backgroundImage: `url(${goldWall})` }}
       >
         {/* Each key changes with the story, which replays the animations. */}

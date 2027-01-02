@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
 import goldWall from "../../../assets/gold-wall.webp";
 import { Logo } from "../../layout/Logo";
+import { ModeSwitch } from "../../mode/ModeSwitch";
 import { ShirtPhoto } from "../../ShirtPhoto";
 import { SignInForm } from "./SignInForm";
 
@@ -20,6 +21,9 @@ export function SignInPage() {
       <div className="mx-auto w-full space-y-5 px-5 py-7 md:max-w-130 md:self-center md:px-10">
         <div className="flex items-center justify-between gap-4 pb-3">
           <Logo />
+          <span className="ml-auto">
+            <ModeSwitch />
+          </span>
           <Link
             to="/shirts"
             className="inline-flex min-h-11 items-center gap-2 font-semibold hover:text-gold"

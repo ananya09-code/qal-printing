@@ -18,7 +18,7 @@ export function ShopHero() {
 
   return (
     <section
-      className="bg-size-[100%_100%] bg-center bg-no-repeat pt-[14cqw] pb-[19cqw] text-ink md:pt-32.5 md:pb-41"
+      className="always-dark bg-size-[100%_100%] bg-center bg-no-repeat pt-[14cqw] pb-[19cqw] text-ink md:pt-32.5 md:pb-41"
       style={{ backgroundImage: `url(${goldWall})` }}
     >
       <div className="page-width grid grid-cols-[1.35fr_1fr] items-center gap-3 md:grid-cols-[1.1fr_1fr] md:gap-5">
@@ -36,7 +36,8 @@ export function ShopHero() {
         <div className="col-span-2 space-y-3.5 md:col-span-1 md:space-y-4.5 md:self-start">
           <p className="font-semibold text-pretty md:text-[19px]">
             Heavy oversized tee, black or white.
-            {prices && ` ${formatPrice(prices.designPriceEtb)} with your print.`}
+            {prices &&
+              ` ${formatPrice(prices.designPriceEtb)} with your print.`}
           </p>
           <div className="flex flex-wrap gap-3">
             <a href="#prints" className={`${buttonStyles.ink} ${buttonSize}`}>

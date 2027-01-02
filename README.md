@@ -130,9 +130,19 @@ key. If you change an English sentence inside `t("...")`, change its key too.
 Without a key, the sentence shows in English. The owner's pages are only in
 English.
 
+## White and dark mode
+
+The switch is in the header, and for the owner in the menu. Until somebody uses
+it, the site follows their phone or computer. The colors are in
+`apps/web/src/styles.css`, where `ink` is the page and `paper` the text on it, so
+the same classes work in both modes. Parts that never change, such as everything
+on gold and the background behind shirts, have `always-dark`. To start everyone
+in one mode, change the small script in `apps/web/index.html` and `handleDevice`
+in `apps/web/src/lib/mode.ts`.
+
 ## What the browser keeps
 
-Three things are only in the customer's own browser, never on the server until
+Besides the language and white or dark mode, three things are only in the customer's own browser, never on the server until
 they order: the cart, designs that are not finished, and small pictures of their
 own designs for My orders. On another phone, My orders shows those orders without
 pictures.

@@ -58,7 +58,7 @@ export function HowItWorksSection() {
           >
             <div
               aria-hidden="true"
-              className="@container relative aspect-square overflow-hidden rounded-md md:group-even:order-2"
+              className="always-dark @container relative aspect-square overflow-hidden rounded-md md:group-even:order-2"
             >
               {photos?.[step.id] ? (
                 <img

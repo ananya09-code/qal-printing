@@ -23,7 +23,7 @@ export function AgeGroups() {
             <dt className="font-semibold">{ageGroups[ageGroup]}</dt>
             <dd className="flex items-center gap-3">
               <div
-                className="h-5 rounded-r bg-gold"
+                className="h-5 rounded-r bg-(--border-color-gold)"
                 style={{ width: `${answered && (total / answered) * 85}%` }}
               />
               <b>{total}</b>

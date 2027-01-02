@@ -23,7 +23,7 @@ export function ProgressBar({ text, part }: ProgressBarProps) {
       >
         <div
           style={{ transform: `scaleX(${part})` }}
-          className="h-full origin-left rounded-full bg-gold transition-transform duration-300"
+          className="h-full origin-left rounded-full bg-(--border-color-gold) transition-transform duration-300"
         />
       </div>
     </div>

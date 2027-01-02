@@ -5,12 +5,12 @@ const numbers: { status: OrderStatus; label: string; colors: string }[] = [
   {
     status: "placed",
     label: "to call and confirm",
-    colors: "bg-gold text-ink hover:bg-gold-light",
+    colors: "always-dark bg-gold text-ink hover:bg-gold-light",
   },
   {
     status: "printing",
     label: "to print",
-    colors: "bg-paper text-ink hover:bg-white",
+    colors: "bg-paper text-ink hover:bg-paper/85",
   },
   {
     status: "ready",

@@ -17,7 +17,7 @@ export function Footer() {
   ] as const;
 
   return (
-    <footer className="relative border-t border-line bg-black pt-11 pb-8">
+    <footer className="relative border-t border-line bg-deep pt-11 pb-8">
       <div className="page-width grid gap-5 md:grid-cols-3 md:gap-7">
         <div className="space-y-3">
           <Logo height="h-8.5" />

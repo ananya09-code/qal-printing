@@ -7,7 +7,7 @@ export function DeliveryZipper() {
   return (
     <div
       aria-hidden="true"
-      className="@container-size absolute inset-y-15 -left-2.5 w-11 md:relative md:inset-y-0 md:left-0 md:col-span-full md:h-16 md:w-auto"
+      className="always-dark @container-size absolute inset-y-15 -left-2.5 w-11 md:relative md:inset-y-0 md:left-0 md:col-span-full md:h-16 md:w-auto"
     >
       <div className="@container-size absolute top-0 left-full h-11 w-[100cqh] origin-top-left rotate-90 [--gap:8px] [--slider:calc(var(--progress)*100cqw)] md:left-0 md:h-16 md:w-full md:rotate-0 md:[--gap:12px]">
         <div className="absolute inset-0 overflow-hidden rounded-sm">
