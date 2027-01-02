@@ -4,6 +4,8 @@ import { shirtImage, shirtPhotoLink } from "../../lib/shirtImage";
 import type { Shirt } from "../../lib/shirts";
 import { Dialog } from "../Dialog";
 import { Photo } from "../Photo";
+import { useT } from "../../lib/language";
+import { useShirtName } from "../../lib/shirtText";
 
 // The photos the owner has added. Only the front is always there.
 function listPhotos(shirt: Shirt) {
@@ -21,11 +23,17 @@ function listPhotos(shirt: Shirt) {
 }
 
 export function ShirtPhotos({ shirt }: { shirt: Shirt }) {
+  const t = useT();
   const [index, setIndex] = useState(0);
   const [isLarge, setIsLarge] = useState(false);
   const photos = listPhotos(shirt);
   const photo = photos[index] ?? photos[0]!;
   const { background } = shirtImage(shirt);
+  const shirtName = useShirtName();
+  const photoText = t("{shirt}, {photo}", {
+    shirt: shirtName(shirt),
+    photo: t(photo.name).toLowerCase(),
+  });
 
   return (
     <>
@@ -34,13 +42,13 @@ export function ShirtPhotos({ shirt }: { shirt: Shirt }) {
       >
         <button
           type="button"
-          aria-label={`Make the photo bigger: ${photo.name}`}
+          aria-label={`${t("Make the photo bigger")}: ${t(photo.name)}`}
           onClick={() => setIsLarge(true)}
           className="flex min-h-0 flex-1 cursor-zoom-in items-center justify-center"
         >
           <Photo
             src={photo.link}
-            alt={`${shirt.name}, ${photo.name.toLowerCase()}`}
+            alt={photoText}
             className="h-full max-w-full object-contain"
           />
           <span className="absolute top-4 right-4 flex size-11 items-center justify-center rounded-full bg-ink text-paper">
@@ -51,14 +59,14 @@ export function ShirtPhotos({ shirt }: { shirt: Shirt }) {
         {photos.length > 1 && (
           <div
             role="group"
-            aria-label="Photos"
+            aria-label={t("Photos")}
             className="flex justify-center gap-2"
           >
             {photos.map(({ name, link }, photoIndex) => (
               <button
                 key={name}
                 type="button"
-                aria-label={name}
+                aria-label={t(name)}
                 aria-pressed={photoIndex === index}
                 onClick={() => setIndex(photoIndex)}
                 className="size-15 overflow-hidden rounded-md border-2 border-transparent bg-black/15 aria-pressed:border-current"
@@ -70,16 +78,12 @@ export function ShirtPhotos({ shirt }: { shirt: Shirt }) {
         )}
       </div>
       {isLarge && (
-        <Dialog
-          title={`${shirt.name}, ${photo.name.toLowerCase()}`}
-          isWide
-          onClose={() => setIsLarge(false)}
-        >
+        <Dialog title={photoText} isWide onClose={() => setIsLarge(false)}>
           {/* Wider than a phone, so people can move it to look closely. */}
           <div className={`overflow-auto rounded-md ${background}`}>
             <Photo
               src={photo.link}
-              alt={shirt.name}
+              alt={shirtName(shirt)}
               className="w-[180%] max-w-none md:w-full"
             />
           </div>

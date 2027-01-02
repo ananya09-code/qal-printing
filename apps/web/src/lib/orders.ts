@@ -1,5 +1,6 @@
 import type { InferRequestType } from "hono/client";
 import { api, NoAnswerError } from "./api";
+import { useT } from "./language";
 import { makeContentsCode, readOrderTry, saveOrderTry } from "./orderTry";
 import { rememberPayLink } from "./payLinks";
 import { uploadFile } from "./uploadFile";
@@ -176,5 +177,8 @@ export async function sendCart(cart: CartToSend) {
   return id;
 }
 
-// 1001 becomes "QAL-1001".
-export const formatOrderNumber = (orderNumber: number) => `QAL-${orderNumber}`;
+// 1001 becomes "QAL-1001", or "ቃል-1001" in Amharic.
+export function useFormatOrderNumber() {
+  const t = useT();
+  return (orderNumber: number) => t("QAL-{number}", { number: orderNumber });
+}

@@ -1,10 +1,11 @@
 import { type FormEvent, useState } from "react";
 import { type AdminOrder, orderTotals } from "../../../lib/adminOrders";
-import { formatPrice } from "../../../lib/formatPrice";
-import { formatOrderNumber } from "../../../lib/orders";
+import { useFormatPrice } from "../../../lib/formatPrice";
+import { useFormatOrderNumber } from "../../../lib/orders";
 import { buttonStyles } from "../../buttonStyles";
 import { Dialog } from "../../Dialog";
 import { TextField } from "../../TextField";
+import { useT } from "../../../lib/language";
 
 type DeliveryDialogProps = {
   order: AdminOrder;
@@ -19,6 +20,9 @@ type DeliveryDialogProps = {
 
 // The delivery price that the owner and the customer agree on the phone
 export function DeliveryDialog(props: DeliveryDialogProps) {
+  const formatPrice = useFormatPrice();
+  const formatOrderNumber = useFormatOrderNumber();
+  const t = useT();
   const { order, title, buttonText, isConfirming, onDone, onClose } = props;
   const [fee, setFee] = useState(String(order.deliveryFeeEtb ?? ""));
   const { priceEtb } = orderTotals(order);
@@ -33,24 +37,26 @@ export function DeliveryDialog(props: DeliveryDialogProps) {
       <form onSubmit={handleSubmit} className="space-y-4">
         {isConfirming && !order.isPaid && (
           <p className="rounded-md border-2 border-error p-3 font-bold text-error">
-            {formatOrderNumber(order.orderNumber)} is not paid yet.
+            {t("{order} is not paid yet.", {
+              order: formatOrderNumber(order.orderNumber),
+            })}
           </p>
         )}
         <TextField
-          label={`Delivery to ${order.subCity}, ETB`}
+          label={t("Delivery to {place}, ETB", { place: t(order.subCity) })}
           inputMode="numeric"
           maxLength={6}
-          placeholder="0 is free"
+          placeholder={t("0 is free")}
           value={fee}
           onChange={(event) => setFee(event.target.value.replace(/\D/g, ""))}
         />
         <p className="flex justify-between gap-4 font-bold">
-          <span>Shirts and delivery</span>
+          <span>{t("Shirts and delivery")}</span>
           <span>{formatPrice(priceEtb + Number(fee))}</span>
         </p>
         {isConfirming && fee === "" && (
           <p className="text-[15px] text-muted">
-            You can leave it empty and fill it in later.
+            {t("You can leave it empty and fill it in later.")}
           </p>
         )}
         <div className="flex gap-3">
@@ -59,7 +65,7 @@ export function DeliveryDialog(props: DeliveryDialogProps) {
             onClick={onClose}
             className={`${buttonStyles.outline} min-h-12 flex-1 px-4`}
           >
-            Go back
+            {t("Go back")}
           </button>
           <button
             type="submit"

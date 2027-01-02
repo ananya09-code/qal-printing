@@ -1,7 +1,9 @@
-import { formatPrice } from "../../../lib/formatPrice";
+import { useFormatPrice } from "../../../lib/formatPrice";
 import { shirtImage } from "../../../lib/shirtImage";
 import type { Shirt } from "../../../lib/shirts";
 import { Photo } from "../../Photo";
+import { useT } from "../../../lib/language";
+import { useShirtName } from "../../../lib/shirtText";
 
 const nameSizes = {
   small:
@@ -11,7 +13,10 @@ const nameSizes = {
 };
 
 type PrintCardFaceProps = {
-  shirt: Pick<Shirt, "name" | "priceEtb" | "colors" | "photoId" | "isInStock">;
+  shirt: Pick<
+    Shirt,
+    "name" | "nameAm" | "priceEtb" | "colors" | "photoId" | "isInStock"
+  >;
   isLarge: boolean;
   // A photo that the owner has chosen but not saved yet
   newPhotoUrl?: string;
@@ -19,6 +24,9 @@ type PrintCardFaceProps = {
 
 // What a shirt looks like in the shop. The owner sees it too while adding one.
 export function PrintCardFace(props: PrintCardFaceProps) {
+  const formatPrice = useFormatPrice();
+  const t = useT();
+  const shirtName = useShirtName();
   const { shirt, isLarge, newPhotoUrl } = props;
   const { image, background } = shirtImage(shirt);
 
@@ -34,14 +42,14 @@ export function PrintCardFace(props: PrintCardFaceProps) {
       />
       {!shirt.isInStock && (
         <span className="absolute top-2.5 right-2.5 rounded bg-ink px-2 py-1 text-xs font-bold text-paper lg:text-sm">
-          Out of stock
+          {t("Out of stock")}
         </span>
       )}
       <span
         className={`absolute right-2.5 leading-tight font-bold ${isLarge ? nameSizes.large : nameSizes.small}`}
       >
         <b className="block font-black tracking-[-0.01em] uppercase">
-          {shirt.name}
+          {shirtName(shirt)}
         </b>
         {formatPrice(shirt.priceEtb)}
       </span>

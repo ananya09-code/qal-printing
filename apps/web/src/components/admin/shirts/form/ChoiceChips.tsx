@@ -1,3 +1,4 @@
+import { useT } from "../../../../lib/language";
 type ChoiceChipsProps = {
   label: string;
   options: string[];
@@ -7,6 +8,7 @@ type ChoiceChipsProps = {
 
 // Buttons where more than one can be on.
 export function ChoiceChips(props: ChoiceChipsProps) {
+  const t = useT();
   const { label, options, chosen, onChange } = props;
 
   const toggle = (option: string) =>
@@ -28,7 +30,7 @@ export function ChoiceChips(props: ChoiceChipsProps) {
             onClick={() => toggle(option)}
             className="min-h-11.5 min-w-12 rounded-md border-[1.5px] border-field px-3.5 font-bold first-letter:uppercase aria-pressed:border-paper aria-pressed:bg-paper aria-pressed:text-ink"
           >
-            {option}
+            {t(option)}
           </button>
         ))}
       </div>

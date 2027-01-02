@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
-import { useT } from "../../lib/language";
+import { useT, useErrorText } from "../../lib/language";
 import { paymentQuery, sendReceipt } from "../../lib/payments";
 import { buttonStyles } from "../buttonStyles";
 import { ErrorText } from "../ErrorText";
@@ -9,6 +9,7 @@ import { TextField } from "../TextField";
 import { ExampleMessage } from "./ExampleMessage";
 
 export function ReceiptForm({ orderId }: { orderId: string }) {
+  const errorText = useErrorText();
   const queryClient = useQueryClient();
   const t = useT();
   const [receipt, setReceipt] = useState("");
@@ -42,7 +43,7 @@ export function ReceiptForm({ orderId }: { orderId: string }) {
       />
       <ExampleMessage />
       {sendMutation.isError && (
-        <ErrorText>{t(sendMutation.error.message)}</ErrorText>
+        <ErrorText>{errorText(sendMutation.error)}</ErrorText>
       )}
       <button
         type="submit"

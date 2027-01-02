@@ -1,42 +1,47 @@
 import type { OrderChange, OrderStatus } from "../../../lib/adminOrders";
-import { formatPrice } from "../../../lib/formatPrice";
-import { formatOrderNumber } from "../../../lib/orders";
+import { useFormatPrice } from "../../../lib/formatPrice";
+import { useFormatOrderNumber } from "../../../lib/orders";
 import { DrawnCheck } from "../../DrawnCheck";
 import { ErrorText } from "../../ErrorText";
 import type { OrderChanger } from "./useOrderChange";
+import { useT, useErrorText } from "../../../lib/language";
 
 const statusTexts: Record<OrderStatus, string> = {
-  placed: "is new again",
-  printing: "is ready to print",
-  ready: "is printed and ready to deliver",
-  delivered: "is delivered",
-  cancelled: "is cancelled",
+  placed: "{order} is new again.",
+  printing: "{order} is ready to print.",
+  ready: "{order} is printed and ready to deliver.",
+  delivered: "{order} is delivered.",
+  cancelled: "{order} is cancelled.",
 };
 
-// What happened, after the order's number
+// What happened to the order
 function describe(change: OrderChange) {
-  if (change.status) return statusTexts[change.status] ?? "is changed";
+  if (change.status) return statusTexts[change.status];
   if (change.isPaid !== undefined) {
-    return change.isPaid ? "is paid" : "is not paid";
+    return change.isPaid ? "{order} is paid." : "{order} is not paid.";
   }
   if (change.isPaymentRefused !== undefined) {
     return change.isPaymentRefused
-      ? "is marked as money not received"
-      : "is back in payments to check";
+      ? "{order} is marked as money not received."
+      : "{order} is back in payments to check.";
   }
   if (change.isCallMissed !== undefined) {
     return change.isCallMissed
-      ? "moved down the list. Try again later"
-      : "is back where it was";
+      ? "{order} moved down the list. Try again later."
+      : "{order} is back where it was.";
   }
   return change.deliveryFeeEtb === null || change.deliveryFeeEtb === undefined
-    ? "has no delivery price now"
-    : `has a delivery price of ${formatPrice(change.deliveryFeeEtb)}`;
+    ? "{order} has no delivery price now."
+    : "{order} has a delivery price of {price}.";
 }
 
 // Says what the last button did, and takes it back after a wrong tap. It stays
 // at the bottom of the screen, because the order has already left its list.
 export function LastChange({ change }: { change: OrderChanger }) {
+  const formatPrice = useFormatPrice();
+  const errorText = useErrorText();
+  const formatOrderNumber = useFormatOrderNumber();
+  const t = useT();
   const { variables, isSuccess, isError, error, isPending } = change;
   const order = variables?.order;
 
@@ -51,16 +56,20 @@ export function LastChange({ change }: { change: OrderChanger }) {
           {isError ? (
             <div className="py-2">
               <ErrorText>
-                {formatOrderNumber(order.orderNumber)} did not change.{" "}
-                {error.message}
+                {t("{order} did not change.", {
+                  order: formatOrderNumber(order.orderNumber),
+                })}{" "}
+                {errorText(error)}
               </ErrorText>
             </div>
           ) : (
             <p className="flex items-center gap-2 py-2">
               <DrawnCheck className="size-5.5" />
               <span>
-                <b>{formatOrderNumber(order.orderNumber)}</b>{" "}
-                {describe(variables.change)}.
+                {t(describe(variables.change), {
+                  order: formatOrderNumber(order.orderNumber),
+                  price: formatPrice(variables.change.deliveryFeeEtb ?? 0),
+                })}
               </span>
             </p>
           )}
@@ -72,11 +81,11 @@ export function LastChange({ change }: { change: OrderChanger }) {
                 onClick={change.undo}
                 className="min-h-11"
               >
-                Undo
+                {t("Undo")}
               </button>
             )}
             <button type="button" onClick={change.reset} className="min-h-11">
-              Close
+              {t("Close")}
             </button>
           </div>
         </div>

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { formatPrice } from "../../lib/formatPrice";
+import { useFormatPrice } from "../../lib/formatPrice";
 import { useT } from "../../lib/language";
 import { buttonStyles } from "../buttonStyles";
 
@@ -7,6 +7,7 @@ type PayToProps = { name: string; number: string; totalEtb: number };
 
 // Everything the customer types in the Telebirr app, each with a copy button
 export function PayTo({ name, number, totalEtb }: PayToProps) {
+  const formatPrice = useFormatPrice();
   const t = useT();
 
   return (

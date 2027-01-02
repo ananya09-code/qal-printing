@@ -2,6 +2,7 @@ import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { buttonStyles } from "../buttonStyles";
 import { EmptyState } from "../EmptyState";
+import { useT } from "../../lib/language";
 
 type AdminEmptyProps = {
   icon: LucideIcon;
@@ -23,12 +24,15 @@ export const AdminEmpty = ({ icon: Icon, ...rest }: AdminEmptyProps) => (
 );
 
 // A button for when a search finds nothing
-export const ShowAllButton = ({ onClick }: { onClick: () => void }) => (
-  <button
-    type="button"
-    onClick={onClick}
-    className={`${buttonStyles.outline} min-h-11 px-4 text-[15px]`}
-  >
-    Show all
-  </button>
-);
+export const ShowAllButton = ({ onClick }: { onClick: () => void }) => {
+  const t = useT();
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`${buttonStyles.outline} min-h-11 px-4 text-[15px]`}
+    >
+      {t("Show all")}
+    </button>
+  );
+};

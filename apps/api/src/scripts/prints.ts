@@ -107,6 +107,11 @@ export const sharedDetails = {
   isVisible: true,
   soldOutSizes: [],
   category: "",
+  // The site knows the Amharic for these 15:
+  // apps/web/src/lib/amharic/shirts.ts
+  nameAm: "",
+  descriptionAm: "",
+  categoryAm: "",
   backPhotoId: null,
   closePhotoId: null,
   wornPhotoId: null,

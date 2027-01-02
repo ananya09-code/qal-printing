@@ -1,5 +1,5 @@
 import { type AdminOrder, orderTotals } from "../../../lib/adminOrders";
-import { formatPrice } from "../../../lib/formatPrice";
+import { useFormatPrice } from "../../../lib/formatPrice";
 import { formatPlace } from "../../../lib/places";
 import { MapButton } from "../MapButton";
 import { CallButton } from "./CallButton";
@@ -10,9 +10,11 @@ import { OrderProgress } from "./OrderProgress";
 import { PaidTag } from "./OrderTags";
 import { ToCollect } from "./ToCollect";
 import type { OrderChanger } from "./useOrderChange";
+import { dateLocale } from "../../../lib/formatDay";
+import { type Language, useLanguage, useT } from "../../../lib/language";
 
-const formatDate = (date: string) =>
-  new Date(date).toLocaleString("en-GB", {
+const formatDate = (date: string, language: Language) =>
+  new Date(date).toLocaleString(dateLocale(language), {
     dateStyle: "medium",
     timeStyle: "short",
   });
@@ -20,6 +22,9 @@ const formatDate = (date: string) =>
 type OrderDetailsProps = { order: AdminOrder; change: OrderChanger };
 
 export function OrderDetails({ order, change }: OrderDetailsProps) {
+  const language = useLanguage();
+  const t = useT();
+  const formatPrice = useFormatPrice();
   const { priceEtb } = orderTotals(order);
   const isCancelled = order.status === "cancelled";
 
@@ -33,14 +38,16 @@ export function OrderDetails({ order, change }: OrderDetailsProps) {
             {order.customerName}
             {!isCancelled && <PaidTag order={order} />}
           </p>
-          <p>{formatPlace(order)}</p>
+          <p>{formatPlace(order, t)}</p>
           <div className="flex flex-wrap gap-2.5">
             <CallButton order={order} />
             <MapButton place={order} />
           </div>
-          {order.note && <p>Note: {order.note}</p>}
+          {order.note && <p>{t("Note: {note}", { note: order.note })}</p>}
           <p className="text-sm text-muted">
-            Ordered {formatDate(order.createdAt)}
+            {t("Ordered {date}", {
+              date: formatDate(order.createdAt, language),
+            })}
           </p>
         </div>
 
@@ -58,12 +65,12 @@ export function OrderDetails({ order, change }: OrderDetailsProps) {
 
       <div className="space-y-1 border-t border-line pt-4">
         <p>
-          Shirts: <b>{formatPrice(priceEtb)}</b>
+          {t("Shirts:")} <b>{formatPrice(priceEtb)}</b>
         </p>
         <DeliveryFee order={order} change={change} />
         {order.deliveryFeeEtb !== null && (
           <p className="text-xl">
-            Total: <b>{formatPrice(priceEtb + order.deliveryFeeEtb)}</b>
+            {t("Total:")} <b>{formatPrice(priceEtb + order.deliveryFeeEtb)}</b>
           </p>
         )}
         {!isCancelled && order.status !== "delivered" && (

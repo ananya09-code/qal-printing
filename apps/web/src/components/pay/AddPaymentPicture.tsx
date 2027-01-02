@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ImageUp } from "lucide-react";
 import { useState } from "react";
-import { useT } from "../../lib/language";
+import { useT, useErrorText } from "../../lib/language";
 import {
   type PaymentPageData,
   paymentFileTypes,
@@ -18,6 +18,7 @@ type AddPaymentPictureProps = { orderId: string; page: PaymentPageData };
 // Many people only have a screenshot. The owner looks at it, so sending one never
 // means that the order is paid.
 export function AddPaymentPicture({ orderId, page }: AddPaymentPictureProps) {
+  const errorText = useErrorText();
   const { pictureCount, canAddPicture } = page;
   const t = useT();
   const queryClient = useQueryClient();
@@ -82,7 +83,7 @@ export function AddPaymentPicture({ orderId, page }: AddPaymentPictureProps) {
         />
       )}
       {sendMutation.isError && (
-        <ErrorText>{t(sendMutation.error.message)}</ErrorText>
+        <ErrorText>{errorText(sendMutation.error)}</ErrorText>
       )}
       <p className="text-sm text-muted">
         {t(

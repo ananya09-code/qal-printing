@@ -1,4 +1,11 @@
-import { and, desc, eq, inArray, notInArray } from "drizzle-orm";
+import {
+  and,
+  desc,
+  eq,
+  getTableColumns,
+  inArray,
+  notInArray,
+} from "drizzle-orm";
 import { db } from "../../db/client.ts";
 import { orderItems, orders, payments, shirts } from "../../db/schema.ts";
 
@@ -17,8 +24,9 @@ export async function readCustomerOrders(phone: string) {
     .orderBy(desc(orders.orderNumber))
     .limit(mostOrders);
   const itemRows = await db
-    .select()
+    .select({ ...getTableColumns(orderItems), nameAm: shirts.nameAm })
     .from(orderItems)
+    .leftJoin(shirts, eq(shirts.id, orderItems.shirtId))
     .where(
       inArray(
         orderItems.orderId,
@@ -81,6 +89,7 @@ export async function readCustomerOrders(phone: string) {
       ),
       shirts: items.map((item) => ({
         name: item.shirtName,
+        nameAm: item.nameAm ?? "",
         color: item.color,
         size: item.size,
         quantity: item.quantity,

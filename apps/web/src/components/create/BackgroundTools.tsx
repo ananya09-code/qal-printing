@@ -6,6 +6,7 @@ import {
   type CutOutChoice,
   removeBackground,
 } from "./removeBackground";
+import { useT } from "../../lib/language";
 
 const labels = {
   keep: "No",
@@ -22,6 +23,7 @@ type BackgroundToolsProps = {
 };
 
 export function BackgroundTools({ print, onChange }: BackgroundToolsProps) {
+  const t = useT();
   const { picture, cutOut } = print;
   const cut = (choice: CutOutChoice) =>
     onChange(removeBackground(picture.view, choice));
@@ -36,15 +38,16 @@ export function BackgroundTools({ print, onChange }: BackgroundToolsProps) {
   return (
     <div className="space-y-3">
       <ChoiceButtons
-        label="Remove the background"
+        label={t("Remove the background")}
         options={Object.values(labels)}
         chosen={labels[cutOut?.where ?? "keep"]}
+        format={t}
         onChoose={choose}
       />
       {cutOut && (
         <>
           <RangeField
-            label="How much"
+            label={t("How much")}
             min={1}
             max={100}
             value={cutOut.strength}
@@ -53,8 +56,9 @@ export function BackgroundTools({ print, onChange }: BackgroundToolsProps) {
           />
           {!cutOut.isPlain && (
             <p role="status" className="text-[15px] font-semibold text-error">
-              This works best on one plain color. This background has more, so
-              look at the edges closely.
+              {t(
+                "This works best on one plain color. This background has more, so look at the edges closely.",
+              )}
             </p>
           )}
         </>

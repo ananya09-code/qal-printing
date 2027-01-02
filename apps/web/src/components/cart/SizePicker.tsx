@@ -30,7 +30,7 @@ export function SizePicker({ shirt, size, onChange }: SizePickerProps) {
           const isSoldOut = shirt.soldOutSizes.includes(option);
           return (
             <option key={option} value={option} disabled={isSoldOut}>
-              {isSoldOut ? `${option}, ${t("sold out")}` : option}
+              {isSoldOut ? `${option}${t(",")} ${t("sold out")}` : option}
             </option>
           );
         })}

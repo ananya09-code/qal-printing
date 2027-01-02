@@ -9,11 +9,12 @@ import {
   sharpPixelsPerInch,
 } from "../../../lib/placement";
 import { buttonStyles } from "../../buttonStyles";
+import { useT } from "../../../lib/language";
 
 const buttonStyle = `${buttonStyles.outline} min-h-11 px-4 text-[15px]`;
 
 const placeInPile = (layer: number, count: number) =>
-  layer === 0 ? " (at the bottom)" : layer === count - 1 ? " (on top)" : "";
+  layer === 0 ? "(at the bottom)" : layer === count - 1 ? "(on top)" : "";
 
 type PrintInstructionsProps = {
   print: OrderPrint;
@@ -24,6 +25,7 @@ type PrintInstructionsProps = {
 // How to print one picture. The cm come from the print area as it was when the
 // customer ordered, so changing the Print sizes page never changes an order.
 export function PrintInstructions(props: PrintInstructionsProps) {
+  const t = useT();
   const { print, countOnSide } = props;
   const { areaWidthCm, areaHeightCm, widthPercent, rotationDegrees } = print;
   const size = printedSize(print, print, areaWidthCm);
@@ -34,50 +36,70 @@ export function PrintInstructions(props: PrintInstructionsProps) {
   return (
     <div className="space-y-2 border-t border-line pt-4">
       <h3 className="font-bold">
-        <span className="capitalize">{print.side}</span>
+        <span className="capitalize">{t(print.side)}</span>
         {countOnSide > 1 &&
-          `, picture ${print.layer + 1} of ${countOnSide}${placeInPile(print.layer, countOnSide)}`}
+          `${t(",")} ${t("picture {number} of {count}", { number: print.layer + 1, count: countOnSide })} ${t(placeInPile(print.layer, countOnSide))}`}
       </h3>
       <p className="text-xl font-extrabold">
-        {formatCm(size.widthCm)} × {formatCm(size.heightCm)} cm
+        {t("{width} × {height} cm", {
+          width: formatCm(size.widthCm),
+          height: formatCm(size.heightCm),
+        })}
       </p>
       <ul className="text-[15px] text-muted">
         <li>
-          Width: {formatCm(widthPercent)}% of {formatCm(areaWidthCm)} cm ={" "}
-          {formatCm(size.widthCm)} cm
+          {t("Width: {percent}% of {area} cm = {width} cm", {
+            percent: formatCm(widthPercent),
+            area: formatCm(areaWidthCm),
+            width: formatCm(size.widthCm),
+          })}
         </li>
         <li>
-          Middle of the picture: {formatCm(fromLeft)} cm from the left and{" "}
-          {formatCm(fromTop)} cm from the top of the print area (
-          {formatCm(areaWidthCm)} × {formatCm(areaHeightCm)} cm)
+          {t(
+            "Middle of the picture: {left} cm from the left and {top} cm from the top of the print area ({width} × {height} cm)",
+            {
+              left: formatCm(fromLeft),
+              top: formatCm(fromTop),
+              width: formatCm(areaWidthCm),
+              height: formatCm(areaHeightCm),
+            },
+          )}
         </li>
         {turn !== 0 && (
           <li>
-            Turned {Math.abs(turn)}° to the {turn > 0 ? "right" : "left"}
+            {t(
+              turn > 0
+                ? "Turned {degrees}° to the right"
+                : "Turned {degrees}° to the left",
+              { degrees: Math.abs(turn) },
+            )}
           </li>
         )}
         <li>
-          File: {print.widthPx} × {print.heightPx} pixels
+          {t("File: {width} × {height} pixels", {
+            width: print.widthPx,
+            height: print.heightPx,
+          })}
         </li>
       </ul>
       {size.pixelsPerInch < sharpPixelsPerInch && (
         <p className="text-[15px] font-semibold text-error">
-          This picture is small and may print blurry.
+          {t("This picture is small and may print blurry.")}
         </p>
       )}
       {print.originalId && (
         <p className="text-[15px]">
-          The customer removed the background. Print the cut-out.
+          {t("The customer removed the background. Print the cut-out.")}
         </p>
       )}
       <div className="flex flex-wrap gap-3">
         {print.originalId && (
           <a href={printFileLink(print.id)} className={buttonStyle}>
-            Download the cut-out
+            {t("Download the cut-out")}
           </a>
         )}
         <a href={originalPictureLink(print.id)} className={buttonStyle}>
-          Download the original
+          {t("Download the original")}
         </a>
       </div>
     </div>

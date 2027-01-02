@@ -60,6 +60,11 @@ export const shirts = pgTable("shirts", {
   slug: text().notNull().unique(),
   name: text().notNull(),
   description: text().notNull(),
+  // The same in Amharic. When one is empty, the site uses the translation it
+  // knows, or what is above.
+  nameAm: text("name_am").notNull().default(""),
+  descriptionAm: text("description_am").notNull().default(""),
+  categoryAm: text("category_am").notNull().default(""),
   // Whole Ethiopian birr
   priceEtb: integer("price_etb").notNull(),
   colors: text().array().notNull(),
@@ -126,6 +131,12 @@ export const shopSettings = pgTable(
     exchangeRule: text("exchange_rule"),
     badPrintRule: text("bad_print_rule"),
     refundRule: text("refund_rule"),
+    // The same in Amharic. When one is empty, the site shows the one above.
+    openingHoursAm: text("opening_hours_am"),
+    modelNoteAm: text("model_note_am"),
+    exchangeRuleAm: text("exchange_rule_am"),
+    badPrintRuleAm: text("bad_print_rule_am"),
+    refundRuleAm: text("refund_rule_am"),
     // The size of the shirt itself, for the sizes that are measured
     sizeChart: jsonb("size_chart")
       .$type<Partial<Record<string, ShirtMeasures>>>()

@@ -1,5 +1,6 @@
 import type { PrintArea } from "../../../lib/adminPrintAreas";
 import { allSizes } from "../../../lib/adminShirts";
+import type { Translate } from "../../../lib/language";
 
 // What the owner typed for one side of one shirt size
 export type AreaInput = Pick<PrintArea, "side" | "shirtSize"> & {
@@ -31,21 +32,27 @@ export const copyFrontToBack = (inputs: AreaInput[]) =>
     const front = inputs.find(
       (other) => other.shirtSize === area.shirtSize && other.side === "front",
     );
-    return front
-      ? { ...area, width: front.width, height: front.height }
-      : area;
+    return front ? { ...area, width: front.width, height: front.height } : area;
   });
 
 // What customers can't order, or null when both sides are filled in
-export function findSizeWarning(inputs: AreaInput[], shirtSize: string) {
+export function findSizeWarning(
+  inputs: AreaInput[],
+  shirtSize: string,
+  t: Translate,
+) {
   const empty = inputs.filter(
     (area) =>
-      area.shirtSize === shirtSize && !(Number(area.width) && Number(area.height)),
+      area.shirtSize === shirtSize &&
+      !(Number(area.width) && Number(area.height)),
   );
   if (empty.length === 0) return null;
   return empty.length === sides.length
-    ? `Customers can't order ${shirtSize} yet.`
-    : `Customers can't print on the ${empty[0]?.side} of ${shirtSize} yet.`;
+    ? t("Customers can't order {size} yet.", { size: shirtSize })
+    : t("Customers can't print on the {side} of {size} yet.", {
+        side: t(empty[0]!.side),
+        size: shirtSize,
+      });
 }
 
 // Leaves out the empty ones. The API checks the numbers.

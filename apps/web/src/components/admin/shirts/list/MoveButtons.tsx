@@ -1,4 +1,5 @@
 import { ArrowDown, ArrowUp, ArrowUpToLine } from "lucide-react";
+import { useT } from "../../../../lib/language";
 
 const buttonStyle =
   "flex size-11 items-center justify-center rounded-md border-[1.5px] border-field disabled:opacity-35";
@@ -13,6 +14,7 @@ type MoveButtonsProps = {
 
 // Changes the place of a shirt in the shop
 export function MoveButtons(props: MoveButtonsProps) {
+  const t = useT();
   const { name, index, count, isBusy, onMove } = props;
   const isFirst = index === 0;
 
@@ -20,8 +22,8 @@ export function MoveButtons(props: MoveButtonsProps) {
     <div className="flex gap-1 sm:gap-1.5">
       <button
         type="button"
-        aria-label={`Put ${name} first`}
-        title="Put first"
+        aria-label={t("Put {name} first", { name })}
+        title={t("Put first")}
         disabled={isBusy || isFirst}
         onClick={() => onMove(0)}
         className={buttonStyle}
@@ -30,8 +32,8 @@ export function MoveButtons(props: MoveButtonsProps) {
       </button>
       <button
         type="button"
-        aria-label={`Move ${name} up`}
-        title="Move up"
+        aria-label={t("Move {name} up", { name })}
+        title={t("Move up")}
         disabled={isBusy || isFirst}
         onClick={() => onMove(index - 1)}
         className={buttonStyle}
@@ -40,8 +42,8 @@ export function MoveButtons(props: MoveButtonsProps) {
       </button>
       <button
         type="button"
-        aria-label={`Move ${name} down`}
-        title="Move down"
+        aria-label={t("Move {name} down", { name })}
+        title={t("Move down")}
         disabled={isBusy || index === count - 1}
         onClick={() => onMove(index + 1)}
         className={buttonStyle}

@@ -4,7 +4,7 @@ import {
   adminOrdersQuery,
   orderTotals,
 } from "../../../lib/adminOrders";
-import { formatPrice } from "../../../lib/formatPrice";
+import { useFormatPrice } from "../../../lib/formatPrice";
 import { formatPlace } from "../../../lib/places";
 import { buttonStyles } from "../../buttonStyles";
 import { ErrorText } from "../../ErrorText";
@@ -22,9 +22,12 @@ import { PaymentsToCheck } from "./PaymentsToCheck";
 import { SetupWarnings } from "./SetupWarnings";
 import { TodayList } from "./TodayList";
 import { TodayOrder } from "./TodayOrder";
+import { useT, useLanguage } from "../../../lib/language";
+import { dateLocale } from "../../../lib/formatDay";
+import { type Language } from "../../../lib/language";
 
-const formatToday = (now: number) =>
-  new Date(now).toLocaleDateString("en-GB", {
+const formatToday = (now: number, language: Language) =>
+  new Date(now).toLocaleDateString(dateLocale(language), {
     weekday: "long",
     day: "numeric",
     month: "long",
@@ -40,6 +43,9 @@ const sortCalls = (orders: AdminOrder[]) =>
 // What to do now, oldest orders first. It loads the orders again every minute
 // while it is on the screen.
 export function TodayPage() {
+  const language = useLanguage();
+  const formatPrice = useFormatPrice();
+  const t = useT();
   const {
     data,
     dataUpdatedAt: now,
@@ -50,18 +56,19 @@ export function TodayPage() {
 
   return (
     <>
-      <AdminHeading>{formatToday(now)}</AdminHeading>
+      <AdminHeading>{formatToday(now, language)}</AdminHeading>
       {isRefetchError && (
         <ErrorText>
-          We could not get new orders. Check your internet, then open this page
-          again.
+          {t(
+            "We could not get new orders. Check your internet, then open this page again.",
+          )}
         </ErrorText>
       )}
       <BigNumbers orders={orders} />
       <SetupWarnings />
 
       <fieldset disabled={change.isPending} className="space-y-9">
-        <legend className="sr-only">Orders to work on</legend>
+        <legend className="sr-only">{t("Orders to work on")}</legend>
         <PaymentsToCheck
           orders={orders}
           now={now}
@@ -73,9 +80,9 @@ export function TodayPage() {
 
         <div className="grid gap-9 lg:grid-cols-2">
           <TodayList
-            title="Call these people first"
+            title={t("Call these people first")}
             status="placed"
-            emptyText="Nobody to call. New orders show here by themselves."
+            emptyText={t("Nobody to call. New orders show here by themselves.")}
             orders={sortCalls(orders)}
           >
             {(order) => (
@@ -93,7 +100,7 @@ export function TodayPage() {
                       }
                       className={`${buttonStyles.outline} min-h-11 px-4 text-[15px]`}
                     >
-                      No answer
+                      {t("No answer")}
                     </button>
                     <NextStepButton order={order} change={change} />
                   </>
@@ -101,20 +108,21 @@ export function TodayPage() {
               >
                 <MissedCalls order={order} />
                 <p>
-                  {formatPlace(order)}. Shirts:{" "}
+                  {formatPlace(order, t)}
+                  {t(".")} {t("Shirts:")}{" "}
                   <b>{formatPrice(orderTotals(order).priceEtb)}</b>
                 </p>
                 <DeliveryFee order={order} change={change} />
-                {order.note && <p>Note: {order.note}</p>}
+                {order.note && <p>{t("Note: {note}", { note: order.note })}</p>}
               </TodayOrder>
             )}
           </TodayList>
 
           <div className="space-y-9">
             <TodayList
-              title="Print next"
+              title={t("Print next")}
               status="printing"
-              emptyText="Nothing to print."
+              emptyText={t("Nothing to print.")}
               orders={orders}
             >
               {(order) => (
@@ -124,15 +132,17 @@ export function TodayPage() {
                   now={now}
                   buttons={<NextStepButton order={order} change={change} />}
                 >
-                  {order.note && <p>Note: {order.note}</p>}
+                  {order.note && (
+                    <p>{t("Note: {note}", { note: order.note })}</p>
+                  )}
                 </TodayOrder>
               )}
             </TodayList>
 
             <TodayList
-              title="Deliver next"
+              title={t("Deliver next")}
               status="ready"
-              emptyText="Nothing to deliver."
+              emptyText={t("Nothing to deliver.")}
               orders={orders}
             >
               {(order) => (
@@ -148,8 +158,10 @@ export function TodayPage() {
                     </>
                   }
                 >
-                  <p>{formatPlace(order)}</p>
-                  {order.note && <p>Note: {order.note}</p>}
+                  <p>{formatPlace(order, t)}</p>
+                  {order.note && (
+                    <p>{t("Note: {note}", { note: order.note })}</p>
+                  )}
                   <ToCollect order={order} />
                 </TodayOrder>
               )}

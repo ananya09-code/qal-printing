@@ -5,10 +5,12 @@ import {
   needsPaymentCheck,
   type OrderStatus,
 } from "../../../lib/adminOrders";
-import { formatOrderNumber } from "../../../lib/orders";
+import { useFormatOrderNumber } from "../../../lib/orders";
 import { CheckPaymentTag, PaidTag } from "../orders/OrderTags";
 import { formatAge } from "./formatAge";
 import { ShirtsToPrint } from "./ShirtsToPrint";
+import { useLanguage } from "../../../lib/language";
+import { useT } from "../../../lib/language";
 
 type TodayOrderProps = {
   order: AdminOrder;
@@ -20,6 +22,9 @@ type TodayOrderProps = {
 
 // The name opens the whole order on the Orders page.
 export function TodayOrder(props: TodayOrderProps) {
+  const language = useLanguage();
+  const t = useT();
+  const formatOrderNumber = useFormatOrderNumber();
   const { order, now, children, buttons } = props;
   const orderNumber = formatOrderNumber(order.orderNumber);
 
@@ -37,7 +42,10 @@ export function TodayOrder(props: TodayOrderProps) {
         >
           <b className="block group-hover:underline">{order.customerName}</b>
           <span className="block text-sm text-muted">
-            {orderNumber}, ordered {formatAge(order.createdAt, now)}
+            {t("{order}, ordered {age}", {
+              order: orderNumber,
+              age: formatAge(order.createdAt, now, language),
+            })}
           </span>
         </Link>
         <span className="flex flex-wrap gap-2">

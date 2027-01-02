@@ -1,11 +1,13 @@
 import { useT } from "../../lib/language";
-import { useShop } from "../../lib/shop";
+import { useShop, useShopTexts } from "../../lib/shop";
 import { PhoneLink } from "../PhoneLink";
 
 export function ContactCard() {
   const shop = useShop();
+  const { openingHours } = useShopTexts();
   const t = useT();
-  if (!shop?.phone && !shop?.openingHours && !shop?.telegramUrl) return null;
+  if (!shop) return null;
+  if (!shop.phone && !openingHours && !shop.telegramUrl) return null;
 
   return (
     <aside className="always-dark space-y-3 bg-gold px-6 py-6.5 text-ink">
@@ -25,7 +27,7 @@ export function ContactCard() {
           {t("Write to us on Telegram")}
         </a>
       )}
-      {shop.openingHours && <p>{shop.openingHours}</p>}
+      {openingHours && <p>{openingHours}</p>}
     </aside>
   );
 }

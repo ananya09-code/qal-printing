@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { CircleCheck } from "lucide-react";
 import type { ReactNode } from "react";
 import type { AdminOrder, OrderStatus } from "../../../lib/adminOrders";
+import { useT } from "../../../lib/language";
 
 const mostShown = 5;
 
@@ -17,6 +18,7 @@ type TodayListProps = {
 
 // The oldest orders with one status, and a link to the rest
 export function TodayList(props: TodayListProps) {
+  const t = useT();
   const { title, status, emptyText, children } = props;
   const orders = props.orders.filter((order) => order.status === status);
 
@@ -43,7 +45,7 @@ export function TodayList(props: TodayListProps) {
           search={{ status }}
           className="flex min-h-12 items-center font-bold underline decoration-2 underline-offset-4"
         >
-          See all {orders.length}
+          {t("See all {count}", { count: orders.length })}
         </Link>
       )}
     </section>

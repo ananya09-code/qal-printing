@@ -5,6 +5,7 @@ import { type OrderPreview, orderPreviewsQuery } from "../../lib/savedDesigns";
 import { shirtImage } from "../../lib/shirtImage";
 import { useFileLink } from "../cart/useFileLink";
 import { Photo } from "../Photo";
+import { useShirtName } from "../../lib/shirtText";
 
 type OrderedShirt = CustomerOrder["shirts"][number];
 
@@ -49,6 +50,7 @@ export function OrderedShirts({ shirts, orderId = "" }: OrderedShirtsProps) {
 type ShirtRowProps = { shirt: OrderedShirt; preview: OrderPreview | null };
 
 function ShirtRow({ shirt, preview }: ShirtRowProps) {
+  const shirtName = useShirtName();
   const previewLink = useFileLink(preview?.file);
   const t = useT();
   const { image, background } = shirtImage({
@@ -73,7 +75,7 @@ function ShirtRow({ shirt, preview }: ShirtRowProps) {
         />
       )}
       <p className="wrap-anywhere">
-        <b className="block">{t(shirt.name)}</b>
+        <b className="block">{shirtName(shirt)}</b>
         <span className="text-muted">
           <span className="inline-block first-letter:uppercase">
             {t("{color}, size {size}", {
@@ -81,7 +83,7 @@ function ShirtRow({ shirt, preview }: ShirtRowProps) {
               size: shirt.size,
             })}
           </span>
-          , {t("{count} pcs", { count: shirt.quantity })}
+          {t(",")} {t("{count} pcs", { count: shirt.quantity })}
         </span>
       </p>
     </li>

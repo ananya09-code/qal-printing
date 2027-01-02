@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
 import { type Account, accountQuery, formatPhone } from "../../lib/account";
-import { useT } from "../../lib/language";
+import { useT, useErrorText } from "../../lib/language";
 import type { SendProgress } from "../../lib/orders";
 import { DetailsCard } from "../account/DetailsCard";
 import { buttonStyles } from "../buttonStyles";
@@ -28,6 +28,7 @@ type OrderFormProps = {
 };
 
 export function OrderForm(props: OrderFormProps) {
+  const errorText = useErrorText();
   const { account, totalEtb, send, onSent } = props;
   const [note, setNote] = useState("");
   const [isEditing, setIsEditing] = useState(false);
@@ -93,7 +94,7 @@ export function OrderForm(props: OrderFormProps) {
           />
         )}
         {sendMutation.isError && (
-          <ErrorText>{t(sendMutation.error.message)}</ErrorText>
+          <ErrorText>{errorText(sendMutation.error)}</ErrorText>
         )}
         <button
           type="submit"

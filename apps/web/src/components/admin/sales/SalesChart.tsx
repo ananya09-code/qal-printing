@@ -4,11 +4,13 @@ import {
   type SalesPeriod,
   totalEtb,
 } from "../../../lib/adminSales";
-import { formatPrice } from "../../../lib/formatPrice";
+import { useFormatPrice } from "../../../lib/formatPrice";
 import { longDate, shortDate } from "../../../lib/salesDates";
 import { countOrders } from "./countOrders";
 import { findChartTop } from "./findChartTop";
 import { MoneySplit, moneyStyles } from "./MoneySplit";
+import { useT } from "../../../lib/language";
+import { useLanguage } from "../../../lib/language";
 
 // There is only room for a date under every fourth column.
 const dateEvery = 4;
@@ -20,6 +22,9 @@ type SalesChartProps = { by: SalesPeriod; periods: PeriodSales[] };
 // One column for each day, week or month. Touching or pointing at a column
 // shows its numbers above the chart. It starts with the newest one.
 export function SalesChart({ by, periods }: SalesChartProps) {
+  const t = useT();
+  const language = useLanguage();
+  const formatPrice = useFormatPrice();
   const [chosenStart, setChosenStart] = useState<string>();
   const newest = periods.at(-1);
   const chosen =
@@ -35,8 +40,9 @@ export function SalesChart({ by, periods }: SalesChartProps) {
     <div className="max-w-200 space-y-4">
       <div aria-live="polite" className="space-y-1.5">
         <p>
-          <b>{longDate(chosen.startsOn, by)}:</b> {countOrders(chosen.orderCount)}
-          , <b>{formatPrice(totalEtb(chosen))}</b>
+          <b>{longDate(chosen.startsOn, by, language)}:</b>{" "}
+          {countOrders(chosen.orderCount, t)}
+          {t(",")} <b>{formatPrice(totalEtb(chosen))}</b>
         </p>
         <MoneySplit {...chosen} />
       </div>
@@ -58,7 +64,7 @@ export function SalesChart({ by, periods }: SalesChartProps) {
             <button
               key={period.startsOn}
               type="button"
-              aria-label={`${longDate(period.startsOn, by)}: ${countOrders(period.orderCount)}, ${formatPrice(totalEtb(period))}`}
+              aria-label={`${longDate(period.startsOn, by, language)}: ${countOrders(period.orderCount, t)}${t(",")} ${formatPrice(totalEtb(period))}`}
               aria-pressed={period === chosen}
               onClick={() => setChosenStart(period.startsOn)}
               onFocus={() => setChosenStart(period.startsOn)}
@@ -90,7 +96,7 @@ export function SalesChart({ by, periods }: SalesChartProps) {
           >
             {(periods.length - 1 - index) % dateEvery === 0 && (
               <span className="flex w-0 justify-center whitespace-nowrap">
-                {shortDate(startsOn, by)}
+                {shortDate(startsOn, by, language)}
               </span>
             )}
           </span>
@@ -98,8 +104,10 @@ export function SalesChart({ by, periods }: SalesChartProps) {
       </div>
       {periods.length > mostOnPhones && (
         <p className="text-sm text-muted md:hidden">
-          The chart shows the newest {mostOnPhones}. The rest is under "All the
-          numbers".
+          {t(
+            'The chart shows the newest {count}. The rest is under "All the numbers".',
+            { count: mostOnPhones },
+          )}
         </p>
       )}
     </div>

@@ -4,9 +4,11 @@ import { buttonStyles } from "../../buttonStyles";
 import { type Design, maxPicturesOnSide } from "../useDesign";
 import { wordColors } from "./makeWords";
 import { WordsForm } from "./WordsForm";
+import { useT } from "../../../lib/language";
 
 // Adds words to the side that is showing.
 export function AddWords({ design }: { design: Design }) {
+  const t = useT();
   const [isOpen, setIsOpen] = useState(false);
   const { side, prints, color } = design.look;
   const count = prints[side].length;
@@ -20,7 +22,7 @@ export function AddWords({ design }: { design: Design }) {
           font: "Bold",
           color: color === "black" ? wordColors.White! : wordColors.Black!,
         }}
-        buttonText="Put it on the shirt"
+        buttonText={t("Put it on the shirt")}
         onDone={(picture, words) => {
           design.addPicture(picture, words);
           setIsOpen(false);
@@ -36,7 +38,9 @@ export function AddWords({ design }: { design: Design }) {
       className={`${count > 0 ? buttonStyles.outline : buttonStyles.gold} min-h-12.5 w-full gap-2.5 px-4`}
     >
       <Type size={22} aria-hidden="true" />
-      {count > 0 ? "Add more words" : `Add words to the ${side}`}
+      {count > 0
+        ? t("Add more words")
+        : t("Add words to the {side}", { side: t(side) })}
     </button>
   );
 }

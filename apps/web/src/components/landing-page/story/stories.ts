@@ -4,6 +4,7 @@ type StoryText = {
   shirtSlug: string;
   line: string;
   amharicWord: string;
+  // What comes after the word in the sentence about it
   meaning: string;
 };
 
@@ -15,37 +16,37 @@ const storyTexts: StoryText[] = [
     shirtSlug: "lion-of-judah",
     line: "For the city that raised you.",
     amharicWord: "አንበሳ",
-    meaning: "lion",
+    meaning: "means lion.",
   },
   {
     shirtSlug: "unseen",
     line: "For everything you never said.",
     amharicWord: "ዝምታ",
-    meaning: "silence",
+    meaning: "means silence.",
   },
   {
     shirtSlug: "gigi",
     line: "For the voice you grew up with.",
     amharicWord: "ድምፅ",
-    meaning: "voice",
+    meaning: "means voice.",
   },
   {
     shirtSlug: "addis-ababa",
     line: "For whoever asks where you are from.",
     amharicWord: "ከተማ",
-    meaning: "city",
+    meaning: "means city.",
   },
   {
     shirtSlug: "psychodrama",
     line: "For the thought that keeps you up.",
     amharicWord: "እሳት",
-    meaning: "fire",
+    meaning: "means fire.",
   },
   {
     shirtSlug: "pray-for-cars",
     line: "For the long drive home.",
     amharicWord: "መንገድ",
-    meaning: "road",
+    meaning: "means road.",
   },
 ];
 

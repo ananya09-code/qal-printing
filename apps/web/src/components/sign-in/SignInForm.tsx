@@ -1,7 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
 import { signIn } from "../../lib/account";
-import { useT } from "../../lib/language";
+import { useT, useErrorText } from "../../lib/language";
 import { phoneLink, useShop } from "../../lib/shop";
 import { getTypedPhone, rememberTypedPhone } from "../../lib/typedPhone";
 import { buttonStyles } from "../buttonStyles";
@@ -12,6 +12,7 @@ import { Spinner } from "../Spinner";
 import { useSignedIn } from "./useSignedIn";
 
 export function SignInForm({ onDone }: { onDone?: () => void }) {
+  const errorText = useErrorText();
   const [phone, setPhone] = useState(getTypedPhone);
   const [password, setPassword] = useState("");
   const setSignedIn = useSignedIn();
@@ -46,7 +47,7 @@ export function SignInForm({ onDone }: { onDone?: () => void }) {
         onChange={(event) => setPassword(event.target.value)}
       />
       {signInMutation.isError && (
-        <ErrorText>{t(signInMutation.error.message)}</ErrorText>
+        <ErrorText>{errorText(signInMutation.error)}</ErrorText>
       )}
       <button
         type="submit"

@@ -1,4 +1,6 @@
 import type { AdminShirt } from "../../../../lib/adminShirts";
+import { useT } from "../../../../lib/language";
+import { useShirtName } from "../../../../lib/shirtText";
 
 type SizeStockProps = {
   shirt: AdminShirt;
@@ -8,12 +10,16 @@ type SizeStockProps = {
 
 // Tap a size when it has run out, and again when it is back.
 export function SizeStock({ shirt, isBusy, onChange }: SizeStockProps) {
+  const shirtName = useShirtName();
+  const t = useT();
   const { sizes, soldOutSizes } = shirt;
 
   return (
     <div
       role="group"
-      aria-label={`Sizes of ${shirt.name} that are in stock`}
+      aria-label={t("Sizes of {name} that are in stock", {
+        name: shirtName(shirt),
+      })}
       className="flex flex-wrap gap-1.5"
     >
       {sizes.map((size) => {
@@ -23,7 +29,7 @@ export function SizeStock({ shirt, isBusy, onChange }: SizeStockProps) {
             key={size}
             type="button"
             aria-pressed={!isSoldOut}
-            aria-label={`${size}, ${isSoldOut ? "sold out" : "in stock"}`}
+            aria-label={`${size}${t(",")} ${isSoldOut ? t("sold out") : t("in stock")}`}
             disabled={isBusy}
             onClick={() =>
               onChange(

@@ -12,6 +12,11 @@ const textNames = [
   "exchangeRule",
   "badPrintRule",
   "refundRule",
+  "openingHoursAm",
+  "modelNoteAm",
+  "exchangeRuleAm",
+  "badPrintRuleAm",
+  "refundRuleAm",
 ] as const;
 
 // What is in the boxes. Empty text means the owner has not filled it in.

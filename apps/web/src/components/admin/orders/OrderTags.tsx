@@ -1,4 +1,5 @@
 import type { AdminOrder } from "../../../lib/adminOrders";
+import { useT } from "../../../lib/language";
 
 const tagStyle =
   "inline-flex min-h-7 items-center rounded px-2.5 text-sm font-bold whitespace-nowrap";
@@ -11,23 +12,28 @@ const statusColors: Partial<Record<AdminOrder["status"], string>> = {
 };
 
 export function PaidTag({ order }: { order: AdminOrder }) {
+  const t = useT();
   return (
     <span
       className={`${tagStyle} inset-ring-[1.5px] ${order.isPaid ? "text-gold-light inset-ring-(color:--border-color-gold)" : "text-error inset-ring-error"}`}
     >
-      {order.isPaid ? "Paid" : "Not paid"}
+      {order.isPaid ? t("Paid") : t("Not paid")}
     </span>
   );
 }
 
 // Calling this customer now can wait, because their payment comes first.
 export function CheckPaymentTag() {
+  const t = useT();
   return (
-    <span className={`${tagStyle} bg-error text-ink`}>Check payment first</span>
+    <span className={`${tagStyle} bg-error text-ink`}>
+      {t("Check payment first")}
+    </span>
   );
 }
 
 export function OrderTags({ order }: { order: AdminOrder }) {
+  const t = useT();
   const statusColor = statusColors[order.status] ?? "bg-charcoal text-paper";
 
   return (
@@ -37,7 +43,7 @@ export function OrderTags({ order }: { order: AdminOrder }) {
       )}
       <span className={`${tagStyle} ${statusColor}`}>
         <span className="first-letter:uppercase">
-          {order.status.replaceAll("_", " ")}
+          {t(order.status.replaceAll("_", " "))}
         </span>
       </span>
     </span>

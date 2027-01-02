@@ -124,11 +124,20 @@ customers are in each age group.
 
 ## Two languages
 
-The menu, the cart, signing up, paying, My orders and Help are also in Amharic.
-The Amharic is in `apps/web/src/lib/amharic.ts`, with the English sentence as the
-key. If you change an English sentence inside `t("...")`, change its key too.
-Without a key, the sentence shows in English. The owner's pages are only in
-English.
+Every page is in English and in Amharic, for the customers and for the owner. The
+Amharic is in `apps/web/src/lib/amharic`, with the English sentence as the key:
+
+- `customer.ts` is for the customers' pages, and `owner.ts` for the owner's.
+- `server.ts` is for what the API answers, which is always in English.
+- `shirts.ts` is for the shirts that `prints.ts` adds.
+
+If you change an English sentence inside `t("...")`, change its key too. Without a
+key, the sentence shows in English, and while you work on the site the browser's
+console says `No Amharic for:` with the sentence. So open a page in Amharic after
+you change it.
+
+The owner can also type Amharic for a shirt and for the texts in Settings. Empty
+boxes use `shirts.ts` for the shirts it knows, and the English for the rest.
 
 ## White and dark mode
 

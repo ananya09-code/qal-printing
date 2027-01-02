@@ -1,7 +1,7 @@
 import { useEffect } from "react";
-import { formatPrice } from "../../lib/formatPrice";
+import { useFormatPrice } from "../../lib/formatPrice";
 import { useT } from "../../lib/language";
-import { formatOrderNumber } from "../../lib/orders";
+import { useFormatOrderNumber } from "../../lib/orders";
 import { rememberPayLink } from "../../lib/payLinks";
 import type { PaymentPageData } from "../../lib/payments";
 import { phoneLink, useShop } from "../../lib/shop";
@@ -20,6 +20,8 @@ import { ReceiptForm } from "./ReceiptForm";
 type PayPageProps = { orderId: string; page: PaymentPageData };
 
 export function PayPage({ orderId, page }: PayPageProps) {
+  const formatPrice = useFormatPrice();
+  const formatOrderNumber = useFormatOrderNumber();
   const { orderNumber, totalEtb, isPaid, isCancelled, payTo, payment } = page;
   const shopPhone = useShop()?.phone;
   const t = useT();
@@ -33,7 +35,8 @@ export function PayPage({ orderId, page }: PayPageProps) {
     return (
       <MessagePage title={t("This order is cancelled")}>
         <p>
-          {formatOrderNumber(orderNumber)}. {t("Please don't pay for it.")}
+          {formatOrderNumber(orderNumber)}
+          {t(".")} {t("Please don't pay for it.")}
         </p>
       </MessagePage>
     );
@@ -74,8 +77,8 @@ export function PayPage({ orderId, page }: PayPageProps) {
             : t("We got your order")}
         </h1>
         <p className="text-lg">
-          {t("Your order number:")} <b>{formatOrderNumber(orderNumber)}</b>.{" "}
-          {!isChecking && t("Now pay with Telebirr.")}
+          {t("Your order number:")} <b>{formatOrderNumber(orderNumber)}</b>
+          {t(".")} {!isChecking && t("Now pay with Telebirr.")}
         </p>
         <ReadyTime className="font-semibold" />
       </header>

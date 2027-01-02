@@ -12,6 +12,7 @@ import { Spinner } from "../../Spinner";
 import { loadShirt } from "./loadShirt";
 import { type ShirtLook, ShirtStage } from "./ShirtStage";
 import type { ShirtDrawing, Side } from "./shirtTypes";
+import { useT } from "../../../lib/language";
 
 type ShirtViewProps = {
   look: ShirtLook;
@@ -30,6 +31,7 @@ const arrowMoves: Record<string, [x: number, y: number]> = {
 };
 
 export function ShirtView(props: ShirtViewProps) {
+  const t = useT();
   const { look, stageRef, onSideChange, onSelect, onPlace } = props;
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [is3d, setIs3d] = useState(true);
@@ -104,7 +106,10 @@ export function ShirtView(props: ShirtViewProps) {
         ref={canvasRef}
         tabIndex={0}
         role="img"
-        aria-label={`The ${look.side} of a ${look.color} shirt with your pictures. Drag a picture or use the arrow keys to move it.`}
+        aria-label={t(
+          "The {side} of a {color} shirt with your pictures. Drag a picture or use the arrow keys to move it.",
+          { side: t(look.side), color: t(look.color) },
+        )}
         onKeyDown={handleKeyDown}
         className="absolute inset-0 size-full cursor-grab touch-pan-y active:cursor-grabbing"
       />
@@ -116,11 +121,11 @@ export function ShirtView(props: ShirtViewProps) {
           {status === "loading" ? (
             <p className="flex items-center">
               <Spinner />
-              Getting your shirt…
+              {t("Getting your shirt…")}
             </p>
           ) : (
             <>
-              <p>The shirt could not load. Check your internet.</p>
+              <p>{t("The shirt could not load. Check your internet.")}</p>
               <button
                 type="button"
                 onClick={() => {
@@ -129,7 +134,7 @@ export function ShirtView(props: ShirtViewProps) {
                 }}
                 className={`${buttonStyles.gold} min-h-12 px-5`}
               >
-                Try again
+                {t("Try again")}
               </button>
             </>
           )}

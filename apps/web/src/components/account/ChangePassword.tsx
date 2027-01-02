@@ -1,7 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
 import { changePassword } from "../../lib/account";
-import { useT } from "../../lib/language";
+import { useT, useErrorText } from "../../lib/language";
 import { buttonStyles } from "../buttonStyles";
 import { DoneText } from "../DoneText";
 import { ErrorText } from "../ErrorText";
@@ -9,6 +9,7 @@ import { PasswordField } from "../PasswordField";
 import { Spinner } from "../Spinner";
 
 export function ChangePassword() {
+  const errorText = useErrorText();
   const [isOpen, setIsOpen] = useState(false);
   const [oldPassword, setOldPassword] = useState("");
   const [password, setPassword] = useState("");
@@ -54,7 +55,7 @@ export function ChangePassword() {
             onChange={(event) => setPassword(event.target.value)}
           />
           {changeMutation.isError && (
-            <ErrorText>{t(changeMutation.error.message)}</ErrorText>
+            <ErrorText>{errorText(changeMutation.error)}</ErrorText>
           )}
           <div className="flex gap-3">
             <button

@@ -1,11 +1,20 @@
 import type { Shirt } from "../../../lib/shirts";
 
-type Filter = { name: string; isIn: (shirt: Shirt) => boolean };
+// A category can have its own Amharic, which the owner typed.
+type Filter = { name: string; nameAm: string; isIn: (shirt: Shirt) => boolean };
 
-const all: Filter = { name: "All", isIn: () => true };
+const all: Filter = { name: "All", nameAm: "", isIn: () => true };
 const colors: Filter[] = [
-  { name: "Black", isIn: (shirt) => shirt.colors.includes("black") },
-  { name: "White", isIn: (shirt) => shirt.colors.includes("white") },
+  {
+    name: "Black",
+    nameAm: "",
+    isIn: (shirt) => shirt.colors.includes("black"),
+  },
+  {
+    name: "White",
+    nameAm: "",
+    isIn: (shirt) => shirt.colors.includes("white"),
+  },
 ];
 
 // The owner picks a category for each shirt. A filter that shows every shirt or
@@ -17,6 +26,9 @@ export function findFilters(shirts: Shirt[]): Filter[] {
     .sort()
     .map((name) => ({
       name,
+      nameAm:
+        shirts.find((shirt) => shirt.category === name && shirt.categoryAm)
+          ?.categoryAm ?? "",
       isIn: (shirt: Shirt) => shirt.category === name,
     }));
   const useful = [...colors, ...categories].filter(({ isIn }) => {

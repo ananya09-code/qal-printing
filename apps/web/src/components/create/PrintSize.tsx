@@ -1,6 +1,7 @@
 import { formatCm, printedSize, sharpPixelsPerInch } from "../../lib/placement";
 import type { PrintArea } from "../../lib/printAreas";
 import type { Print } from "./designHistory";
+import { useT } from "../../lib/language";
 
 type PrintSizeProps = {
   print: Print;
@@ -12,19 +13,22 @@ type PrintSizeProps = {
 
 // The real size of the print, which changes while the picture is dragged.
 export function PrintSize(props: PrintSizeProps) {
+  const t = useT();
   const { print, area, shirtSize, isLoading } = props;
   if (isLoading) return null;
   if (!shirtSize) {
     return (
       <p className="rounded-md bg-charcoal p-3.5 text-[15px]">
-        Pick a shirt size to see how large your print will be.
+        {t("Pick a shirt size to see how large your print will be.")}
       </p>
     );
   }
   if (!area) {
     return (
       <p className="rounded-md bg-charcoal p-3.5 text-[15px]">
-        We don't have the print size in cm for {shirtSize} yet.
+        {t("We don't have the print size in cm for {size} yet.", {
+          size: shirtSize,
+        })}
       </p>
     );
   }
@@ -39,15 +43,24 @@ export function PrintSize(props: PrintSizeProps) {
   return (
     <div className="space-y-1 rounded-md bg-charcoal p-3.5">
       <p className="text-xl font-extrabold tabular-nums">
-        {formatCm(widthCm)} × {formatCm(heightCm)} cm
+        {t("{width} × {height} cm", {
+          width: formatCm(widthCm),
+          height: formatCm(heightCm),
+        })}
       </p>
       <p className="text-sm text-muted">
-        The real size of your print on {shirtSize}. The largest is{" "}
-        {formatCm(area.widthCm)} × {formatCm(area.heightCm)} cm.
+        {t(
+          "The real size of your print on {size}. The largest is {width} × {height} cm.",
+          {
+            size: shirtSize,
+            width: formatCm(area.widthCm),
+            height: formatCm(area.heightCm),
+          },
+        )}
       </p>
       {pixelsPerInch < sharpPixelsPerInch && (
         <p role="status" className="text-[15px] font-semibold text-error">
-          This may print blurry. Make it smaller or use a larger picture.
+          {t("This may print blurry. Make it smaller or use a larger picture.")}
         </p>
       )}
     </div>

@@ -19,11 +19,16 @@ export const checkShirt = validator("json", (body, c) => {
   const shirt = {
     name: String(body.name ?? "").trim(),
     description: String(body.description ?? "").trim(),
+    nameAm: String(body.nameAm ?? "").trim(),
+    descriptionAm: String(body.descriptionAm ?? "").trim(),
     priceEtb: Number(body.priceEtb),
     colors: pick(allColors, body.colors),
     sizes: pick(allSizes, body.sizes),
     soldOutSizes: pick(allSizes, body.soldOutSizes),
     category: String(body.category ?? "")
+      .trim()
+      .slice(0, 30),
+    categoryAm: String(body.categoryAm ?? "")
       .trim()
       .slice(0, 30),
     photoId: readPhotoId(body.photoId),

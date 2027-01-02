@@ -1,7 +1,7 @@
 import { LocateFixed, MapPin } from "lucide-react";
 import type { Map } from "maplibre-gl";
 import { useEffect, useRef, useState } from "react";
-import { useT } from "../../lib/language";
+import { useT, useLanguage } from "../../lib/language";
 import type { Pin } from "../../lib/places";
 import { buttonStyles } from "../buttonStyles";
 import { FieldProblem } from "../FieldProblem";
@@ -23,6 +23,7 @@ type PlaceMapProps = {
 
 // The pin stays in the middle, and the customer moves the map under it.
 export function PlaceMap({ center, isSaved, onPick, onFail }: PlaceMapProps) {
+  const language = useLanguage();
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<Map>(null);
   const [isReady, setIsReady] = useState(false);
@@ -43,6 +44,7 @@ export function PlaceMap({ center, isSaved, onPick, onFail }: PlaceMapProps) {
           container: containerRef.current,
           center: { latitude, longitude },
           zoom: isSaved ? placeZoom : areaZoom,
+          language,
           onReady: () => setIsReady(true),
           onFail,
         });

@@ -1,8 +1,12 @@
 import { type AdminOrder, orderPreviewLink } from "../../../lib/adminOrders";
 import { Photo } from "../../Photo";
+import { useT } from "../../../lib/language";
+import { useShirtName } from "../../../lib/shirtText";
 
 // Every shirt of the order with its own picture, so nobody prints a wrong one
 export function ShirtsToPrint({ items }: Pick<AdminOrder, "items">) {
+  const t = useT();
+  const shirtName = useShirtName();
   return (
     <ul className="space-y-2.5">
       {items.map((item) => (
@@ -15,9 +19,14 @@ export function ShirtsToPrint({ items }: Pick<AdminOrder, "items">) {
           />
           <span className="min-w-0 wrap-anywhere">
             <b className="block">
-              {item.quantity} × {item.shirtName}
+              {item.quantity} ×{" "}
+              {shirtName({
+                name: item.shirtName,
+                nameAm: item.shirtNameAm ?? "",
+              })}
             </b>
-            {item.color}, <b>{item.size}</b>
+            {t(item.color)}
+            {t(",")} <b>{item.size}</b>
           </span>
         </li>
       ))}

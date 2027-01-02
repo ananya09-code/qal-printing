@@ -1,10 +1,12 @@
 import { Link } from "@tanstack/react-router";
 import type { Shirt } from "../../../lib/shirts";
 import { PrintCardFace } from "./PrintCardFace";
+import { useT } from "../../../lib/language";
 
 type PrintCardProps = { shirt: Shirt; isLarge: boolean };
 
 export function PrintCard({ shirt, isLarge }: PrintCardProps) {
+  const t = useT();
   return (
     <Link
       to="/shirts/$slug"

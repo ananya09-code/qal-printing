@@ -12,12 +12,15 @@ export const allSizes = ["S", "M", "L", "XL", "XXL"];
 export type ShirtDetails = Pick<
   AdminShirt,
   | "name"
+  | "nameAm"
   | "description"
+  | "descriptionAm"
   | "priceEtb"
   | "colors"
   | "sizes"
   | "soldOutSizes"
   | "category"
+  | "categoryAm"
   | "photoId"
   | "backPhotoId"
   | "closePhotoId"

@@ -13,6 +13,7 @@ import { ReadyTime } from "../ReadyTime";
 import { DesignPrice } from "./DesignPrice";
 import type { ShirtStage } from "./shirt-view/ShirtStage";
 import type { Design } from "./useDesign";
+import { useT, useErrorText } from "../../lib/language";
 
 type SaveDesignProps = {
   design: Design;
@@ -27,6 +28,8 @@ type SaveDesignProps = {
 
 // Puts the design in the cart, or saves the changes to one that is there.
 export function SaveDesign(props: SaveDesignProps) {
+  const errorText = useErrorText();
+  const t = useT();
   const { design, stageRef, editedId, onSaved, onTooEarly } = props;
   const line = useCart()
     .filter(isDesignLine)
@@ -60,15 +63,16 @@ export function SaveDesign(props: SaveDesignProps) {
     <section className="space-y-5">
       <QuantityField quantity={quantity} onChange={setQuantity} />
       <ReadyTime className="font-semibold" />
-      {save.isError && <ErrorText>{save.error.message}</ErrorText>}
+      {save.isError && <ErrorText>{errorText(save.error)}</ErrorText>}
       <p className="text-sm text-muted">
-        Your cart keeps this design on this device only. We get your pictures
-        when you send the order.
+        {t(
+          "Your cart keeps this design on this device only. We get your pictures when you send the order.",
+        )}
       </p>
 
       {/* Stays at the bottom of the screen, so the price is always there. */}
       <div className="sticky bottom-0 z-10 -mx-5 space-y-2 border-t border-line bg-ink px-5 py-3 md:-mx-10 md:px-10 lg:-mx-7 lg:px-7">
-        {isTooEarly && problem && <ErrorText>{problem}</ErrorText>}
+        {isTooEarly && problem && <ErrorText>{t(problem)}</ErrorText>}
         <div className="flex items-center justify-between gap-4">
           <DesignPrice prints={design.state.prints} quantity={quantity} />
           <button
@@ -83,10 +87,10 @@ export function SaveDesign(props: SaveDesignProps) {
           >
             {save.isPending && <Spinner />}
             {save.isPending
-              ? "Saving…"
+              ? t("Saving…")
               : editedId
-                ? "Save changes"
-                : "Add to cart"}
+                ? t("Save changes")
+                : t("Add to cart")}
           </button>
         </div>
       </div>

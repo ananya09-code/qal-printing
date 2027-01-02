@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useT } from "../../lib/language";
-import { useShop } from "../../lib/shop";
+import { useShop, useShopTexts } from "../../lib/shop";
 import { Dialog } from "../Dialog";
 import { hasSizeChart, SizeTable } from "./SizeTable";
 
@@ -9,8 +9,9 @@ import { hasSizeChart, SizeTable } from "./SizeTable";
 export function WhichSize() {
   const [isOpen, setIsOpen] = useState(false);
   const shop = useShop();
+  const { modelNote } = useShopTexts();
   const t = useT();
-  if (!shop || (!hasSizeChart(shop) && !shop.modelNote)) return null;
+  if (!shop || (!hasSizeChart(shop) && !modelNote)) return null;
 
   return (
     <>
@@ -24,7 +25,7 @@ export function WhichSize() {
       {isOpen && (
         <Dialog title={t("Which size?")} onClose={() => setIsOpen(false)}>
           {hasSizeChart(shop) && <SizeTable chart={shop.sizeChart} />}
-          {shop.modelNote && <p>{shop.modelNote}</p>}
+          {modelNote && <p>{modelNote}</p>}
           <HowToMeasure />
         </Dialog>
       )}

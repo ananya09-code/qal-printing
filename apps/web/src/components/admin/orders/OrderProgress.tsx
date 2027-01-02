@@ -4,12 +4,13 @@ import {
   type OrderStatus,
   orderStatuses,
 } from "../../../lib/adminOrders";
-import { formatOrderNumber } from "../../../lib/orders";
+import { useFormatOrderNumber } from "../../../lib/orders";
 import { buttonStyles } from "../../buttonStyles";
 import { ChoiceButtons } from "../../create/ChoiceButtons";
 import { useAsk } from "../../useAsk";
 import { NextStepButton } from "./NextStepButton";
 import type { OrderChanger } from "./useOrderChange";
+import { useT } from "../../../lib/language";
 
 type OrderProgressProps = { order: AdminOrder; change: OrderChanger };
 
@@ -18,6 +19,8 @@ const smallButton = "min-h-11 px-4 text-[15px]";
 // The next step is one button. Any other status is under "Change status", so a
 // wrong tap is easy to fix but hard to make.
 export function OrderProgress({ order, change }: OrderProgressProps) {
+  const formatOrderNumber = useFormatOrderNumber();
+  const t = useT();
   const { ask, askDialog } = useAsk();
   const orderNumber = formatOrderNumber(order.orderNumber);
   const send = (changes: OrderChange) =>
@@ -28,10 +31,12 @@ export function OrderProgress({ order, change }: OrderProgressProps) {
     const isSure =
       status !== "cancelled" ||
       (await ask({
-        title: `Cancel ${orderNumber}?`,
-        text: `${order.customerName} sees "This order was cancelled" in My orders.`,
-        yes: "Cancel the order",
-        no: "Keep it",
+        title: t("Cancel {order}?", { order: orderNumber }),
+        text: t('{name} sees "This order was cancelled" in My orders.', {
+          name: order.customerName,
+        }),
+        yes: t("Cancel the order"),
+        no: t("Keep it"),
         isDanger: true,
       }));
     if (isSure) send({ status });
@@ -47,7 +52,7 @@ export function OrderProgress({ order, change }: OrderProgressProps) {
           onClick={() => send({ isPaid: !order.isPaid })}
           className={`${buttonStyles.outline} ${smallButton}`}
         >
-          {order.isPaid ? "Mark as not paid" : "Mark as paid"}
+          {order.isPaid ? t("Mark as not paid") : t("Mark as paid")}
         </button>
         {order.payment?.problem && !order.isPaid && (
           <button
@@ -57,19 +62,22 @@ export function OrderProgress({ order, change }: OrderProgressProps) {
             }
             className={`${buttonStyles.outline} ${smallButton}`}
           >
-            {order.payment.isRefused ? "Check it again" : "I didn't get it"}
+            {order.payment.isRefused
+              ? t("Check it again")
+              : t("I didn't get it")}
           </button>
         )}
       </div>
       <details>
         <summary className="flex min-h-11 w-fit cursor-pointer items-center font-bold underline decoration-2 underline-offset-4">
-          Change status
+          {t("Change status")}
         </summary>
         <div className="pt-2">
           <ChoiceButtons
-            label="Status"
+            label={t("Status")}
             options={orderStatuses}
             chosen={order.status}
+            format={t}
             onChoose={chooseStatus}
           />
         </div>

@@ -9,11 +9,13 @@ import { RangeField } from "./RangeField";
 import { AddWords } from "./words/AddWords";
 import { ChangeWords } from "./words/ChangeWords";
 import { type Design, maxPicturesOnSide } from "./useDesign";
+import { useT } from "../../lib/language";
 
 const toolStyle = `${buttonStyles.outline} min-h-11 flex-auto px-3 text-[15px] disabled:opacity-40`;
 
 // The pictures on the side that is showing, and the tools for the selected one.
 export function PictureTools({ design }: { design: Design }) {
+  const t = useT();
   const { look, size, areas, areAreasLoading, selected, place } = design;
   const { side } = look;
   const prints = look.prints[side];
@@ -23,14 +25,14 @@ export function PictureTools({ design }: { design: Design }) {
       {prints.length > 1 && (
         <div
           role="group"
-          aria-label={`Pictures on the ${side}`}
+          aria-label={t("Pictures on the {side}", { side: t(side) })}
           className="flex flex-wrap gap-3"
         >
           {prints.map((print, index) => (
             <PictureThumb
               key={print.id}
               print={print}
-              label={`Picture ${index + 1}`}
+              label={t("Picture {number}", { number: index + 1 })}
               isSelected={print.id === selected?.id}
               onSelect={() => design.select(print.id)}
             />
@@ -48,7 +50,7 @@ export function PictureTools({ design }: { design: Design }) {
           />
           <div>
             <RangeField
-              label="Size"
+              label={t("Size")}
               min={minWidthPercent}
               max={100}
               value={selected.placement.widthPercent}
@@ -58,7 +60,7 @@ export function PictureTools({ design }: { design: Design }) {
               }
             />
             <RangeField
-              label="Rotate picture"
+              label={t("Rotate picture")}
               min={-180}
               max={180}
               value={selected.placement.rotationDegrees}
@@ -71,7 +73,7 @@ export function PictureTools({ design }: { design: Design }) {
 
           <div
             role="group"
-            aria-label="Quick places"
+            aria-label={t("Quick places")}
             className="flex flex-wrap gap-2"
           >
             {quickPlaces[side].map(({ label, placement }) => (
@@ -81,7 +83,7 @@ export function PictureTools({ design }: { design: Design }) {
                 onClick={() => place(side, selected.id, placement)}
                 className={toolStyle}
               >
-                {label}
+                {t(label)}
               </button>
             ))}
           </div>
@@ -103,7 +105,7 @@ export function PictureTools({ design }: { design: Design }) {
               onClick={() => design.copyPrint(selected)}
               className={toolStyle}
             >
-              Copy
+              {t("Copy")}
             </button>
             {prints.length > 1 && (
               <button
@@ -112,7 +114,7 @@ export function PictureTools({ design }: { design: Design }) {
                 onClick={() => design.bringToFront(selected)}
                 className={toolStyle}
               >
-                Bring to front
+                {t("Bring to front")}
               </button>
             )}
             <button
@@ -120,7 +122,7 @@ export function PictureTools({ design }: { design: Design }) {
               onClick={() => design.removePrint(selected.id)}
               className={`${buttonStyles.danger} min-h-11 flex-auto px-3 text-[15px]`}
             >
-              Remove
+              {t("Remove")}
             </button>
           </div>
         </>

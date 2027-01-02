@@ -6,7 +6,7 @@ import {
   formatPhone,
   saveDetails,
 } from "../../lib/account";
-import { useT } from "../../lib/language";
+import { useT, useErrorText } from "../../lib/language";
 import { formatPlace } from "../../lib/places";
 import { buttonStyles } from "../buttonStyles";
 import { ErrorText } from "../ErrorText";
@@ -35,8 +35,8 @@ export function DetailsCard(props: DetailsCardProps) {
         <b className="block">{account.name}</b>
         {formatPhone(account.phone)}
         <br />
-        {formatPlace({ ...account, subCity: t(account.subCity) })}
-        {account.latitude !== null && `, ${t("your place on the map")}`}
+        {formatPlace(account, t)}
+        {account.latitude !== null && `${t(",")} ${t("your place on the map")}`}
       </p>
       <button
         type="button"
@@ -52,6 +52,7 @@ export function DetailsCard(props: DetailsCardProps) {
 type DetailsFormProps = { account: Account; onClose: () => void };
 
 function DetailsForm({ account, onClose }: DetailsFormProps) {
+  const errorText = useErrorText();
   const { phone: _, ...saved } = account;
   const [details, setDetails] = useState(saved);
   const queryClient = useQueryClient();
@@ -77,7 +78,7 @@ function DetailsForm({ account, onClose }: DetailsFormProps) {
         onChange={(changes) => setDetails({ ...details, ...changes })}
       />
       {saveMutation.isError && (
-        <ErrorText>{t(saveMutation.error.message)}</ErrorText>
+        <ErrorText>{errorText(saveMutation.error)}</ErrorText>
       )}
       <div className="flex gap-3">
         <button

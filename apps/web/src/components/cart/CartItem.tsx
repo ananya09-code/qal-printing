@@ -5,13 +5,14 @@ import {
   removeFromCart,
   type ShirtLine,
 } from "../../lib/cart";
-import { formatPrice } from "../../lib/formatPrice";
+import { useFormatPrice } from "../../lib/formatPrice";
 import { useT } from "../../lib/language";
 import { shirtImage } from "../../lib/shirtImage";
 import type { Shirt } from "../../lib/shirts";
 import { QuantityField } from "../order/QuantityField";
 import { Photo } from "../Photo";
 import { SizePicker } from "./SizePicker";
+import { useShirtName } from "../../lib/shirtText";
 
 type CartItemProps = {
   line: ShirtLine;
@@ -21,7 +22,9 @@ type CartItemProps = {
 };
 
 export function CartItem({ line, shirt, problem }: CartItemProps) {
+  const formatPrice = useFormatPrice();
   const t = useT();
+  const shirtName = useShirtName();
   const photo = shirt && shirtImage(shirt);
 
   return (
@@ -48,7 +51,7 @@ export function CartItem({ line, shirt, problem }: CartItemProps) {
               params={{ slug: shirt.slug }}
               className="hover:text-gold"
             >
-              {shirt.name}
+              {shirtName(shirt)}
             </Link>
             <span>{formatPrice(line.quantity * shirt.priceEtb)}</span>
           </div>
@@ -75,7 +78,7 @@ export function CartItem({ line, shirt, problem }: CartItemProps) {
         )}
         <button
           type="button"
-          aria-label={`${t("Remove")} ${shirt?.name ?? ""}`}
+          aria-label={`${t("Remove")} ${shirt ? shirtName(shirt) : ""}`}
           onClick={() => removeFromCart(line)}
           className="min-h-11 font-semibold underline hover:text-gold"
         >

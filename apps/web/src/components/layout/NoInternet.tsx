@@ -43,7 +43,7 @@ export function NoInternet({ isForOwner }: { isForOwner: boolean }) {
           {isBack
             ? t("You are back online.")
             : isForOwner
-              ? "No internet. You can't save anything until it is back."
+              ? t("No internet. You can't save anything until it is back.")
               : t("No internet. Your cart is safe on this device.")}
         </p>
       )}
