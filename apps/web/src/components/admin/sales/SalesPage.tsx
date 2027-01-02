@@ -120,7 +120,7 @@ export function SalesPage() {
         </p>
         <p>
           {t(
-            'The money is the price of the shirts when they were ordered, without delivery. "Paid" means the order is marked as paid. "To collect" means it is not paid yet.',
+            'The money is the price of the shirts when they were ordered, without delivery. "Paid" is what customers have paid of it. "To collect" is what is still missing.',
           )}
         </p>
         <p>

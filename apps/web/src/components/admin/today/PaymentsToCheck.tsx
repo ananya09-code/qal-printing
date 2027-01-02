@@ -1,15 +1,21 @@
-import { type AdminOrder, needsPaymentCheck } from "../../../lib/adminOrders";
+import {
+  type AdminOrder,
+  markPaid,
+  needsPaymentCheck,
+  refusePayments,
+} from "../../../lib/adminOrders";
 import { buttonStyles } from "../../buttonStyles";
-import { OrderPayment } from "../orders/OrderPayment";
 import { CallButton } from "../orders/CallButton";
+import { MoneyButton } from "../orders/MoneyButton";
+import { OrderPayments } from "../orders/OrderPayments";
+import type { OrderChanger } from "../orders/useOrderChange";
 import { TodayOrder } from "./TodayOrder";
 import { useT } from "../../../lib/language";
 
 type PaymentsToCheckProps = {
   orders: AdminOrder[];
   now: number;
-  onPaid: (order: AdminOrder) => void;
-  onRefused: (order: AdminOrder) => void;
+  change: OrderChanger;
 };
 
 // Customers who sent a transaction number that wasn't confirmed by itself.
@@ -17,7 +23,7 @@ type PaymentsToCheckProps = {
 // didn't come, it leaves this list until the customer sends something new.
 export function PaymentsToCheck(props: PaymentsToCheckProps) {
   const t = useT();
-  const { orders, now, onPaid, onRefused } = props;
+  const { orders, now, change } = props;
   const toCheck = orders.filter(needsPaymentCheck);
   if (toCheck.length === 0) return null;
 
@@ -39,14 +45,19 @@ export function PaymentsToCheck(props: PaymentsToCheckProps) {
                 <CallButton order={order} />
                 <button
                   type="button"
-                  onClick={() => onPaid(order)}
+                  onClick={() =>
+                    change.mutate({ order, change: markPaid(order) })
+                  }
                   className={`${buttonStyles.gold} min-h-11 px-4 text-[15px]`}
                 >
                   {t("Mark as paid")}
                 </button>
+                <MoneyButton order={order} change={change} />
                 <button
                   type="button"
-                  onClick={() => onRefused(order)}
+                  onClick={() =>
+                    change.mutate({ order, change: refusePayments(order) })
+                  }
                   className={`${buttonStyles.outline} min-h-11 px-4 text-[15px]`}
                 >
                   {t("I didn't get it")}
@@ -54,9 +65,7 @@ export function PaymentsToCheck(props: PaymentsToCheckProps) {
               </>
             }
           >
-            {order.payment && (
-              <OrderPayment order={order} payment={order.payment} />
-            )}
+            <OrderPayments order={order} />
           </TodayOrder>
         ))}
       </ul>

@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import type { ReactNode } from "react";
 import { useT } from "../../lib/language";
 import { useFormatOrderNumber } from "../../lib/orders";
 import { buttonStyles } from "../buttonStyles";
@@ -6,9 +7,15 @@ import { DrawnCheck } from "../DrawnCheck";
 import { ReadyTime } from "../ReadyTime";
 import { MyOrdersNote } from "./MyOrdersNote";
 
-type OrderSentProps = { title: string; orderNumber: number };
+type OrderSentProps = {
+  title: string;
+  orderNumber: number;
+  // Something else they need to know
+  children?: ReactNode;
+};
 
-export function OrderSent({ title, orderNumber }: OrderSentProps) {
+export function OrderSent(props: OrderSentProps) {
+  const { title, orderNumber, children } = props;
   const formatOrderNumber = useFormatOrderNumber();
   const t = useT();
 
@@ -22,6 +29,7 @@ export function OrderSent({ title, orderNumber }: OrderSentProps) {
         {t("Your order number:")} <b>{formatOrderNumber(orderNumber)}</b>
         {t(".")} {t("We will call you to confirm it before we print.")}
       </p>
+      {children}
       <ReadyTime className="text-lg font-semibold" />
       <Link to="/shirts" className={`${buttonStyles.gold} min-h-12.5 px-5.5`}>
         {t("Back to the shop")}

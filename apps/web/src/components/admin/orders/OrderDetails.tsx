@@ -3,9 +3,10 @@ import { useFormatPrice } from "../../../lib/formatPrice";
 import { formatPlace } from "../../../lib/places";
 import { MapButton } from "../MapButton";
 import { CallButton } from "./CallButton";
+import { CorrectOrder } from "./CorrectOrder";
 import { DeliveryFee } from "./DeliveryFee";
 import { OrderedShirt } from "./OrderedShirt";
-import { OrderPayment } from "./OrderPayment";
+import { OrderPayments } from "./OrderPayments";
 import { OrderProgress } from "./OrderProgress";
 import { PaidTag } from "./OrderTags";
 import { ToCollect } from "./ToCollect";
@@ -42,6 +43,9 @@ export function OrderDetails({ order, change }: OrderDetailsProps) {
           <div className="flex flex-wrap gap-2.5">
             <CallButton order={order} />
             <MapButton place={order} />
+            {!isCancelled && order.status !== "delivered" && (
+              <CorrectOrder order={order} onSaved={change.reset} />
+            )}
           </div>
           {order.note && <p>{t("Note: {note}", { note: order.note })}</p>}
           <p className="text-sm text-muted">
@@ -53,9 +57,7 @@ export function OrderDetails({ order, change }: OrderDetailsProps) {
 
         <div className="space-y-4">
           <OrderProgress order={order} change={change} />
-          {order.payment && (
-            <OrderPayment order={order} payment={order.payment} />
-          )}
+          <OrderPayments order={order} />
         </div>
       </div>
 

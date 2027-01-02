@@ -96,6 +96,19 @@ export const ownerTexts: Record<string, string> = {
   ", and delivery": "፣ እና የማድረሻ ዋጋ",
   "To collect: delivery": "የሚሰበሰብ፦ የማድረሻ ዋጋ",
 
+  // Changing an order
+  "Change the order": "ትዕዛዙን ያስተካክሉ",
+  "Change {order}": "{order}ን ያስተካክሉ",
+  "The customer's pin on the map": "ደንበኛው በካርታው ላይ ያሳየው ቦታ",
+  "A church, school, hotel or café near them":
+    "በአቅራቢያቸው ያለ ቤተ ክርስቲያን፣ ትምህርት ቤት፣ ሆቴል ወይም ካፌ",
+  "Keep the customer's pin": "ደንበኛው ያሳየውን ቦታ ይተዉት",
+  "This changes only this order, not the customer's account.":
+    "ይህ የሚቀይረው ይህን ትዕዛዝ ብቻ ነው፣ የደንበኛውን መለያ አይቀይርም።",
+  "Already paid": "እስካሁን የተከፈለ",
+  "New delivery price": "አዲሱ የማድረሻ ዋጋ",
+  "This order is finished, so it can't change.": "ይህ ትዕዛዝ ስላለቀ ሊስተካከል አይችልም።",
+
   // What the last button did
   "{order} did not change.": "{order} አልተቀየረም።",
   "{order} is new again.": "{order} እንደገና አዲስ ሆኗል።",
@@ -105,6 +118,8 @@ export const ownerTexts: Record<string, string> = {
   "{order} is cancelled.": "{order} ተሰርዟል።",
   "{order} is paid.": "{order} ተከፍሏል።",
   "{order} is not paid.": "{order} አልተከፈለም።",
+  "{order}: you have {paid}, {left} is missing.":
+    "{order}፦ {paid} ደርሶዎታል፣ {left} ይቀራል።",
   "{order} is marked as money not received.": "{order}፦ ገንዘቡ አልደረሰም ተብሏል።",
   "{order} is back in payments to check.": "{order} ወደሚረጋገጡ ክፍያዎች ተመልሷል።",
   "{order} moved down the list. Try again later.":
@@ -115,7 +130,24 @@ export const ownerTexts: Record<string, string> = {
 
   // Payments
   "Transaction number:": "የግብይት ቁጥር፦",
-  "Paid {paid} of {total}": "ከ{total} ውስጥ {paid} ተከፍሏል",
+  "You have {paid} of {total}": "ከ{total} ውስጥ {paid} ደርሶዎታል",
+  "On the receipt: {price}": "ደረሰኙ ላይ ያለው፦ {price}",
+  "You checked it.": "እርስዎ አረጋግጠውታል።",
+  "{price} missing": "{price} ይቀራል",
+  "{price} too much": "{price} በትርፍ",
+  "The customer paid {price} too much. Agree with them what to do.":
+    "ደንበኛው {price} በትርፍ ከፍሏል። ምን እንደሚደረግ ከደንበኛው ጋር ይስማሙ።",
+  "Another amount": "ሌላ መጠን",
+  "I gave it back": "ትርፉን መልሻለሁ",
+  "How much did you get for {order}?": "ለ{order} ስንት ብር ደረሰዎ?",
+  "All the money for the shirts, ETB": "ለቲሸርቶቹ የደረሰዎ ገንዘብ በሙሉ፣ በብር",
+  "Enter how much you got, in birr.": "የደረሰዎን ገንዘብ በብር ያስገቡ።",
+  "Add up every payment for this order, without delivery.":
+    "ለዚህ ትዕዛዝ የተከፈለውን ሁሉ ይደምሩ፣ ማድረሻን ሳይጨምር።",
+  "Too much": "በትርፍ የተከፈለ",
+  "Still missing": "የሚቀረው",
+  "A payment just came in for this order. Look at it again first.":
+    "ለዚህ ትዕዛዝ አሁን ክፍያ ገብቷል። መጀመሪያ እንደገና ይመልከቱት።",
   "Checked with Telebirr.": "በቴሌብር ተረጋግጧል።",
   "It could not be checked automatically.": "በራሱ ሊረጋገጥ አልቻለም።",
   "Telebirr doesn't know this number.": "ቴሌብር ይህን ቁጥር አያውቀውም።",
@@ -247,8 +279,8 @@ export const ownerTexts: Record<string, string> = {
   "What counts as a sale?": "ሽያጭ የሚባለው የትኛው ነው?",
   "Every order counts on the day the customer placed it. Cancelled orders don't count.":
     "እያንዳንዱ ትዕዛዝ ደንበኛው ባዘዘበት ቀን ይቆጠራል። የተሰረዙ ትዕዛዞች አይቆጠሩም።",
-  'The money is the price of the shirts when they were ordered, without delivery. "Paid" means the order is marked as paid. "To collect" means it is not paid yet.':
-    "ገንዘቡ ቲሸርቶቹ ሲታዘዙ የነበራቸው ዋጋ ነው፣ ማድረሻን አይጨምርም። «ተከፍሏል» ማለት ትዕዛዙ ተከፍሏል ተብሏል ማለት ነው። «የሚሰበሰብ» ማለት ገና አልተከፈለም ማለት ነው።",
+  'The money is the price of the shirts when they were ordered, without delivery. "Paid" is what customers have paid of it. "To collect" is what is still missing.':
+    "ገንዘቡ ቲሸርቶቹ ሲታዘዙ የነበራቸው ዋጋ ነው፣ ማድረሻን አይጨምርም። «ተከፍሏል» ማለት ደንበኞች ከዚህ ውስጥ የከፈሉት ነው። «የሚሰበሰብ» ማለት ገና የሚቀረው ነው።",
   "Days start at midnight in Ethiopia, and weeks start on Monday.":
     "ቀን የሚጀምረው በኢትዮጵያ እኩለ ሌሊት ነው፣ ሳምንት የሚጀምረው ሰኞ ነው።",
 

@@ -1,16 +1,18 @@
 import { and, eq, ne, or, sql } from "drizzle-orm";
 import { db } from "../db/client.ts";
-import { orders, type PaymentProblem, payments } from "../db/schema.ts";
+import { type PaymentProblem, payments } from "../db/schema.ts";
 import type { CheckedReceipt } from "./checkReceipt.ts";
+import { lockOrderMoney, saveOrderMoney } from "./orderMoney.ts";
 
 export type SavedPayment = {
   problem: PaymentProblem | null;
   paidEtb: number | null;
 };
 
-// Saves the payment, and marks the order as paid if the receipt is good and no
-// other order used it. Answers what was saved, or null if the owner already knows
-// it, such as when a customer sends the same number twice.
+// Saves the payment. If the receipt is good and no other order used it, its
+// money is added to what the customer paid before. Answers what was saved, or
+// null if the owner already knows it, such as when a customer sends the same
+// number twice.
 export async function savePayment(
   orderId: string,
   checked: CheckedReceipt,
@@ -22,39 +24,32 @@ export async function savePayment(
     await tx.execute(
       sql`select pg_advisory_xact_lock(hashtextextended(${receiptNo}, 0))`,
     );
-    const [order] = await tx
-      .select({ isPaid: orders.isPaid })
-      .from(orders)
-      .where(eq(orders.id, orderId))
-      .for("update");
+    const money = await lockOrderMoney(tx, orderId);
     // Someone finished it while we waited for links.et.
-    if (!order || order.isPaid) return null;
+    if (!money || money.order.isPaid) return null;
 
+    const isSameReceipt = eq(payments.receiptNo, receiptNo);
     const [usedBy] = await tx
       .select({ orderId: payments.orderId })
       .from(payments)
-      .innerJoin(orders, eq(orders.id, payments.orderId))
       .where(
         and(
-          eq(payments.receiptNo, receiptNo),
+          isSameReceipt,
           ne(payments.orderId, orderId),
-          or(payments.isConfirmed, orders.isPaid),
+          or(payments.isConfirmed, payments.isCounted),
         ),
       )
       .limit(1);
 
     const [before] = await tx
-      .select({
-        receiptNo: payments.receiptNo,
-        problem: payments.problem,
-        isRefused: payments.isRefused,
-      })
+      .select()
       .from(payments)
-      .where(eq(payments.orderId, orderId));
+      .where(and(eq(payments.orderId, orderId), isSameReceipt));
+    // Its money is already in the order.
+    if (before?.isConfirmed || before?.isCounted) return null;
 
     const problem = usedBy ? "already_used" : checked.problem;
-    const isKnown =
-      before?.receiptNo === receiptNo && before.problem === problem;
+    const isKnown = before?.problem === problem;
     const payment = {
       receiptNo,
       paidEtb,
@@ -67,13 +62,14 @@ export async function savePayment(
     await tx
       .insert(payments)
       .values({ orderId, ...payment })
-      .onConflictDoUpdate({ target: payments.orderId, set: payment });
+      .onConflictDoUpdate({
+        target: [payments.orderId, payments.receiptNo],
+        set: payment,
+      });
 
     if (payment.isConfirmed) {
-      await tx
-        .update(orders)
-        .set({ isPaid: true })
-        .where(eq(orders.id, orderId));
+      const allPaidEtb = money.paidEtb + (paidEtb ?? 0);
+      await saveOrderMoney(tx, orderId, allPaidEtb, money.totalEtb);
     }
 
     return isKnown ? null : { problem, paidEtb };

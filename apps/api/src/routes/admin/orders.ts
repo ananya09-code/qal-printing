@@ -20,7 +20,11 @@ import {
   shirts,
 } from "../../db/schema.ts";
 import { createReadLink } from "../../storage.ts";
+import { addUp, readPaidEtb } from "../../payments/orderMoney.ts";
+import { changeOrderMoney } from "./changeOrderMoney.ts";
 import { checkOrderChange } from "./checkOrderChange.ts";
+import { checkOrderDetails } from "./checkOrderDetails.ts";
+import { saveOrderDetails } from "./saveOrderDetails.ts";
 
 const mostOrders = 300;
 
@@ -103,7 +107,8 @@ export const adminOrderRoutes = new Hono()
           payments.orderId,
           orderRows.map((order) => order.id),
         ),
-      );
+      )
+      .orderBy(payments.createdAt);
     const paymentPictureRows = await db
       .select({
         id: paymentPictures.id,
@@ -137,45 +142,65 @@ export const adminOrderRoutes = new Hono()
       )
       .orderBy(orderItemPrints.side, orderItemPrints.layer);
 
-    // The payment, with the numbers of other orders that sent the same receipt
-    const findPayment = (orderId: string) => {
-      const payment = paymentRows.find((row) => row.orderId === orderId);
-      if (!payment) return null;
-      const sameReceipt = paymentRows
-        .filter((row) => row.receiptNo && row.receiptNo === payment.receiptNo)
-        .map((row) => row.orderId);
-      const alsoOn = orderRows
-        .filter(({ id }) => id !== orderId && sameReceipt.includes(id))
-        .map((order) => order.orderNumber);
-      const pictures = paymentPictureRows.filter(
-        (picture) => picture.orderId === orderId,
-      );
-      return { ...payment, alsoOn, pictures };
-    };
+    // Each payment, with the numbers of other orders that sent the same receipt
+    const findPayments = (orderId: string) =>
+      paymentRows
+        .filter((row) => row.orderId === orderId)
+        .map((payment) => {
+          const sameReceipt = paymentRows
+            .filter(
+              (row) => row.receiptNo && row.receiptNo === payment.receiptNo,
+            )
+            .map((row) => row.orderId);
+          const alsoOn = orderRows
+            .filter(({ id }) => id !== orderId && sameReceipt.includes(id))
+            .map((order) => order.orderNumber);
+          return { ...payment, alsoOn };
+        });
 
-    const list = orderRows.map((order) => ({
-      ...order,
-      payment: findPayment(order.id),
-      items: itemRows
-        .filter((item) => item.orderId === order.id)
-        .map((item) => ({
+    const list = orderRows.map((order) => {
+      const items = itemRows.filter((item) => item.orderId === order.id);
+      return {
+        ...order,
+        paidEtb: readPaidEtb(order, addUp(items)),
+        // Oldest first
+        payments: findPayments(order.id),
+        paymentPictures: paymentPictureRows.filter(
+          (picture) => picture.orderId === order.id,
+        ),
+        items: items.map((item) => ({
           ...item,
           prints: printRows
             .filter(({ print }) => print.orderItemId === item.id)
             .map(({ print, ...size }) => ({ ...print, ...size })),
         })),
-    }));
+      };
+    });
     return c.json(list, 200);
   })
   .patch("/:id{[0-9a-f-]{36}}", checkOrderChange, async (c) => {
     const id = c.req.param("id");
-    const { isPaymentRefused, isCallMissed, ...change } = c.req.valid("json");
+    const {
+      paidEtb,
+      paidBeforeEtb,
+      payments: paymentChanges,
+      isCallMissed,
+      ...change
+    } = c.req.valid("json");
 
-    if (isPaymentRefused !== undefined) {
-      await db
-        .update(payments)
-        .set({ isRefused: isPaymentRefused })
-        .where(eq(payments.orderId, id));
+    if (paidEtb !== undefined || paymentChanges) {
+      const isSaved = await db.transaction((tx) =>
+        changeOrderMoney(tx, id, {
+          paidEtb,
+          paidBeforeEtb,
+          payments: paymentChanges,
+        }),
+      );
+      if (!isSaved) {
+        const error =
+          "A payment just came in for this order. Look at it again first.";
+        return c.json({ error }, 409);
+      }
     }
     if (isCallMissed !== undefined) {
       const missedCalls = isCallMissed
@@ -202,6 +227,15 @@ export const adminOrderRoutes = new Hono()
 
     if (!order) return c.json({ error: "Order not found." }, 404);
     return c.json(order, 200);
+  })
+  // Corrects who and where, and the size and number of each shirt.
+  .put("/:id{[0-9a-f-]{36}}/details", checkOrderDetails, async (c) => {
+    const error = await saveOrderDetails(
+      c.req.param("id"),
+      c.req.valid("json"),
+    );
+    if (error) return c.json({ error }, 409);
+    return c.json({ ok: true }, 200);
   })
   // The finished shirt, as the customer saw it
   .get("/previews/:itemId{[0-9a-f-]{36}}", async (c) => {

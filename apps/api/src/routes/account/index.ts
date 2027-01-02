@@ -97,7 +97,7 @@ export const accountRoutes = new Hono()
   // Everything below needs a signed-in customer.
   .use(requireCustomer)
   .get("/orders", async (c) =>
-    c.json(await readCustomerOrders(c.get("customer").phone), 200),
+    c.json(await readCustomerOrders(c.get("customer")), 200),
   )
   .put("/password", checkNewPassword, async (c) => {
     const { id, phone } = c.get("customer");

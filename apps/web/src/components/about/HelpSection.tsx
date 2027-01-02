@@ -36,9 +36,7 @@ function useQuestions() {
             ))}
           </ol>
           <p className="pt-3">
-            {t(
-              'To pay later, open My orders on the same phone and press "Pay now".',
-            )}
+            {t('To pay later, open My orders and press "Pay now".')}
           </p>
         </>
       ),

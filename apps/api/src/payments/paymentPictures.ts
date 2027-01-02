@@ -90,8 +90,8 @@ export async function savePaymentPicture(
         problem: "only_picture",
       })
       .onConflictDoUpdate({
-        target: payments.orderId,
-        set: { isRefused: false },
+        target: [payments.orderId, payments.receiptNo],
+        set: { isRefused: false, isCounted: false, createdAt: new Date() },
       });
     return "saved";
   });

@@ -1,4 +1,5 @@
-import type { AdminOrder } from "../../../lib/adminOrders";
+import { type AdminOrder, findBalance } from "../../../lib/adminOrders";
+import { useFormatPrice } from "../../../lib/formatPrice";
 import { useT } from "../../../lib/language";
 
 const tagStyle =
@@ -13,11 +14,20 @@ const statusColors: Partial<Record<AdminOrder["status"], string>> = {
 
 export function PaidTag({ order }: { order: AdminOrder }) {
   const t = useT();
+  const formatPrice = useFormatPrice();
+  const { leftEtb, tooMuchEtb } = findBalance(order);
+  const isGood = order.isPaid && tooMuchEtb === 0;
   return (
     <span
-      className={`${tagStyle} inset-ring-[1.5px] ${order.isPaid ? "text-gold-light inset-ring-(color:--border-color-gold)" : "text-error inset-ring-error"}`}
+      className={`${tagStyle} inset-ring-[1.5px] ${isGood ? "text-gold-light inset-ring-(color:--border-color-gold)" : "text-error inset-ring-error"}`}
     >
-      {order.isPaid ? t("Paid") : t("Not paid")}
+      {tooMuchEtb > 0
+        ? t("{price} too much", { price: formatPrice(tooMuchEtb) })
+        : order.isPaid
+          ? t("Paid")
+          : order.paidEtb > 0
+            ? t("{price} missing", { price: formatPrice(leftEtb) })
+            : t("Not paid")}
     </span>
   );
 }

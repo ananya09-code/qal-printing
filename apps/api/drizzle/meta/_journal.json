@@ -92,6 +92,13 @@
       "when": 1798912711204,
       "tag": "0012_amharic_text",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1798914907331,
+      "tag": "0013_several_payments",
+      "breakpoints": true
     }
   ]
 }

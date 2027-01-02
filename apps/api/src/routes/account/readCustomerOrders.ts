@@ -1,26 +1,28 @@
-import {
-  and,
-  desc,
-  eq,
-  getTableColumns,
-  inArray,
-  notInArray,
-} from "drizzle-orm";
+import { desc, eq, getTableColumns, inArray, or } from "drizzle-orm";
+import type { Customer } from "../../auth/customerSessions.ts";
 import { db } from "../../db/client.ts";
 import { orderItems, orders, payments, shirts } from "../../db/schema.ts";
+import {
+  addUp,
+  isForOwner,
+  isOpen,
+  readPaidEtb,
+  roundEtb,
+} from "../../payments/orderMoney.ts";
 
 const mostOrders = 50;
 
 // The orders with this phone number, newest first.
 // Nobody proves that a number is theirs, so pick each field by hand. Never add the
 // name, address, pin, note, payment or uploaded pictures. Only say that we are
-// looking at a payment, never which one. The order's id stays out too, because it
-// opens the payment page.
-export async function readCustomerOrders(phone: string) {
+// looking at a payment, never which one. The order's id opens the payment page,
+// so only the account that sent the order gets it.
+export async function readCustomerOrders({ id, phone }: Customer) {
   const orderRows = await db
     .select()
     .from(orders)
-    .where(eq(orders.phone, phone))
+    // Also the ones where the owner corrected the phone number
+    .where(or(eq(orders.phone, phone), eq(orders.customerId, id)))
     .orderBy(desc(orders.orderNumber))
     .limit(mostOrders);
   const itemRows = await db
@@ -47,46 +49,40 @@ export async function readCustomerOrders(phone: string) {
     );
   const shopPhotoIds = shopPhotos.map((row) => row.photoId);
 
-  const checking = await db
-    .select({ orderId: payments.orderId })
+  const paymentRows = await db
+    .select()
     .from(payments)
     .where(
-      and(
-        // With these, the customer has to do something. Without a problem, SQL
-        // leaves the row out too. The payment page has the same list:
-        // apps/web/src/components/pay/customerPaymentTexts.ts
-        notInArray(payments.problem, [
-          "not_completed",
-          "wrong_receiver",
-          "too_little",
-          "already_used",
-        ]),
-        eq(payments.isRefused, false),
-        inArray(
-          payments.orderId,
-          orderRows.map((order) => order.id),
-        ),
+      inArray(
+        payments.orderId,
+        orderRows.map((order) => order.id),
       ),
     );
-  const checkingIds = checking.map((row) => row.orderId);
 
   return orderRows.map((order) => {
     const items = itemRows.filter((item) => item.orderId === order.id);
+    const totalEtb = addUp(items);
+    const paidEtb = readPaidEtb(order, totalEtb);
     return {
+      id: order.customerId === id ? order.id : null,
       orderNumber: order.orderNumber,
       createdAt: order.createdAt,
       status: order.status,
       isPaid: order.isPaid,
-      isPaymentChecked: !order.isPaid && checkingIds.includes(order.id),
+      isPaymentChecked:
+        !order.isPaid &&
+        paymentRows.some(
+          (row) => row.orderId === order.id && isOpen(row) && isForOwner(row),
+        ),
       printingAt: order.printingAt,
       readyAt: order.readyAt,
       deliveredAt: order.deliveredAt,
       deliveryFeeEtb: order.deliveryFeeEtb,
       // Without delivery
-      totalEtb: items.reduce(
-        (sum, item) => sum + item.quantity * item.unitPriceEtb,
-        0,
-      ),
+      totalEtb,
+      paidEtb,
+      leftEtb: Math.max(0, roundEtb(totalEtb - paidEtb)),
+      tooMuchEtb: Math.max(0, roundEtb(paidEtb - totalEtb)),
       shirts: items.map((item) => ({
         name: item.shirtName,
         nameAm: item.nameAm ?? "",
