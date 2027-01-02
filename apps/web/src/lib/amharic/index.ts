@@ -1,5 +1,6 @@
 import { customerTexts } from "./customer";
 import { ownerTexts } from "./owner";
+import { privacyTexts } from "./privacy";
 import { serverTexts } from "./server";
 import { shirtTexts } from "./shirts";
 
@@ -9,5 +10,6 @@ export const amharic: Record<string, string> = {
   ...shirtTexts,
   ...serverTexts,
   ...ownerTexts,
+  ...privacyTexts,
   ...customerTexts,
 };
