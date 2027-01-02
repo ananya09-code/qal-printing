@@ -14,7 +14,7 @@ export function CheckboxField(props: CheckboxFieldProps) {
         type="checkbox"
         checked={checked}
         onChange={(event) => onChange(event.target.checked)}
-        className="mt-px size-6 shrink-0 scheme-dark accent-gold"
+        className="mt-px size-6 shrink-0 accent-gold"
       />
       <span>
         <b className="block">{label}</b>

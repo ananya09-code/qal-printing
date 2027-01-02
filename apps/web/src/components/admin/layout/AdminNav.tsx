@@ -1,6 +1,7 @@
 import { Link, type LinkProps, useLocation } from "@tanstack/react-router";
 import { ChevronDown } from "lucide-react";
 import { useState } from "react";
+import { ModeSwitch } from "../../mode/ModeSwitch";
 import { SignOutButton } from "./SignOutButton";
 
 type Page = { to: LinkProps["to"]; label: string };
@@ -18,7 +19,7 @@ const otherPages: Page[] = [
   { to: "/admin/settings", label: "Settings" },
 ];
 
-const activeOnPhone = "max-md:shadow-[inset_0_-4px_0_var(--color-gold)]";
+const activeOnPhone = "max-md:shadow-[inset_0_-4px_0_var(--border-color-gold)]";
 
 function PageLink({ page, onClick }: { page: Page; onClick: () => void }) {
   return (
@@ -28,7 +29,9 @@ function PageLink({ page, onClick }: { page: Page; onClick: () => void }) {
       activeOptions={{ exact: page.to === "/admin" }}
       onClick={onClick}
       className="flex min-h-14 items-center px-2 font-semibold md:min-h-12.5 md:px-6"
-      activeProps={{ className: `${activeOnPhone} md:bg-gold md:text-ink` }}
+      activeProps={{
+        className: `${activeOnPhone} md:always-dark md:bg-gold md:text-ink`,
+      }}
     >
       {page.label}
     </Link>
@@ -71,6 +74,7 @@ export function AdminNav() {
           <PageLink key={page.to} page={page} onClick={close} />
         ))}
         <div className="flex max-md:gap-6 max-md:px-2 md:mt-auto md:ml-6 md:flex-col md:items-start">
+          <ModeSwitch hasText />
           <SignOutButton />
           <Link
             to="/shirts"

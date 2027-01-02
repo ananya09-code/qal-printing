@@ -21,7 +21,7 @@ export function RangeField(props: RangeFieldProps) {
         value={rounded}
         aria-valuetext={`${rounded}${unit}`}
         onChange={(event) => onChange(Number(event.target.value))}
-        className="h-8 w-full scheme-dark accent-gold"
+        className="h-8 w-full accent-gold"
       />
       <span className="text-right tabular-nums">
         {rounded}

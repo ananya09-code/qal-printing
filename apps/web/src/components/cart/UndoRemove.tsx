@@ -12,7 +12,7 @@ export function UndoRemove() {
       className="pointer-events-none fixed inset-x-0 bottom-0 z-30 p-4"
     >
       {isRemoved && (
-        <div className="pointer-events-auto mx-auto flex max-w-110 items-center justify-between gap-4 rounded-md bg-paper py-2 pr-2 pl-5 font-bold text-ink shadow-lg shadow-black/50">
+        <div className="pointer-events-auto mx-auto flex max-w-110 items-center justify-between gap-4 rounded-md bg-paper py-2 pr-2 pl-5 font-bold text-ink shadow-lg shadow-black/50 light:shadow-black/15">
           {t("Removed from your cart.")}
           <button
             type="button"

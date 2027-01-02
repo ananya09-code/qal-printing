@@ -13,7 +13,7 @@ export function ExampleMessage() {
       >
         <span className="block h-1.5 w-full rounded bg-field" />
         <span className="block h-1.5 w-4/5 rounded bg-field" />
-        <span className="block rounded bg-gold px-1.5 text-center text-sm font-bold tracking-wide text-ink">
+        <span className="block always-dark rounded bg-gold px-1.5 text-center text-sm font-bold tracking-wide text-ink">
           ABV1CD2EF3
         </span>
         <span className="block h-1.5 w-3/5 rounded bg-field" />

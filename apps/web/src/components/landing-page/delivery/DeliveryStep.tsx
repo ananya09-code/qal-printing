@@ -14,7 +14,7 @@ export function DeliveryStep(props: DeliveryStepProps) {
     <div className="grid grid-cols-[132px_minmax(0,1fr)] items-center gap-4.5 md:grid-cols-1 md:content-start md:gap-5">
       <div
         aria-hidden="true"
-        className={`@container relative aspect-square overflow-hidden rounded-md transition duration-500 ${isReached ? "" : "translate-y-2.5 brightness-75"}`}
+        className={`always-dark @container relative aspect-square overflow-hidden rounded-md transition duration-500 ${isReached ? "" : "translate-y-2.5 brightness-75"}`}
       >
         {picture}
       </div>

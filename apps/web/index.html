@@ -8,6 +8,33 @@
       content="Oversized shirts with our prints or your own picture, made in Addis Ababa. We bring them to your door."
     />
     <meta name="theme-color" content="#0b0c0e" />
+    <script>
+      // Before anything shows, so the page never flashes in the other mode.
+      // See src/lib/mode.ts.
+      (() => {
+        let mode;
+        try {
+          mode = localStorage.getItem("qal-mode");
+        } catch {}
+        if (mode !== "light" && mode !== "dark") {
+          mode = matchMedia("(prefers-color-scheme: light)").matches
+            ? "light"
+            : "dark";
+        }
+        document.documentElement.dataset.mode = mode;
+        document
+          .querySelector('meta[name="theme-color"]')
+          .setAttribute("content", mode === "light" ? "#ffffff" : "#0b0c0e");
+      })();
+    </script>
+    <style>
+      html {
+        background: #0b0c0e;
+      }
+      html[data-mode="light"] {
+        background: #ffffff;
+      }
+    </style>
     <title>Qal Custom Printing</title>
   </head>
   <body>

@@ -42,7 +42,7 @@ export function GraffitiPhrase({ ref, number, onClick }: GraffitiPhraseProps) {
       type="button"
       onClick={onClick}
       aria-label={`${phrase}. Tap for another one`}
-      className="group relative flex h-[54cqw] w-full items-center justify-center md:h-[min(37cqw,470px)]"
+      className="always-dark group relative flex h-[54cqw] w-full items-center justify-center md:h-[min(37cqw,470px)]"
     >
       <img
         src={darkPlaque}

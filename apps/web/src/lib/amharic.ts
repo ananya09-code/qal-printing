@@ -12,6 +12,8 @@ export const amharic: Record<string, string> = {
   Footer: "የገጹ ግርጌ",
   Close: "ዝጋ",
   "Close menu": "ማውጫውን ዝጋ",
+  "White mode": "ነጭ ገጽታ",
+  "Dark mode": "ጨለማ ገጽታ",
   "Qal, home": "ቃል፣ መነሻ ገጽ",
   "Cart, {count} shirts": "ቅርጫት፣ {count} ቲሸርቶች",
   "Size guide": "የመጠን መመሪያ",

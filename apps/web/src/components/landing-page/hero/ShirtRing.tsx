@@ -45,7 +45,7 @@ export function ShirtRing(props: ShirtRingProps) {
     <div
       ref={bandRef}
       {...dragHandlers}
-      className="relative h-[calc(var(--ring-size)*0.6)] cursor-grab touch-pan-y overflow-hidden bg-size-[auto_100%] bg-center bg-no-repeat select-none [--ring-size:clamp(680px,59cqw,1100px)] [perspective:var(--ring-size)] active:cursor-grabbing md:h-[calc(var(--ring-size)*0.56)] md:bg-size-[100%_100%]"
+      className="always-dark relative h-[calc(var(--ring-size)*0.6)] cursor-grab touch-pan-y overflow-hidden bg-size-[auto_100%] bg-center bg-no-repeat select-none [--ring-size:clamp(680px,59cqw,1100px)] [perspective:var(--ring-size)] active:cursor-grabbing md:h-[calc(var(--ring-size)*0.56)] md:bg-size-[100%_100%]"
       style={{ backgroundImage: `url(${goldBand})` }}
     >
       <div
@@ -78,7 +78,7 @@ export function ShirtRing(props: ShirtRingProps) {
       {tappedShirt && (
         <p
           role="status"
-          className="pointer-events-none absolute bottom-[15%] left-1/2 w-max max-w-[calc(100%-7.5rem)] -translate-x-1/2 rounded-md bg-ink px-4 py-2 text-center font-bold"
+          className="pointer-events-none absolute bottom-[15%] left-1/2 w-max max-w-[calc(100%-7.5rem)] -translate-x-1/2 rounded-md bg-ink px-4 py-2 text-center font-bold text-paper"
         >
           {tappedShirt.name}, {formatPrice(tappedShirt.priceEtb)}
         </p>
@@ -88,7 +88,7 @@ export function ShirtRing(props: ShirtRingProps) {
         type="button"
         onClick={onToggleMoving}
         aria-label={isMoving ? "Stop the motion" : "Start the motion"}
-        className="absolute right-3 bottom-[17%] flex size-11 items-center justify-center rounded-full bg-ink motion-reduce:hidden"
+        className="absolute right-3 bottom-[17%] flex size-11 items-center justify-center rounded-full bg-ink text-paper motion-reduce:hidden"
       >
         {isMoving ? (
           <Pause size={18} fill="currentColor" />

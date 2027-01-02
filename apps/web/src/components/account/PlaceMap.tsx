@@ -109,12 +109,12 @@ export function PlaceMap({ center, isSaved, onPick, onFail }: PlaceMapProps) {
         {t(message || "Or move the map until the pin is on your place.")}
       </p>
 
-      <div className="relative h-80 overflow-hidden rounded-md bg-charcoal text-ink">
-        <div ref={containerRef} className="size-full" />
+      <div className="relative h-80 overflow-hidden rounded-md bg-charcoal">
+        <div ref={containerRef} className="always-dark size-full text-ink" />
         {isReady ? (
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0"
+            className="always-dark pointer-events-none absolute inset-0"
           >
             <span className="absolute top-1/2 left-1/2 size-2 -translate-1/2 rounded-full bg-ink/50" />
             {/* The tip of the pin is the exact middle of the map. */}

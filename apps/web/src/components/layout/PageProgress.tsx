@@ -9,7 +9,7 @@ export function PageProgress() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-x-0 top-0 z-50 h-1 origin-left animate-load-line bg-gold"
+      className="pointer-events-none fixed inset-x-0 top-0 z-50 h-1 origin-left animate-load-line bg-(--border-color-gold)"
     />
   );
 }

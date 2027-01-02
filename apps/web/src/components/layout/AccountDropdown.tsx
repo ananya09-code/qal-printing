@@ -47,7 +47,7 @@ export function AccountDropdown() {
         />
       </button>
       {open && (
-        <div className="absolute top-full right-0 z-20 w-48 rounded-md border border-line bg-charcoal py-1.5 shadow-lg shadow-black/50">
+        <div className="absolute top-full right-0 z-20 w-48 rounded-md border border-line bg-charcoal py-1.5 shadow-lg shadow-black/50 light:shadow-black/15">
           <AccountLinks
             className="flex min-h-11 items-center px-4 font-semibold hover:bg-ink-light"
             onClick={() => setOpen(false)}

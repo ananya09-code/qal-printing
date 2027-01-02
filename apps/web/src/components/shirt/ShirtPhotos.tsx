@@ -28,46 +28,47 @@ export function ShirtPhotos({ shirt }: { shirt: Shirt }) {
   const { background } = shirtImage(shirt);
 
   return (
-    <div
-      className={`relative flex h-[62svh] min-h-90 flex-col gap-3 p-5 lg:sticky lg:top-0 lg:h-[calc(100svh-76px)] ${background}`}
-    >
-      <button
-        type="button"
-        aria-label={`Make the photo bigger: ${photo.name}`}
-        onClick={() => setIsLarge(true)}
-        className="flex min-h-0 flex-1 cursor-zoom-in items-center justify-center"
+    <>
+      <div
+        className={`relative flex h-[62svh] min-h-90 flex-col gap-3 p-5 lg:sticky lg:top-0 lg:h-[calc(100svh-76px)] ${background}`}
       >
-        <Photo
-          src={photo.link}
-          alt={`${shirt.name}, ${photo.name.toLowerCase()}`}
-          className="h-full max-w-full object-contain"
-        />
-        <span className="absolute top-4 right-4 flex size-11 items-center justify-center rounded-full bg-ink text-paper">
-          <ZoomIn size={20} aria-hidden="true" />
-        </span>
-      </button>
-
-      {photos.length > 1 && (
-        <div
-          role="group"
-          aria-label="Photos"
-          className="flex justify-center gap-2"
+        <button
+          type="button"
+          aria-label={`Make the photo bigger: ${photo.name}`}
+          onClick={() => setIsLarge(true)}
+          className="flex min-h-0 flex-1 cursor-zoom-in items-center justify-center"
         >
-          {photos.map(({ name, link }, photoIndex) => (
-            <button
-              key={name}
-              type="button"
-              aria-label={name}
-              aria-pressed={photoIndex === index}
-              onClick={() => setIndex(photoIndex)}
-              className="size-15 overflow-hidden rounded-md border-2 border-transparent bg-black/15 aria-pressed:border-current"
-            >
-              <Photo src={link} alt="" className="size-full object-contain" />
-            </button>
-          ))}
-        </div>
-      )}
+          <Photo
+            src={photo.link}
+            alt={`${shirt.name}, ${photo.name.toLowerCase()}`}
+            className="h-full max-w-full object-contain"
+          />
+          <span className="absolute top-4 right-4 flex size-11 items-center justify-center rounded-full bg-ink text-paper">
+            <ZoomIn size={20} aria-hidden="true" />
+          </span>
+        </button>
 
+        {photos.length > 1 && (
+          <div
+            role="group"
+            aria-label="Photos"
+            className="flex justify-center gap-2"
+          >
+            {photos.map(({ name, link }, photoIndex) => (
+              <button
+                key={name}
+                type="button"
+                aria-label={name}
+                aria-pressed={photoIndex === index}
+                onClick={() => setIndex(photoIndex)}
+                className="size-15 overflow-hidden rounded-md border-2 border-transparent bg-black/15 aria-pressed:border-current"
+              >
+                <Photo src={link} alt="" className="size-full object-contain" />
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
       {isLarge && (
         <Dialog
           title={`${shirt.name}, ${photo.name.toLowerCase()}`}
@@ -84,6 +85,6 @@ export function ShirtPhotos({ shirt }: { shirt: Shirt }) {
           </div>
         </Dialog>
       )}
-    </div>
+    </>
   );
 }

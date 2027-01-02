@@ -4,6 +4,7 @@ import { useState } from "react";
 import { countShirts, useCart } from "../../lib/cart";
 import { useT } from "../../lib/language";
 import { LanguageSwitch } from "../language/LanguageSwitch";
+import { ModeSwitch } from "../mode/ModeSwitch";
 import { AccountDropdown } from "./AccountDropdown";
 import { AccountLinks } from "./AccountLinks";
 import { Logo } from "./Logo";
@@ -54,7 +55,7 @@ export function Header() {
 
   return (
     <header
-      className={`bg-ink text-paper ${open ? "max-md:border-b max-md:border-white/15" : ""}`}
+      className={`bg-ink text-paper ${open ? "max-md:border-b max-md:border-line" : ""}`}
     >
       <div className="page-width flex h-16 items-center gap-5 md:h-19">
         <Link to="/" aria-label={t("Qal, home")} onClick={close}>
@@ -66,7 +67,7 @@ export function Header() {
             to="/shirts"
             className={linkStyle}
             activeProps={{
-              className: "shadow-[inset_0_-3px_0_var(--color-gold)]",
+              className: "shadow-[inset_0_-3px_0_var(--border-color-gold)]",
             }}
           >
             {t("Shop")}
@@ -75,7 +76,7 @@ export function Header() {
             to="/create"
             className={linkStyle}
             activeProps={{
-              className: "shadow-[inset_0_-3px_0_var(--color-gold)]",
+              className: "shadow-[inset_0_-3px_0_var(--border-color-gold)]",
             }}
           >
             {t("Create")}
@@ -84,7 +85,7 @@ export function Header() {
             to="/about"
             className={linkStyle}
             activeProps={{
-              className: "shadow-[inset_0_-3px_0_var(--color-gold)]",
+              className: "shadow-[inset_0_-3px_0_var(--border-color-gold)]",
             }}
           >
             {t("About")}
@@ -93,6 +94,7 @@ export function Header() {
 
         <div className="ml-auto flex items-center gap-4.5">
           <LanguageSwitch />
+          <ModeSwitch />
           <AccountDropdown />
           <Link
             to="/cart"

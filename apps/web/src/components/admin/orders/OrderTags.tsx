@@ -5,7 +5,7 @@ const tagStyle =
 
 // Gold is new, white is being worked on, and gray is finished.
 const statusColors: Partial<Record<AdminOrder["status"], string>> = {
-  placed: "bg-gold text-ink",
+  placed: "always-dark bg-gold text-ink",
   printing: "bg-paper text-ink",
   ready: "bg-paper text-ink",
 };
@@ -13,7 +13,7 @@ const statusColors: Partial<Record<AdminOrder["status"], string>> = {
 export function PaidTag({ order }: { order: AdminOrder }) {
   return (
     <span
-      className={`${tagStyle} inset-ring-[1.5px] ${order.isPaid ? "text-gold-light inset-ring-gold" : "text-error inset-ring-error"}`}
+      className={`${tagStyle} inset-ring-[1.5px] ${order.isPaid ? "text-gold-light inset-ring-(color:--border-color-gold)" : "text-error inset-ring-error"}`}
     >
       {order.isPaid ? "Paid" : "Not paid"}
     </span>
@@ -23,9 +23,7 @@ export function PaidTag({ order }: { order: AdminOrder }) {
 // Calling this customer now can wait, because their payment comes first.
 export function CheckPaymentTag() {
   return (
-    <span className={`${tagStyle} bg-error text-ink`}>
-      Check payment first
-    </span>
+    <span className={`${tagStyle} bg-error text-ink`}>Check payment first</span>
   );
 }
 

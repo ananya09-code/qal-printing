@@ -2,7 +2,7 @@ import { formatPrice } from "../../../lib/formatPrice";
 
 // The same looks as in the chart: full is paid, empty is still to collect.
 export const moneyStyles = {
-  paid: "bg-gold",
+  paid: "bg-(--border-color-gold)",
   toCollect: "border-[1.5px] border-muted",
 };
 
