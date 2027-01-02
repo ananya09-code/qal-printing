@@ -44,6 +44,13 @@ export function Footer() {
               {t("Size guide")}
             </Link>
           )}
+          <Link
+            to="/privacy-and-terms"
+            className={linkStyle}
+            onClick={() => window.scrollTo(0, 0)}
+          >
+            {t("Privacy and terms")}
+          </Link>
         </nav>
 
         <div>

@@ -8,6 +8,7 @@ import { buttonStyles } from "../buttonStyles";
 import { CartTotal } from "../cart/CartTotal";
 import { ErrorText } from "../ErrorText";
 import { NextSteps } from "../pay/NextSteps";
+import { TermsNote } from "../privacy/TermsNote";
 import { ProgressBar } from "../ProgressBar";
 import { ReadyTime } from "../ReadyTime";
 import { Spinner } from "../Spinner";
@@ -104,6 +105,7 @@ export function OrderForm(props: OrderFormProps) {
           {sendMutation.isPending && <Spinner />}
           {t(sendMutation.isPending ? "Sending your order…" : "Send my order")}
         </button>
+        <TermsNote text="When you send your order, you agree to our terms." />
       </form>
     </div>
   );

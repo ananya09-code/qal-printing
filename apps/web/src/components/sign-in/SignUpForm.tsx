@@ -17,6 +17,7 @@ import { buttonStyles } from "../buttonStyles";
 import { ErrorText } from "../ErrorText";
 import { PasswordField } from "../PasswordField";
 import { PhoneField } from "../PhoneField";
+import { TermsNote } from "../privacy/TermsNote";
 import { SelectField } from "../SelectField";
 import { Spinner } from "../Spinner";
 import { useAsk } from "../useAsk";
@@ -139,6 +140,7 @@ export function SignUpForm(props: SignUpFormProps) {
           "We use your phone and place to deliver your orders, and your age only to know who our shirts are for.",
         )}
       </p>
+      <TermsNote text="When you sign up, you agree to our terms." />
       {askDialog}
     </form>
   );
