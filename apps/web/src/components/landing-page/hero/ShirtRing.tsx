@@ -1,12 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
 import { Pause, Play } from "lucide-react";
 import goldBand from "../../../assets/landing-page/gold-band.webp";
-import { formatPrice } from "../../../lib/formatPrice";
+import { useFormatPrice } from "../../../lib/formatPrice";
 import { shirtImage } from "../../../lib/shirtImage";
 import { type Shirt, shopShirtsQuery } from "../../../lib/shirts";
 import { Photo } from "../../Photo";
 import { BlankShirt } from "./BlankShirt";
 import { useShirtRing } from "./useShirtRing";
+import { useT } from "../../../lib/language";
+import { useShirtName } from "../../../lib/shirtText";
 
 const PLACES_IN_RING = 12;
 const DEGREES_BETWEEN_SHIRTS = 360 / PLACES_IN_RING;
@@ -29,6 +31,9 @@ type ShirtRingProps = {
 
 // We stand inside a ring of shirts and look at the ones on the far side.
 export function ShirtRing(props: ShirtRingProps) {
+  const formatPrice = useFormatPrice();
+  const t = useT();
+  const shirtName = useShirtName();
   const { isMoving, onToggleMoving, onPickShirt } = props;
   const { data: shirts = [] } = useQuery(shopShirtsQuery);
   const ringShirts = fillRing(shirts);
@@ -80,14 +85,15 @@ export function ShirtRing(props: ShirtRingProps) {
           role="status"
           className="pointer-events-none absolute bottom-[15%] left-1/2 w-max max-w-[calc(100%-7.5rem)] -translate-x-1/2 rounded-md bg-ink px-4 py-2 text-center font-bold text-paper"
         >
-          {tappedShirt.name}, {formatPrice(tappedShirt.priceEtb)}
+          {shirtName(tappedShirt)}
+          {t(",")} {formatPrice(tappedShirt.priceEtb)}
         </p>
       )}
 
       <button
         type="button"
         onClick={onToggleMoving}
-        aria-label={isMoving ? "Stop the motion" : "Start the motion"}
+        aria-label={isMoving ? t("Stop the motion") : t("Start the motion")}
         className="absolute right-3 bottom-[17%] flex size-11 items-center justify-center rounded-full bg-ink text-paper motion-reduce:hidden"
       >
         {isMoving ? (

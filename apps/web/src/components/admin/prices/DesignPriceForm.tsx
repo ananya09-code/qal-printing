@@ -1,13 +1,16 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { adminPricesQuery, savePrices } from "../../../lib/adminPrices";
-import { formatPrice } from "../../../lib/formatPrice";
+import { useFormatPrice } from "../../../lib/formatPrice";
 import { type Prices, pricesQuery } from "../../../lib/prices";
 import { useAsk } from "../../useAsk";
 import { PriceField } from "./PriceField";
 import { PriceForm } from "./PriceForm";
+import { useT } from "../../../lib/language";
 
 export function DesignPriceForm({ saved }: { saved: Prices }) {
+  const formatPrice = useFormatPrice();
+  const t = useT();
   const [price, setPrice] = useState(String(saved.designPriceEtb));
   const [extra, setExtra] = useState(String(saved.secondSideEtb));
   // The prices from before the last save, until they are put back
@@ -29,22 +32,25 @@ export function DesignPriceForm({ saved }: { saved: Prices }) {
 
   async function askFirst() {
     const isSure = await ask({
-      title: "Change the price of own designs?",
+      title: t("Change the price of own designs?"),
       text: (
         <>
           <p>
-            One side: {formatPrice(saved.designPriceEtb)} becomes{" "}
-            <b>{formatPrice(typed.designPriceEtb)}</b>.
+            {t("One side: {old} becomes {new}.", {
+              old: formatPrice(saved.designPriceEtb),
+              new: formatPrice(typed.designPriceEtb),
+            })}
           </p>
           <p>
-            Both sides:{" "}
-            {formatPrice(saved.designPriceEtb + saved.secondSideEtb)} becomes{" "}
-            <b>{formatPrice(typed.designPriceEtb + typed.secondSideEtb)}</b>.
+            {t("Both sides: {old} becomes {new}.", {
+              old: formatPrice(saved.designPriceEtb + saved.secondSideEtb),
+              new: formatPrice(typed.designPriceEtb + typed.secondSideEtb),
+            })}
           </p>
         </>
       ),
-      yes: "Change it",
-      no: "Go back",
+      yes: t("Change it"),
+      no: t("Go back"),
     });
     if (isSure) save.mutate(typed, { onSuccess: () => setBefore(saved) });
   }
@@ -63,8 +69,8 @@ export function DesignPriceForm({ saved }: { saved: Prices }) {
   return (
     <>
       <PriceForm
-        title="Customer's own design"
-        buttonText="Change this price"
+        title={t("Customer's own design")}
+        buttonText={t("Change this price")}
         hasChanged={
           typed.designPriceEtb !== saved.designPriceEtb ||
           typed.secondSideEtb !== saved.secondSideEtb
@@ -72,13 +78,17 @@ export function DesignPriceForm({ saved }: { saved: Prices }) {
         isSaving={save.isPending}
         error={save.error}
         doneText={
-          save.isSuccess ? (before ? "Price changed." : "Put back.") : null
+          save.isSuccess
+            ? before
+              ? t("Price changed.")
+              : t("Put back.")
+            : null
         }
         onUndo={before ? undo : undefined}
         onSubmit={askFirst}
       >
         <PriceField
-          label="Price of one shirt, ETB"
+          label={t("Price of one shirt, ETB")}
           value={price}
           onChange={(value) => {
             setPrice(value);
@@ -87,7 +97,7 @@ export function DesignPriceForm({ saved }: { saved: Prices }) {
         />
         <div className="space-y-1.5">
           <PriceField
-            label="Extra for printing both sides, ETB"
+            label={t("Extra for printing both sides, ETB")}
             value={extra}
             onChange={(value) => {
               setExtra(value);
@@ -95,13 +105,15 @@ export function DesignPriceForm({ saved }: { saved: Prices }) {
             }}
           />
           <p className="text-sm text-muted">
-            0 means both sides cost the same as one.
+            {t("0 means both sides cost the same as one.")}
           </p>
         </div>
         <p>
-          <b className="block">What customers pay</b>
-          One side {formatPrice(typed.designPriceEtb)}. Both sides{" "}
-          {formatPrice(typed.designPriceEtb + typed.secondSideEtb)}.
+          <b className="block">{t("What customers pay")}</b>
+          {t("One side {one}. Both sides {both}.", {
+            one: formatPrice(typed.designPriceEtb),
+            both: formatPrice(typed.designPriceEtb + typed.secondSideEtb),
+          })}
         </p>
       </PriceForm>
       {askDialog}

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
-import { formatPrice } from "../../lib/formatPrice";
+import { useFormatPrice } from "../../lib/formatPrice";
 import { useT } from "../../lib/language";
-import { useShop } from "../../lib/shop";
+import { useShop, useShopTexts } from "../../lib/shop";
 import { PhoneLink } from "../PhoneLink";
 import { TibebStrip } from "../TibebStrip";
 import { ContactCard } from "./ContactCard";
@@ -19,7 +19,9 @@ const paySteps = [
 // The answers about time, exchange and money back come from the owner, on
 // /admin/settings. A question without an answer is left out.
 function useQuestions() {
+  const formatPrice = useFormatPrice();
   const shop = useShop();
+  const texts = useShopTexts();
   const t = useT();
   const prices = shop?.deliveryPrices ?? [];
 
@@ -94,9 +96,9 @@ function useQuestions() {
     });
   }
   const rules = [
-    [t("The size is wrong. Can I exchange it?"), shop?.exchangeRule],
-    [t("What if the print is bad?"), shop?.badPrintRule],
-    [t("Can I get my money back?"), shop?.refundRule],
+    [t("The size is wrong. Can I exchange it?"), texts.exchangeRule],
+    [t("What if the print is bad?"), texts.badPrintRule],
+    [t("Can I get my money back?"), texts.refundRule],
   ] as const;
   for (const [question, answer] of rules) {
     if (answer) questions.push({ question, answer });
@@ -107,7 +109,7 @@ function useQuestions() {
       answer: (
         <>
           <PhoneLink phone={shop.phone} />
-          {shop.openingHours}
+          {texts.openingHours}
         </>
       ),
     });

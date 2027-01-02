@@ -1,10 +1,12 @@
 import { useBlocker } from "@tanstack/react-router";
 import { useRef } from "react";
 import { useAsk } from "../useAsk";
+import { useT } from "../../lib/language";
 
 // Asks before the owner leaves a form that is not saved. Put leaveDialog on the
 // page, and call allowLeave after saving.
 export function useLeaveWarning(hasChanged: boolean) {
+  const t = useT();
   const canLeave = useRef(false);
   const { ask, askDialog } = useAsk();
 
@@ -14,10 +16,10 @@ export function useLeaveWarning(hasChanged: boolean) {
       if (!hasChanged || canLeave.current) return false;
       if (current.pathname === next.pathname) return false;
       const isSure = await ask({
-        title: "Leave without saving?",
-        text: "What you changed on this page will be gone.",
-        yes: "Leave",
-        no: "Stay here",
+        title: t("Leave without saving?"),
+        text: t("What you changed on this page will be gone."),
+        yes: t("Leave"),
+        no: t("Stay here"),
         isDanger: true,
       });
       return !isSure;

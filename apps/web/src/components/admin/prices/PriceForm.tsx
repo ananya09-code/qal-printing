@@ -3,6 +3,7 @@ import { buttonStyles } from "../../buttonStyles";
 import { DoneText } from "../../DoneText";
 import { ErrorText } from "../../ErrorText";
 import { Spinner } from "../../Spinner";
+import { useT, useErrorText } from "../../../lib/language";
 
 type PriceFormProps = {
   title: string;
@@ -21,6 +22,8 @@ type PriceFormProps = {
 
 // One group of prices in its own box, with its own save button
 export function PriceForm(props: PriceFormProps) {
+  const errorText = useErrorText();
+  const t = useT();
   const { title, children, buttonText, hasChanged, isSaving, error } = props;
   const { doneText, onUndo, onSubmit } = props;
 
@@ -36,7 +39,7 @@ export function PriceForm(props: PriceFormProps) {
     >
       <h2 className="text-2xl font-black font-stretch-expanded">{title}</h2>
       {children}
-      {error && <ErrorText>{error.message}</ErrorText>}
+      {error && <ErrorText>{errorText(error)}</ErrorText>}
       <div className="flex flex-wrap items-center gap-4">
         <button
           type="submit"
@@ -44,7 +47,7 @@ export function PriceForm(props: PriceFormProps) {
           className={`${hasChanged ? buttonStyles.gold : buttonStyles.outline} min-h-12.5 px-6 disabled:opacity-45`}
         >
           {isSaving && <Spinner />}
-          {isSaving ? "Saving…" : buttonText}
+          {isSaving ? t("Saving…") : buttonText}
         </button>
         <div role="status" className="flex items-center gap-4 font-semibold">
           {doneText && <DoneText key={doneText}>{doneText}</DoneText>}
@@ -55,7 +58,7 @@ export function PriceForm(props: PriceFormProps) {
               onClick={onUndo}
               className="min-h-11 font-bold underline decoration-2 underline-offset-4"
             >
-              Undo
+              {t("Undo")}
             </button>
           )}
         </div>

@@ -107,6 +107,7 @@ export async function readBestSellers(by: SalesPeriod) {
   const rows = await db.execute<{
     isCustom: boolean;
     name: string;
+    nameAm: string;
     color: string;
     // The newest order line, which has the picture
     itemId: string;
@@ -131,6 +132,7 @@ export async function readBestSellers(by: SalesPeriod) {
         max(shirts.name),
         (array_agg(shirt_name order by placed_at desc, lines.id))[1]
       ) as name,
+      coalesce(max(shirts.name_am), '') as "nameAm",
       (array_agg(color order by placed_at desc, lines.id))[1] as color,
       (array_agg(lines.id order by placed_at desc, lines.id))[1] as "itemId",
       sum(quantity)::int as "soldCount",

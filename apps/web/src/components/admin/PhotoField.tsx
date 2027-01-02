@@ -2,6 +2,7 @@ import { uploadPicture } from "../../lib/pictures";
 import { shirtPhotoLink } from "../../lib/shirtImage";
 import { buttonStyles } from "../buttonStyles";
 import { Photo } from "../Photo";
+import { useT } from "../../lib/language";
 
 // A photo that is saved, or a new file that is not sent yet
 export type PhotoChoice = { id: string | null; file?: File; url?: string };
@@ -24,6 +25,7 @@ type PhotoFieldProps = {
 
 // One photo to add, change or remove
 export function PhotoField({ label, hint, photo, onChange }: PhotoFieldProps) {
+  const t = useT();
   const link = findPhotoLink(photo);
 
   return (
@@ -42,11 +44,11 @@ export function PhotoField({ label, hint, photo, onChange }: PhotoFieldProps) {
           <label
             className={`${buttonStyles.outline} min-h-11 cursor-pointer px-4 text-[15px] has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-gold`}
           >
-            {link ? "Change" : "Add a photo"}
+            {link ? t("Change") : t("Add a photo")}
             <input
               type="file"
               accept="image/png,image/jpeg,image/webp"
-              aria-label={`${label}: ${link ? "change" : "add a photo"}`}
+              aria-label={`${label}: ${link ? t("Change") : t("Add a photo")}`}
               className="sr-only"
               onChange={(event) => {
                 const file = event.target.files?.[0];
@@ -61,11 +63,11 @@ export function PhotoField({ label, hint, photo, onChange }: PhotoFieldProps) {
           {link && (
             <button
               type="button"
-              aria-label={`${label}: remove`}
+              aria-label={`${label}: ${t("Remove")}`}
               onClick={() => onChange(startPhoto())}
               className="min-h-11 px-2 text-[15px] font-bold text-error underline underline-offset-4"
             >
-              Remove
+              {t("Remove")}
             </button>
           )}
         </div>

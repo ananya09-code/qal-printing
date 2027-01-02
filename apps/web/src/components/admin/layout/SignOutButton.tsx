@@ -1,8 +1,10 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { signOut } from "../../../lib/admin";
+import { useT } from "../../../lib/language";
 
 export function SignOutButton() {
+  const t = useT();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
 
@@ -21,7 +23,7 @@ export function SignOutButton() {
       disabled={signOutMutation.isPending}
       className="min-h-11 text-sm font-bold underline decoration-2 underline-offset-4"
     >
-      {signOutMutation.isError ? "Try signing out again" : "Sign out"}
+      {signOutMutation.isError ? t("Try signing out again") : t("Sign out")}
     </button>
   );
 }

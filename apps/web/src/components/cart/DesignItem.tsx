@@ -6,7 +6,7 @@ import {
   type DesignLine,
   removeFromCart,
 } from "../../lib/cart";
-import { formatPrice } from "../../lib/formatPrice";
+import { useFormatPrice } from "../../lib/formatPrice";
 import { useT } from "../../lib/language";
 import type { SavedDesign } from "../../lib/savedDesigns";
 import { Dialog } from "../Dialog";
@@ -26,6 +26,7 @@ type DesignItemProps = {
 };
 
 export function DesignItem(props: DesignItemProps) {
+  const formatPrice = useFormatPrice();
   const { line, design, priceEtb, problem } = props;
   const preview = useFileLink(design?.preview.file);
   const [isLarge, setIsLarge] = useState(false);

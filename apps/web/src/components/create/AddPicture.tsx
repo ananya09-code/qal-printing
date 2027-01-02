@@ -5,9 +5,12 @@ import { ErrorText } from "../ErrorText";
 import { Spinner } from "../Spinner";
 import { readPicture } from "./readPicture";
 import { type Design, maxPicturesOnSide } from "./useDesign";
+import { useT, useErrorText } from "../../lib/language";
 
 // Adds a picture to the side that is showing.
 export function AddPicture({ design }: { design: Design }) {
+  const errorText = useErrorText();
+  const t = useT();
   const { side, prints } = design.look;
   const count = prints[side].length;
   const isFull = count >= maxPicturesOnSide;
@@ -20,7 +23,10 @@ export function AddPicture({ design }: { design: Design }) {
   if (isFull) {
     return (
       <p className="text-sm text-muted">
-        That is all the {side} can hold: {maxPicturesOnSide} pictures.
+        {t("That is all the {side} can hold: {count} pictures.", {
+          side: t(side),
+          count: maxPicturesOnSide,
+        })}
       </p>
     );
   }
@@ -36,10 +42,10 @@ export function AddPicture({ design }: { design: Design }) {
           <ImageUp size={22} aria-hidden="true" />
         )}
         {openPicture.isPending
-          ? "Opening…"
+          ? t("Opening…")
           : count > 0
-            ? "Add another picture"
-            : `Add a picture to the ${side}`}
+            ? t("Add another picture")
+            : t("Add a picture to the {side}", { side: t(side) })}
         <input
           type="file"
           accept="image/png,image/jpeg"
@@ -54,10 +60,10 @@ export function AddPicture({ design }: { design: Design }) {
         />
       </label>
       {openPicture.isError && (
-        <ErrorText>{openPicture.error.message}</ErrorText>
+        <ErrorText>{errorText(openPicture.error)}</ErrorText>
       )}
       {count === 0 && !openPicture.isError && (
-        <p className="text-sm text-muted">PNG or JPG, up to 25 MB.</p>
+        <p className="text-sm text-muted">{t("PNG or JPG, up to 25 MB.")}</p>
       )}
     </div>
   );

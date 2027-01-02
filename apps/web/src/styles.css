@@ -4,10 +4,10 @@
 @theme {
   --font-sans: "Archivo", "Noto Sans Ethiopic", sans-serif;
   --font-serif: "Noto Serif", "Noto Serif Ethiopic", serif;
-  --font-tag: "Sedgwick Ave Display", cursive;
-  --font-bubble: "Modak", cursive;
-  --font-drip: "Rubik Wet Paint", cursive;
-  --font-spray: "Rubik Spray Paint", cursive;
+  --font-tag: "Sedgwick Ave Display", "Noto Sans Ethiopic", cursive;
+  --font-bubble: "Modak", "Noto Sans Ethiopic", cursive;
+  --font-drip: "Rubik Wet Paint", "Noto Sans Ethiopic", cursive;
+  --font-spray: "Rubik Spray Paint", "Noto Sans Ethiopic", cursive;
 
   --color-gold: #d4b26a;
   --color-gold-light: #e8cb88;
@@ -269,4 +269,17 @@
     background: var(--color-ink);
     filter: blur(12px);
   }
+}
+
+/* Amharic letters are taller than English ones and have no capitals. The large
+   titles are set very tight for English, so here they get more room. */
+:lang(am) :is(h1, h2, h3, .uppercase) {
+  line-height: 1.18;
+  letter-spacing: normal;
+}
+
+/* The graffiti letters are only English, and Amharic needs the boldest instead. */
+:lang(am) :is(.font-tag, .font-bubble, .font-drip, .font-spray) {
+  font-weight: 900;
+  line-height: 1.1;
 }

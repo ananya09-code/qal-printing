@@ -7,8 +7,10 @@ import { SectionHeading } from "../SectionHeading";
 import { StoryDetails } from "./StoryDetails";
 import { StoryShirt } from "./StoryShirt";
 import { findStories } from "./stories";
+import { useT } from "../../../lib/language";
 
 export function StorySection() {
+  const t = useT();
   const { data: shirts = [] } = useQuery(shopShirtsQuery);
   const stories = findStories(shirts);
   const [{ index, direction }, setCurrent] = useState({
@@ -34,9 +36,9 @@ export function StorySection() {
     <section className="relative isolate pt-18 md:py-30">
       <div className="page-width">
         <SectionHeading>
-          Same shirt.
+          {t("Same shirt.")}
           <br />
-          Different story.
+          {t("Different story.")}
         </SectionHeading>
       </div>
 
@@ -60,7 +62,7 @@ export function StorySection() {
             key={`line-${index}`}
             className={`text-[min(15.5cqw,110px)] leading-[0.88] font-black font-stretch-extra-condensed tracking-[-0.02em] text-balance uppercase lg:text-[min(6.3cqw,92px)] ${hasChanged ? "animate-wipe-in" : ""}`}
           >
-            {story.line}
+            {t(story.line)}
           </p>
           <StoryShirt
             story={story}

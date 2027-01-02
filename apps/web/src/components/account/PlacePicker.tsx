@@ -1,6 +1,6 @@
 import { MapPin } from "lucide-react";
 import { useState } from "react";
-import { useT } from "../../lib/language";
+import { useLanguage, useT } from "../../lib/language";
 import {
   cityCenter,
   findPin,
@@ -25,6 +25,7 @@ export function PlacePicker({ subCity, place, onChange }: PlacePickerProps) {
   const [isChanging, setIsChanging] = useState(false);
   const [isMapBroken, setIsMapBroken] = useState(false);
   const t = useT();
+  const language = useLanguage();
   const pin = findPin(place);
   const isEmpty = !pin && !place.landmark;
 
@@ -92,6 +93,8 @@ export function PlacePicker({ subCity, place, onChange }: PlacePickerProps) {
     <div className="grid animate-open-down grid-rows-[1fr]">
       <div className="min-h-0 overflow-hidden">
         <PlaceMap
+          // The map writes its own words once, so a new language needs a new map.
+          key={language}
           center={pin ?? subCities[subCity] ?? cityCenter}
           isSaved={pin !== null}
           onPick={(picked) => {

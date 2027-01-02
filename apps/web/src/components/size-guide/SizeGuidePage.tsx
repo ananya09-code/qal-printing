@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useT } from "../../lib/language";
-import { useShop } from "../../lib/shop";
+import { useShop, useShopTexts } from "../../lib/shop";
 import { buttonStyles } from "../buttonStyles";
 import { PhoneLink } from "../PhoneLink";
 import { hasSizeChart, SizeTable } from "./SizeTable";
@@ -8,6 +8,7 @@ import { HowToMeasure } from "./WhichSize";
 
 export function SizeGuidePage() {
   const shop = useShop();
+  const { modelNote } = useShopTexts();
   const t = useT();
 
   return (
@@ -28,7 +29,7 @@ export function SizeGuidePage() {
             {shop.phone && <PhoneLink phone={shop.phone} />}
           </div>
         )}
-        {shop?.modelNote && <p className="font-semibold">{shop.modelNote}</p>}
+        {modelNote && <p className="font-semibold">{modelNote}</p>}
         <Link to="/shirts" className={`${buttonStyles.gold} min-h-12.5 px-5.5`}>
           {t("Go to the shop")}
         </Link>

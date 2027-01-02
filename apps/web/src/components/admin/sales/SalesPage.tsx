@@ -2,7 +2,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { ArrowRight, ChartColumn } from "lucide-react";
 import { adminSalesQuery, type SalesPeriod } from "../../../lib/adminSales";
-import { formatPrice } from "../../../lib/formatPrice";
+import { useFormatPrice } from "../../../lib/formatPrice";
 import { AdminEmpty } from "../AdminEmpty";
 import { AdminHeading } from "../AdminHeading";
 import { BestSellers } from "./BestSellers";
@@ -11,16 +11,19 @@ import { countOrders } from "./countOrders";
 import { SalesChart } from "./SalesChart";
 import { SalesPeriodPicker } from "./SalesPeriodPicker";
 import { SalesTable } from "./SalesTable";
+import { useT } from "../../../lib/language";
 
 const route = getRouteApi("/admin/sales");
 
-const unitNames: Record<SalesPeriod, string> = {
-  day: "days",
-  week: "weeks",
-  month: "months",
+const timeTexts: Record<SalesPeriod, string> = {
+  day: "last {count} days",
+  week: "last {count} weeks",
+  month: "last {count} months",
 };
 
 export function SalesPage() {
+  const formatPrice = useFormatPrice();
+  const t = useT();
   const { by } = route.useLoaderDeps();
   const { data } = useSuspenseQuery(adminSalesQuery(by));
   const { current, all, overTime, bestSellers } = data;
@@ -28,23 +31,24 @@ export function SalesPage() {
   if (all.orderCount === 0) {
     return (
       <>
-        <AdminHeading>Sales</AdminHeading>
-        <AdminEmpty icon={ChartColumn} title="No sales yet">
-          When a customer orders, you will see the money and the best-selling
-          shirts here.
+        <AdminHeading>{t("Sales")}</AdminHeading>
+        <AdminEmpty icon={ChartColumn} title={t("No sales yet")}>
+          {t(
+            "When a customer orders, you will see the money and the best-selling shirts here.",
+          )}
         </AdminEmpty>
       </>
     );
   }
 
-  const timeShown = `last ${overTime.length} ${unitNames[by]}`;
+  const timeShown = t(timeTexts[by], { count: overTime.length });
   const hasSales = overTime.some((period) => period.orderCount > 0);
 
   return (
     <>
-      <AdminHeading>Sales</AdminHeading>
+      <AdminHeading>{t("Sales")}</AdminHeading>
 
-      <section aria-label="Sales now" className="space-y-4">
+      <section aria-label={t("Sales now")} className="space-y-4">
         <div className="grid gap-3 lg:grid-cols-3 lg:gap-4">
           {current.map((sales) => (
             <CurrentSalesCard key={sales.period} sales={sales} />
@@ -58,22 +62,25 @@ export function SalesPage() {
           >
             <span>
               <b className="block text-xl">
-                {formatPrice(all.toCollectEtb)} still to collect
+                {t("{price} still to collect", {
+                  price: formatPrice(all.toCollectEtb),
+                })}
               </b>
-              From {countOrders(all.unpaidCount)}, old and new. See who has not
-              paid.
+              {t("From {orders}, old and new. See who has not paid.", {
+                orders: countOrders(all.unpaidCount, t),
+              })}
             </span>
             <ArrowRight aria-hidden="true" className="shrink-0" />
           </Link>
         ) : (
-          <b>Every order is paid.</b>
+          <b>{t("Every order is paid.")}</b>
         )}
       </section>
 
       <section aria-labelledby="over-time" className="space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <h2 id="over-time" className="text-xl font-extrabold">
-            Sales, {timeShown}
+            {t("Sales, {time}", { time: timeShown })}
           </h2>
           <SalesPeriodPicker chosen={by} />
         </div>
@@ -85,7 +92,7 @@ export function SalesPage() {
         ) : (
           <AdminEmpty
             icon={ChartColumn}
-            title={`No sales in the ${timeShown}`}
+            title={t("No sales in the {time}", { time: timeShown })}
           />
         )}
       </section>
@@ -93,7 +100,7 @@ export function SalesPage() {
       {hasSales && (
         <section aria-labelledby="best-sellers" className="max-w-160 space-y-3">
           <h2 id="best-sellers" className="text-xl font-extrabold">
-            Best sellers, {timeShown}
+            {t("Best sellers, {time}", { time: timeShown })}
           </h2>
           <BestSellers shirts={bestSellers} />
         </section>
@@ -104,18 +111,21 @@ export function SalesPage() {
         className="max-w-160 space-y-2 text-[15px] text-muted"
       >
         <h2 id="what-counts" className="font-bold text-paper">
-          What counts as a sale?
+          {t("What counts as a sale?")}
         </h2>
         <p>
-          Every order counts on the day the customer placed it. Cancelled orders
-          don't count.
+          {t(
+            "Every order counts on the day the customer placed it. Cancelled orders don't count.",
+          )}
         </p>
         <p>
-          The money is the price of the shirts when they were ordered, without
-          delivery. "Paid" means the order is marked as paid. "To collect" means
-          it is not paid yet.
+          {t(
+            'The money is the price of the shirts when they were ordered, without delivery. "Paid" means the order is marked as paid. "To collect" means it is not paid yet.',
+          )}
         </p>
-        <p>Days start at midnight in Ethiopia, and weeks start on Monday.</p>
+        <p>
+          {t("Days start at midnight in Ethiopia, and weeks start on Monday.")}
+        </p>
       </section>
     </>
   );

@@ -5,15 +5,17 @@ import {
   orderPreviewLink,
   orderTotals,
 } from "../../../lib/adminOrders";
-import { formatPrice } from "../../../lib/formatPrice";
-import { formatOrderNumber } from "../../../lib/orders";
+import { useFormatPrice } from "../../../lib/formatPrice";
+import { useFormatOrderNumber } from "../../../lib/orders";
 import { Photo } from "../../Photo";
 import { OrderDetails } from "./OrderDetails";
 import { OrderTags } from "./OrderTags";
 import type { OrderChanger } from "./useOrderChange";
+import { dateLocale } from "../../../lib/formatDay";
+import { type Language, useLanguage, useT } from "../../../lib/language";
 
-const formatDay = (date: string) =>
-  new Date(date).toLocaleDateString("en-GB", {
+const formatDay = (date: string, language: Language) =>
+  new Date(date).toLocaleDateString(dateLocale(language), {
     day: "numeric",
     month: "short",
   });
@@ -26,6 +28,10 @@ type OrderRowProps = {
 };
 
 export function OrderRow({ order, isOpen, change }: OrderRowProps) {
+  const language = useLanguage();
+  const t = useT();
+  const formatPrice = useFormatPrice();
+  const formatOrderNumber = useFormatOrderNumber();
   const { shirtCount, priceEtb } = orderTotals(order);
   const [firstItem] = order.items;
 
@@ -59,14 +65,17 @@ export function OrderRow({ order, isOpen, change }: OrderRowProps) {
         <span className="min-w-0 wrap-anywhere">
           <b className="block">{order.customerName}</b>
           <span className="block text-sm text-muted">
-            {formatOrderNumber(order.orderNumber)}, {formatDay(order.createdAt)}
+            {formatOrderNumber(order.orderNumber)}
+            {t(",")} {formatDay(order.createdAt, language)}
           </span>
         </span>
         <span className="min-w-0 max-md:col-start-2 max-md:row-start-2 max-md:flex max-md:flex-wrap max-md:items-baseline max-md:gap-x-2.5">
           <span className="block font-semibold">{formatPrice(priceEtb)}</span>
           <span className="block text-sm wrap-anywhere text-muted">
-            {shirtCount} {shirtCount === 1 ? "shirt" : "shirts"},{" "}
-            {order.subCity}
+            {t(shirtCount === 1 ? "1 shirt" : "{count} shirts", {
+              count: shirtCount,
+            })}
+            {t(",")} {t(order.subCity)}
           </span>
         </span>
         <span className="max-md:col-start-2 max-md:row-start-3 max-md:justify-self-start">

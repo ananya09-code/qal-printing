@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import type { AdminOrder, OrderStatus } from "../../../lib/adminOrders";
+import { useT } from "../../../lib/language";
 
 const numbers: { status: OrderStatus; label: string; colors: string }[] = [
   {
@@ -21,6 +22,7 @@ const numbers: { status: OrderStatus; label: string; colors: string }[] = [
 
 // Each number opens its orders on the Orders page.
 export function BigNumbers({ orders }: { orders: AdminOrder[] }) {
+  const t = useT();
   return (
     <div className="grid grid-cols-3">
       {numbers.map(({ status, label, colors }) => (
@@ -33,7 +35,7 @@ export function BigNumbers({ orders }: { orders: AdminOrder[] }) {
           <span className="text-[52px] leading-none font-extrabold font-stretch-expanded md:text-[88px]">
             {orders.filter((order) => order.status === status).length}
           </span>
-          {label}
+          {t(label)}
         </Link>
       ))}
     </div>

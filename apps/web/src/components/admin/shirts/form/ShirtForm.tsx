@@ -19,11 +19,16 @@ import { CheckboxField } from "./CheckboxField";
 import { ChoiceChips } from "./ChoiceChips";
 import { ShirtPhotoFields, type ShirtPhotos } from "./ShirtPhotoFields";
 import { ShirtPreview } from "./ShirtPreview";
+import { useT, useErrorText } from "../../../../lib/language";
+import { translate } from "../../../../lib/language";
 
 const newShirt: ShirtDetails = {
   name: "",
+  nameAm: "",
   description: "",
+  descriptionAm: "",
   category: "",
+  categoryAm: "",
   priceEtb: 0,
   colors: ["black"],
   sizes: allSizes,
@@ -39,6 +44,8 @@ const newShirt: ShirtDetails = {
 type ShirtFormProps = { shirt?: AdminShirt; startPriceEtb?: number };
 
 export function ShirtForm({ shirt, startPriceEtb = 0 }: ShirtFormProps) {
+  const errorText = useErrorText();
+  const t = useT();
   const [details, setDetails] = useState<ShirtDetails>(
     shirt ?? { ...newShirt, priceEtb: startPriceEtb },
   );
@@ -94,19 +101,34 @@ export function ShirtForm({ shirt, startPriceEtb = 0 }: ShirtFormProps) {
     >
       <div className="space-y-5">
         <TextField
-          label="Name"
+          label={t("Name")}
           required
           value={details.name}
           onChange={(event) => change({ name: event.target.value })}
         />
+        <TextField
+          label={t("Name in Amharic (optional)")}
+          lang="am"
+          placeholder={amharicOf(details.name)}
+          value={details.nameAm}
+          onChange={(event) => change({ nameAm: event.target.value })}
+        />
         <TextAreaField
-          label="Description"
+          label={t("Description")}
           rows={4}
           value={details.description}
           onChange={(event) => change({ description: event.target.value })}
         />
+        <TextAreaField
+          label={t("Description in Amharic (optional)")}
+          lang="am"
+          rows={4}
+          placeholder={amharicOf(details.description)}
+          value={details.descriptionAm}
+          onChange={(event) => change({ descriptionAm: event.target.value })}
+        />
         <TextField
-          label="Price, ETB"
+          label={t("Price, ETB")}
           inputMode="numeric"
           required
           value={details.priceEtb || ""}
@@ -116,8 +138,8 @@ export function ShirtForm({ shirt, startPriceEtb = 0 }: ShirtFormProps) {
         />
         <div className="space-y-1.5">
           <TextField
-            label="Category (optional)"
-            placeholder="Such as Music or Addis"
+            label={t("Category (optional)")}
+            placeholder={t("Such as Music or Addis")}
             list="shirt-categories"
             maxLength={30}
             value={details.category}
@@ -129,31 +151,43 @@ export function ShirtForm({ shirt, startPriceEtb = 0 }: ShirtFormProps) {
             ))}
           </datalist>
           <p className="text-sm text-muted">
-            The shop gets a button for each category.
+            {t("The shop gets a button for each category.")}
           </p>
         </div>
+        {details.category && (
+          <TextField
+            label={t("Category in Amharic (optional)")}
+            lang="am"
+            maxLength={30}
+            placeholder={amharicOf(details.category)}
+            value={details.categoryAm}
+            onChange={(event) => change({ categoryAm: event.target.value })}
+          />
+        )}
         <ChoiceChips
-          label="Colors"
+          label={t("Colors")}
           options={["black", "white"]}
           chosen={details.colors}
           onChange={(colors) => change({ colors })}
         />
         <ChoiceChips
-          label="Sizes it comes in"
+          label={t("Sizes it comes in")}
           options={allSizes}
           chosen={details.sizes}
           onChange={(sizes) => change({ sizes })}
         />
         <div className="divide-y divide-line">
           <CheckboxField
-            label="In stock"
-            hint="Turn this off when every size has run out. For one size, use the Shirts list."
+            label={t("In stock")}
+            hint={t(
+              "Turn this off when every size has run out. For one size, use the Shirts list.",
+            )}
             checked={details.isInStock}
             onChange={(isInStock) => change({ isInStock })}
           />
           <CheckboxField
-            label="Show in the shop"
-            hint="Turn this off to hide the shirt from customers."
+            label={t("Show in the shop")}
+            hint={t("Turn this off to hide the shirt from customers.")}
             checked={details.isVisible}
             onChange={(isVisible) => change({ isVisible })}
           />
@@ -167,7 +201,7 @@ export function ShirtForm({ shirt, startPriceEtb = 0 }: ShirtFormProps) {
           newPhotoUrl={photos.photoId.url}
         />
         {saveMutation.isError && (
-          <ErrorText>{saveMutation.error.message}</ErrorText>
+          <ErrorText>{errorText(saveMutation.error)}</ErrorText>
         )}
         <button
           type="submit"
@@ -175,13 +209,16 @@ export function ShirtForm({ shirt, startPriceEtb = 0 }: ShirtFormProps) {
           className={`${buttonStyles.gold} min-h-12.5 w-full`}
         >
           {saveMutation.isPending && <Spinner />}
-          {saveMutation.isPending ? "Saving…" : "Save shirt"}
+          {saveMutation.isPending ? t("Saving…") : t("Save shirt")}
         </button>
       </div>
       {leaveDialog}
     </form>
   );
 }
+
+// What customers see in Amharic when the owner leaves the box empty
+const amharicOf = (text: string) => translate("am", text);
 
 // The ones that other shirts have, so the owner doesn't write one in two ways
 function useCategories() {

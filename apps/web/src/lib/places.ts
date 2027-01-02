@@ -1,4 +1,5 @@
 import type { Details } from "./account";
+import type { Translate } from "./language";
 
 // Where to deliver: a pin on the map, or a typed place when there is no pin
 export type Place = Pick<Details, "landmark" | "latitude" | "longitude">;
@@ -43,8 +44,10 @@ export const findPin = ({ latitude, longitude }: Place): Pin | null =>
   latitude === null || longitude === null ? null : { latitude, longitude };
 
 // "Bole, Edna Mall", or only "Bole" when there is a pin instead
-export const formatPlace = (place: Place & { subCity: string }) =>
-  place.landmark ? `${place.subCity}, ${place.landmark}` : place.subCity;
+export const formatPlace = (
+  { subCity, landmark }: Place & { subCity: string },
+  t: Translate,
+) => (landmark ? `${t(subCity)}${t(",")} ${landmark}` : t(subCity));
 
 // Opens Google Maps, in the app on a phone
 export const mapLink = ({ latitude, longitude }: Pin) =>

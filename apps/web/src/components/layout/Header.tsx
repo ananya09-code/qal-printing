@@ -62,7 +62,7 @@ export function Header() {
           <Logo />
         </Link>
 
-        <nav aria-label="Main" className="ml-3 hidden gap-7 md:flex">
+        <nav aria-label={t("Main")} className="ml-3 hidden gap-7 md:flex">
           <Link
             to="/shirts"
             className={linkStyle}
@@ -118,7 +118,7 @@ export function Header() {
       </div>
 
       {open && (
-        <nav aria-label="Menu" className="px-5 pt-1 pb-5 md:hidden">
+        <nav aria-label={t("Menu")} className="px-5 pt-1 pb-5 md:hidden">
           <Link to="/shirts" className={menuStyle} onClick={close}>
             {t("Shop")}
           </Link>

@@ -6,6 +6,7 @@ import { OrderItPicture } from "./OrderItPicture";
 import { PrintItPicture } from "./PrintItPicture";
 import { useDeliveryProgress } from "./useDeliveryProgress";
 import { WearItPicture } from "./WearItPicture";
+import { useT } from "../../../lib/language";
 
 const steps = [
   {
@@ -31,12 +32,13 @@ const steps = [
 ];
 
 export function DeliverySection() {
+  const t = useT();
   const { tripRef, stepsReached } = useDeliveryProgress(steps.length);
 
   return (
     <section className="relative isolate py-18 md:py-30">
       <div className="page-width space-y-11">
-        <SectionHeading>From your phone to your door</SectionHeading>
+        <SectionHeading>{t("From your phone to your door")}</SectionHeading>
 
         {/* The zipper closes down the side on phones and across on desktop. */}
         <div
@@ -47,7 +49,9 @@ export function DeliverySection() {
           {steps.map((step, index) => (
             <DeliveryStep
               key={step.title}
-              {...step}
+              picture={step.picture}
+              title={t(step.title)}
+              text={t(step.text)}
               isReached={index < stepsReached}
             />
           ))}

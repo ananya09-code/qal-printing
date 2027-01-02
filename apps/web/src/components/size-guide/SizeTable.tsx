@@ -30,8 +30,8 @@ export function SizeTable({ chart }: { chart: Shop["sizeChart"] }) {
                 <th scope="row" className="py-3 text-xl font-black">
                   {size}
                 </th>
-                <td>{measures.chestCm} cm</td>
-                <td>{measures.lengthCm} cm</td>
+                <td>{t("{count} cm", { count: measures.chestCm })}</td>
+                <td>{t("{count} cm", { count: measures.lengthCm })}</td>
               </tr>
             )
           );

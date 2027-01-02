@@ -9,8 +9,13 @@ import { buttonStyles } from "../../buttonStyles";
 import { ErrorText } from "../../ErrorText";
 import { Spinner } from "../../Spinner";
 import { useAsk } from "../../useAsk";
+import { useT, useErrorText } from "../../../lib/language";
+import { useShirtName } from "../../../lib/shirtText";
 
 export function DeleteShirtButton({ shirt }: { shirt: AdminShirt }) {
+  const shirtName = useShirtName();
+  const errorText = useErrorText();
+  const t = useT();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const { ask, askDialog } = useAsk();
@@ -25,10 +30,12 @@ export function DeleteShirtButton({ shirt }: { shirt: AdminShirt }) {
 
   async function askFirst() {
     const isSure = await ask({
-      title: `Delete ${shirt.name}?`,
-      text: "Its photos go too, and you can't undo this. To take it out of the shop for a while, use Hide instead.",
-      yes: "Delete it",
-      no: "Keep it",
+      title: t("Delete {name}?", { name: shirtName(shirt) }),
+      text: t(
+        "Its photos go too, and you can't undo this. To take it out of the shop for a while, use Hide instead.",
+      ),
+      yes: t("Delete it"),
+      no: t("Keep it"),
       isDanger: true,
     });
     if (isSure) deleteMutation.mutate();
@@ -40,14 +47,14 @@ export function DeleteShirtButton({ shirt }: { shirt: AdminShirt }) {
         type="button"
         onClick={askFirst}
         disabled={deleteMutation.isPending}
-        aria-label={`Delete ${shirt.name}`}
+        aria-label={t("Delete {name}", { name: shirtName(shirt) })}
         className={`${buttonStyles.danger} min-h-11 px-4 text-[15px]`}
       >
         {deleteMutation.isPending && <Spinner />}
-        {deleteMutation.isPending ? "Deleting…" : "Delete this shirt"}
+        {deleteMutation.isPending ? t("Deleting…") : t("Delete this shirt")}
       </button>
       {deleteMutation.isError && (
-        <ErrorText>{deleteMutation.error.message}</ErrorText>
+        <ErrorText>{errorText(deleteMutation.error)}</ErrorText>
       )}
       {askDialog}
     </>

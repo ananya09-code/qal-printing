@@ -1,5 +1,6 @@
 import blankBlackShirt from "../../../../assets/shirts/blank-black.webp";
 import { type PhotoChoice, PhotoField } from "../../PhotoField";
+import { useT } from "../../../../lib/language";
 
 const fields = {
   photoId: {
@@ -25,6 +26,7 @@ type ShirtPhotoFieldsProps = {
 };
 
 export function ShirtPhotoFields(props: ShirtPhotoFieldsProps) {
+  const t = useT();
   const { photos, onChange } = props;
   const names = Object.keys(fields) as (keyof ShirtPhotos)[];
 
@@ -33,19 +35,21 @@ export function ShirtPhotoFields(props: ShirtPhotoFieldsProps) {
       <div className="flex items-center gap-4 rounded-md bg-charcoal p-4">
         <img
           src={blankBlackShirt}
-          alt="An example: a shirt without a background"
+          alt={t("An example: a shirt without a background")}
           className="aspect-5/6 w-16 shrink-0 bg-gold object-contain p-1"
         />
         <p className="text-[15px]">
-          <b className="block">Which photo is right?</b>
-          Only the shirt, seen from the front, without a background. A PNG or
-          WebP works best.
+          <b className="block">{t("Which photo is right?")}</b>
+          {t(
+            "Only the shirt, seen from the front, without a background. A PNG or WebP works best.",
+          )}
         </p>
       </div>
       {names.map((name) => (
         <PhotoField
           key={name}
-          {...fields[name]}
+          label={t(fields[name].label)}
+          hint={t(fields[name].hint)}
           photo={photos[name]}
           onChange={(photo) => onChange(name, photo)}
         />

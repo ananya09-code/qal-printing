@@ -2,11 +2,13 @@ import type { ReactNode } from "react";
 import goldWall from "../../assets/gold-wall.webp";
 import { ShirtPhoto } from "../ShirtPhoto";
 import { TibebStrip } from "../TibebStrip";
+import { useT } from "../../lib/language";
 
 type SignInLayoutProps = { title: string; children: ReactNode };
 
 // A form beside a shirt on the gold wall. Phones only show the form.
 export function SignInLayout({ title, children }: SignInLayoutProps) {
+  const t = useT();
   return (
     <main>
       <div className="grid md:min-h-160 md:grid-cols-2">
@@ -16,7 +18,7 @@ export function SignInLayout({ title, children }: SignInLayoutProps) {
         >
           <ShirtPhoto
             slug="gigi"
-            alt="Black oversized tee with the Gigi print"
+            alt={t("Black oversized tee with the Gigi print")}
           />
         </div>
 

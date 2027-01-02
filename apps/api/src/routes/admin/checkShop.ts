@@ -94,6 +94,11 @@ export const checkShopSettings = validator("json", (body, c) => {
     exchangeRule: readRule(body?.exchangeRule),
     badPrintRule: readRule(body?.badPrintRule),
     refundRule: readRule(body?.refundRule),
+    openingHoursAm: readText(body?.openingHoursAm, 100) || null,
+    modelNoteAm: readText(body?.modelNoteAm, 200) || null,
+    exchangeRuleAm: readRule(body?.exchangeRuleAm),
+    badPrintRuleAm: readRule(body?.badPrintRuleAm),
+    refundRuleAm: readRule(body?.refundRuleAm),
     sizeChart,
     stepPhotos,
   };

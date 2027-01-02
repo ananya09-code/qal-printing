@@ -20,11 +20,14 @@ import {
   fromInputs,
   toInputs,
 } from "./areaInputs";
+import { useT, useErrorText } from "../../../lib/language";
 
 const isSame = (a: AreaInput[], b: AreaInput[]) =>
   JSON.stringify(a) === JSON.stringify(b);
 
 export function SizesForm({ savedAreas }: { savedAreas: PrintArea[] }) {
+  const errorText = useErrorText();
+  const t = useT();
   const saved = toInputs(savedAreas);
   const [inputs, setInputs] = useState(saved);
   const [isBackSame, setIsBackSame] = useState(() =>
@@ -52,8 +55,8 @@ export function SizesForm({ savedAreas }: { savedAreas: PrintArea[] }) {
   return (
     <form onSubmit={handleSubmit} className="max-w-190 space-y-4">
       <CheckboxField
-        label="The back is the same as the front"
-        hint="Then you only fill in the front."
+        label={t("The back is the same as the front")}
+        hint={t("Then you only fill in the front.")}
         checked={isBackSame}
         onChange={(checked) => {
           setIsBackSame(checked);
@@ -62,7 +65,7 @@ export function SizesForm({ savedAreas }: { savedAreas: PrintArea[] }) {
       />
       <div className="divide-y divide-line border-y border-line">
         {allSizes.map((shirtSize) => {
-          const warning = findSizeWarning(inputs, shirtSize);
+          const warning = findSizeWarning(inputs, shirtSize, t);
           return (
             <section
               key={shirtSize}
@@ -102,7 +105,7 @@ export function SizesForm({ savedAreas }: { savedAreas: PrintArea[] }) {
         }
       >
         {saveMutation.isError && (
-          <ErrorText>{saveMutation.error.message}</ErrorText>
+          <ErrorText>{errorText(saveMutation.error)}</ErrorText>
         )}
         <div className="flex flex-wrap items-center gap-4">
           <button
@@ -111,12 +114,12 @@ export function SizesForm({ savedAreas }: { savedAreas: PrintArea[] }) {
             className={`${hasChanged ? buttonStyles.gold : buttonStyles.outline} min-h-12.5 px-6 disabled:opacity-45`}
           >
             {saveMutation.isPending && <Spinner />}
-            {saveMutation.isPending ? "Saving…" : "Save print sizes"}
+            {saveMutation.isPending ? t("Saving…") : t("Save print sizes")}
           </button>
           <p role="status" className="font-semibold">
-            {hasChanged && !saveMutation.isPending && "Not saved yet."}
+            {hasChanged && !saveMutation.isPending && t("Not saved yet.")}
             {!hasChanged && saveMutation.isSuccess && (
-              <DoneText>Print sizes saved.</DoneText>
+              <DoneText>{t("Print sizes saved.")}</DoneText>
             )}
           </p>
         </div>

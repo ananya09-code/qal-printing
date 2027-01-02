@@ -1,9 +1,9 @@
 import { Link } from "@tanstack/react-router";
 import type { CustomerOrder } from "../../lib/account";
 import { formatDay } from "../../lib/formatDay";
-import { formatPrice } from "../../lib/formatPrice";
+import { useFormatPrice } from "../../lib/formatPrice";
 import { useLanguage, useT } from "../../lib/language";
-import { formatOrderNumber } from "../../lib/orders";
+import { useFormatOrderNumber } from "../../lib/orders";
 import { usePayLinks } from "../../lib/payLinks";
 import { phoneLink, useShop } from "../../lib/shop";
 import { buttonStyles } from "../buttonStyles";
@@ -11,6 +11,8 @@ import { OrderedShirts } from "./OrderedShirts";
 import { OrderSteps } from "./OrderSteps";
 
 export function CustomerOrderCard({ order }: { order: CustomerOrder }) {
+  const formatPrice = useFormatPrice();
+  const formatOrderNumber = useFormatOrderNumber();
   const { orderNumber, createdAt, status, totalEtb, deliveryFeeEtb } = order;
   // Only the browser that made the order has the link.
   const orderId = usePayLinks()[orderNumber];

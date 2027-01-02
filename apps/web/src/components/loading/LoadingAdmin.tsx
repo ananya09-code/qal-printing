@@ -1,11 +1,13 @@
 import { Skeleton } from "./Skeleton";
+import { useT } from "../../lib/language";
 
 // The owner's pages are mostly lists, so they all wait with the same shapes.
 export function LoadingAdmin() {
+  const t = useT();
   return (
     <div className="space-y-8">
       <p role="status" className="sr-only">
-        Loading the page…
+        {t("Loading the page…")}
       </p>
       <Skeleton className="h-9 w-56 max-w-full" />
       <div>

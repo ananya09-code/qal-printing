@@ -1,10 +1,15 @@
 import { orderPreviewLink } from "../../../lib/adminOrders";
 import type { BestSeller } from "../../../lib/adminSales";
-import { formatPrice } from "../../../lib/formatPrice";
+import { useFormatPrice } from "../../../lib/formatPrice";
 import { shirtImage } from "../../../lib/shirtImage";
 import { Photo } from "../../Photo";
+import { useT } from "../../../lib/language";
+import { useShirtName } from "../../../lib/shirtText";
 
 export function BestSellers({ shirts }: { shirts: BestSeller[] }) {
+  const shirtName = useShirtName();
+  const formatPrice = useFormatPrice();
+  const t = useT();
   return (
     <ol>
       {shirts.map((shirt) => {
@@ -27,15 +32,16 @@ export function BestSellers({ shirts }: { shirts: BestSeller[] }) {
             />
             <span className="min-w-0 flex-1">
               <b className="block wrap-anywhere">
-                {shirt.isCustom ? "Custom designs" : shirt.name}
+                {shirt.isCustom ? t("Custom designs") : shirtName(shirt)}
               </b>
               <span className="block text-sm text-muted">
-                {shirt.isCustom && "All together, "}
+                {shirt.isCustom && `${t("All together,")} `}
                 {formatPrice(shirt.totalEtb)}
               </span>
             </span>
             <span className="shrink-0">
-              <b className="text-xl font-black">{shirt.soldCount}</b> sold
+              <b className="text-xl font-black">{shirt.soldCount}</b>{" "}
+              {t("sold")}
             </span>
           </li>
         );

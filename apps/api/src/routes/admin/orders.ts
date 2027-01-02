@@ -1,4 +1,12 @@
-import { and, desc, eq, inArray, isNotNull, sql } from "drizzle-orm";
+import {
+  and,
+  desc,
+  eq,
+  getTableColumns,
+  inArray,
+  isNotNull,
+  sql,
+} from "drizzle-orm";
 import type { PgColumn } from "drizzle-orm/pg-core";
 import { Hono } from "hono";
 import { db } from "../../db/client.ts";
@@ -9,6 +17,7 @@ import {
   paymentPictures,
   payments,
   pictures,
+  shirts,
 } from "../../db/schema.ts";
 import { createReadLink } from "../../storage.ts";
 import { checkOrderChange } from "./checkOrderChange.ts";
@@ -74,8 +83,12 @@ export const adminOrderRoutes = new Hono()
       .limit(mostOrders);
     orderRows.sort((a, b) => b.orderNumber - a.orderNumber);
     const itemRows = await db
-      .select()
+      .select({
+        ...getTableColumns(orderItems),
+        shirtNameAm: shirts.nameAm,
+      })
       .from(orderItems)
+      .leftJoin(shirts, eq(shirts.id, orderItems.shirtId))
       .where(
         inArray(
           orderItems.orderId,

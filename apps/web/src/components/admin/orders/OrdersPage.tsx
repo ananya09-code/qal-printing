@@ -9,10 +9,12 @@ import { OrderFilter } from "./OrderFilter";
 import { OrderRow } from "./OrderRow";
 import { LastChange } from "./LastChange";
 import { useOrderChange } from "./useOrderChange";
+import { useT } from "../../../lib/language";
 
 const route = getRouteApi("/admin/orders");
 
 export function OrdersPage() {
+  const t = useT();
   const { status, open, find = "" } = route.useSearch();
   const navigate = route.useNavigate();
   const change = useOrderChange();
@@ -25,7 +27,7 @@ export function OrdersPage() {
       order.orderNumber === open ||
       ((!status ||
         (status === "unpaid" ? isUnpaid(order) : order.status === status)) &&
-        isOrderFound(order, find)),
+        isOrderFound(order, find, t)),
   );
 
   // In the address, so the Customers page can open someone's orders.
@@ -39,9 +41,9 @@ export function OrdersPage() {
   if (orders.length === 0) {
     return (
       <>
-        <AdminHeading>Orders</AdminHeading>
-        <AdminEmpty icon={Package} title="No orders yet">
-          Orders that customers send will show here.
+        <AdminHeading>{t("Orders")}</AdminHeading>
+        <AdminEmpty icon={Package} title={t("No orders yet")}>
+          {t("Orders that customers send will show here.")}
         </AdminEmpty>
       </>
     );
@@ -50,11 +52,11 @@ export function OrdersPage() {
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <AdminHeading>Orders</AdminHeading>
+        <AdminHeading>{t("Orders")}</AdminHeading>
         <input
           type="search"
-          aria-label="Search orders"
-          placeholder="Order, name, phone or area"
+          aria-label={t("Search orders")}
+          placeholder={t("Order, name, phone or area")}
           value={find}
           onChange={(event) => search(event.target.value)}
           className="min-h-12.5 w-full rounded-md border-[1.5px] border-field bg-ink px-3.5 py-2.5 sm:w-80"
@@ -66,7 +68,11 @@ export function OrdersPage() {
       {shownOrders.length === 0 && (
         <AdminEmpty
           icon={SearchX}
-          title={find ? `No order matches "${find}"` : "No orders here now"}
+          title={
+            find
+              ? t('No order matches "{text}"', { text: find })
+              : t("No orders here now")
+          }
           actions={
             <ShowAllButton
               onClick={() => navigate({ search: {}, resetScroll: false })}

@@ -85,6 +85,13 @@
       "when": 1798827810040,
       "tag": "0011_shop_facts",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798912711204,
+      "tag": "0012_amharic_text",
+      "breakpoints": true
     }
   ]
 }

@@ -7,10 +7,13 @@ import { ErrorText } from "../../ErrorText";
 import { PasswordField } from "../../PasswordField";
 import { Spinner } from "../../Spinner";
 import { TextField } from "../../TextField";
+import { useT, useErrorText } from "../../../lib/language";
 
 const route = getRouteApi("/admin-sign-in");
 
 export function SignInForm() {
+  const errorText = useErrorText();
+  const t = useT();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const queryClient = useQueryClient();
@@ -33,7 +36,7 @@ export function SignInForm() {
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <TextField
-        label="Email"
+        label={t("Email")}
         type="email"
         autoComplete="username"
         required
@@ -41,13 +44,13 @@ export function SignInForm() {
         onChange={(event) => setEmail(event.target.value)}
       />
       <PasswordField
-        label="Password"
+        label={t("Password")}
         autoComplete="current-password"
         value={password}
         onChange={(event) => setPassword(event.target.value)}
       />
       {signInMutation.isError && (
-        <ErrorText>{signInMutation.error.message}</ErrorText>
+        <ErrorText>{errorText(signInMutation.error)}</ErrorText>
       )}
       <button
         type="submit"
@@ -55,11 +58,13 @@ export function SignInForm() {
         className={`${buttonStyles.gold} min-h-12.5 w-full`}
       >
         {signInMutation.isPending && <Spinner />}
-        {signInMutation.isPending ? "Signing in…" : "Sign in"}
+        {signInMutation.isPending ? t("Signing in…") : t("Sign in")}
       </button>
       <p className="text-[15px] text-muted">
-        <b className="text-paper">Forgot your password?</b> Ask the person who
-        built this site. They can make a new one in a minute.
+        <b className="text-paper">{t("Forgot your password?")}</b>{" "}
+        {t(
+          "Ask the person who built this site. They can make a new one in a minute.",
+        )}
       </p>
     </form>
   );

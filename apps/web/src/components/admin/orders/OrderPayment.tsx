@@ -1,8 +1,9 @@
 import { type AdminOrder, orderTotals } from "../../../lib/adminOrders";
-import { formatPrice } from "../../../lib/formatPrice";
-import { formatOrderNumber } from "../../../lib/orders";
+import { useFormatPrice } from "../../../lib/formatPrice";
+import { useFormatOrderNumber } from "../../../lib/orders";
 import type { PaymentProblem } from "../../../lib/payments";
 import { PaymentPictures } from "./PaymentPictures";
+import { useT } from "../../../lib/language";
 
 // What the owner reads when a payment wasn't confirmed by itself
 const ownerPaymentTexts: Record<PaymentProblem, string> = {
@@ -25,39 +26,49 @@ type OrderPaymentProps = {
 
 // The Telebirr payment that the customer says they made
 export function OrderPayment({ order, payment }: OrderPaymentProps) {
+  const formatOrderNumber = useFormatOrderNumber();
+  const formatPrice = useFormatPrice();
+  const t = useT();
   const { receiptNo, problem, paidEtb, alsoOn, pictures, isRefused } = payment;
 
   return (
     <div className="space-y-1 border-t border-line pt-4 wrap-anywhere">
       {receiptNo && (
         <p>
-          Transaction number: <b>{receiptNo}</b>
+          {t("Transaction number:")} <b>{receiptNo}</b>
         </p>
       )}
       {paidEtb !== null && (
         <p>
-          Paid {formatPrice(paidEtb)} of{" "}
-          {formatPrice(orderTotals(order).priceEtb)}
+          {t("Paid {paid} of {total}", {
+            paid: formatPrice(paidEtb),
+            total: formatPrice(orderTotals(order).priceEtb),
+          })}
         </p>
       )}
-      {!problem && <p className="text-gold">Checked with Telebirr.</p>}
-      {problem && <p>{ownerPaymentTexts[problem]}</p>}
+      {!problem && <p className="text-gold">{t("Checked with Telebirr.")}</p>}
+      {problem && <p>{t(ownerPaymentTexts[problem])}</p>}
       {alsoOn.length > 0 && (
         <p className="font-semibold text-error">
-          The same number was sent for{" "}
-          {alsoOn.map(formatOrderNumber).join(", ")}. It can only pay for one
-          order.
+          {t(
+            "The same number was sent for {orders}. It can only pay for one order.",
+            { orders: alsoOn.map(formatOrderNumber).join(`${t(",")} `) },
+          )}
         </p>
       )}
       {pictures.length > 0 && <PaymentPictures pictures={pictures} />}
       {problem && !order.isPaid && (
         <p className="font-semibold">
           {isRefused
-            ? "You said that you didn't get this money. The customer sees that on their payment page."
-            : "Look for this payment in your Telebirr app before you mark the order as paid."}
+            ? t(
+                "You said that you didn't get this money. The customer sees that on their payment page.",
+              )
+            : t(
+                "Look for this payment in your Telebirr app before you mark the order as paid.",
+              )}
           {!isRefused &&
             pictures.length > 0 &&
-            " A picture is not enough, because it can be fake."}
+            ` ${t("A picture is not enough, because it can be fake.")}`}
         </p>
       )}
     </div>

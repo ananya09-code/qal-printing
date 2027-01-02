@@ -13,11 +13,17 @@ import { AdminEmpty, ShowAllButton } from "../../AdminEmpty";
 import { AdminHeading } from "../../AdminHeading";
 import { MoveButtons } from "./MoveButtons";
 import { ShirtRow } from "./ShirtRow";
+import { useT, useErrorText } from "../../../../lib/language";
+import { useShirtCategory, useShirtName } from "../../../../lib/shirtText";
 
 // The same order as the shop
 export function ShirtsPage() {
+  const shirtName = useShirtName();
+  const errorText = useErrorText();
+  const t = useT();
   const { data: shirts } = useSuspenseQuery(adminShirtsQuery);
   const [searchText, setSearchText] = useState("");
+  const shirtCategory = useShirtCategory();
   const queryClient = useQueryClient();
   const text = searchText.trim().toLowerCase();
 
@@ -33,57 +39,60 @@ export function ShirtsPage() {
   const rows = shirts
     .map((shirt, index) => ({ shirt, index }))
     .filter(({ shirt }) =>
-      `${shirt.name} ${shirt.category}`.toLowerCase().includes(text),
+      `${shirt.name} ${shirtName(shirt)} ${shirt.category} ${shirtCategory(shirt)}`
+        .toLowerCase()
+        .includes(text),
     );
 
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <AdminHeading>Shirts</AdminHeading>
+        <AdminHeading>{t("Shirts")}</AdminHeading>
         <Link
           to="/admin/shirts/new"
           className={`${buttonStyles.gold} min-h-11 px-4 text-[15px]`}
         >
-          Add a shirt
+          {t("Add a shirt")}
         </Link>
       </div>
 
       {shirts.length === 0 ? (
         <AdminEmpty
           icon={Shirt}
-          title="No shirts yet"
+          title={t("No shirts yet")}
           actions={
             <Link
               to="/admin/shirts/new"
               className={`${buttonStyles.gold} min-h-12 px-5`}
             >
-              Add your first shirt
+              {t("Add your first shirt")}
             </Link>
           }
         >
-          Customers can only make their own shirts until you add one.
+          {t("Customers can only make their own shirts until you add one.")}
         </AdminEmpty>
       ) : (
         <div className="space-y-3">
           <input
             type="search"
-            aria-label="Search shirts"
-            placeholder="Search by name or category"
+            aria-label={t("Search shirts")}
+            placeholder={t("Search by name or category")}
             value={searchText}
             onChange={(event) => setSearchText(event.target.value)}
             className="min-h-12.5 w-full rounded-md border-[1.5px] border-field bg-ink px-3.5 py-2.5 sm:w-80"
           />
           <p className="text-[15px] text-muted">
-            Tap a size when it has run out. The shirts are in the same order as
-            in the shop.
+            {t(
+              "Tap a size when it has run out. The shirts are in the same order as in the shop.",
+            )}
           </p>
         </div>
       )}
-      {move.isError && <ErrorText>{move.error.message}</ErrorText>}
+      {move.isError && <ErrorText>{errorText(move.error)}</ErrorText>}
       {shirts.length > 0 && rows.length === 0 && (
         <AdminEmpty
           icon={SearchX}
-          title={`No shirt matches "${searchText.trim()}"`}
+          title={t('No shirt matches "{text}"', { text: searchText.trim() })}
           actions={<ShowAllButton onClick={() => setSearchText("")} />}
         />
       )}
@@ -95,7 +104,7 @@ export function ShirtsPage() {
             shirt={shirt}
             moveButtons={
               <MoveButtons
-                name={shirt.name}
+                name={shirtName(shirt)}
                 index={index}
                 count={shirts.length}
                 isBusy={move.isPending}

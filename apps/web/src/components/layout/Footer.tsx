@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useT } from "../../lib/language";
-import { useShop } from "../../lib/shop";
+import { useShop, useShopTexts } from "../../lib/shop";
 import { PhoneLink } from "../PhoneLink";
 import { hasSizeChart } from "../size-guide/SizeTable";
 import { Logo } from "./Logo";
@@ -9,6 +9,7 @@ const linkStyle = "flex min-h-11 items-center hover:underline";
 
 export function Footer() {
   const shop = useShop();
+  const { openingHours } = useShopTexts();
   const t = useT();
   const socialLinks = [
     ["Telegram", shop?.telegramUrl],
@@ -47,14 +48,14 @@ export function Footer() {
 
         <div>
           {shop?.phone && <PhoneLink phone={shop.phone} />}
-          {shop?.openingHours && (
-            <p className="pb-2 text-sm text-muted">{shop.openingHours}</p>
+          {openingHours && (
+            <p className="pb-2 text-sm text-muted">{openingHours}</p>
           )}
           {socialLinks.map(
             ([name, url]) =>
               url && (
                 <a key={name} href={url} className={linkStyle}>
-                  {name}
+                  {t(name)}
                 </a>
               ),
           )}

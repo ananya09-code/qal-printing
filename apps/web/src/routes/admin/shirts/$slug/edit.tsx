@@ -4,6 +4,7 @@ import { ShirtFormPage } from "../../../../components/admin/shirts/form/ShirtFor
 import { LoadingAdmin } from "../../../../components/loading/LoadingAdmin";
 import { adminShirtsQuery } from "../../../../lib/adminShirts";
 import { pageTitle } from "../../../../lib/pageTitle";
+import { useT } from "../../../../lib/language";
 
 export const Route = createFileRoute("/admin/shirts/$slug/edit")({
   head: () => pageTitle("Edit a shirt"),
@@ -13,10 +14,11 @@ export const Route = createFileRoute("/admin/shirts/$slug/edit")({
 });
 
 function EditShirt() {
+  const t = useT();
   const { slug } = Route.useParams();
   const { data: shirts } = useSuspenseQuery(adminShirtsQuery);
   const shirt = shirts.find((shirt) => shirt.slug === slug);
 
-  if (!shirt) return <p>We could not find that shirt.</p>;
+  if (!shirt) return <p>{t("We could not find that shirt.")}</p>;
   return <ShirtFormPage key={shirt.id} shirt={shirt} />;
 }

@@ -11,6 +11,7 @@ import { ShirtView } from "./shirt-view/ShirtView";
 import type { Side } from "./shirt-view/shirtTypes";
 import { useAutosave } from "./useAutosave";
 import { useDesign } from "./useDesign";
+import { useT } from "../../lib/language";
 
 const sides: Side[] = ["front", "back"];
 
@@ -21,6 +22,7 @@ type CreatePageProps = {
 };
 
 export function CreatePage({ start, editedId }: CreatePageProps) {
+  const t = useT();
   const design = useDesign(start);
   const { look, size, setColor, setSide, select, place, selected } = design;
   const stageRef = useRef<ShirtStage>(null);
@@ -44,7 +46,7 @@ export function CreatePage({ start, editedId }: CreatePageProps) {
         />
         <div
           role="group"
-          aria-label="Side of the shirt"
+          aria-label={t("Side of the shirt")}
           className="absolute top-3 left-1/2 flex -translate-x-1/2 overflow-hidden rounded-md bg-ink text-paper"
         >
           {sides.map((side) => (
@@ -55,30 +57,34 @@ export function CreatePage({ start, editedId }: CreatePageProps) {
               onClick={() => setSide(side)}
               className="min-h-11 px-4.5 font-bold capitalize aria-pressed:bg-gold aria-pressed:text-ink"
             >
-              {side}
+              {t(side)}
             </button>
           ))}
         </div>
         <UndoButtons design={design} />
         <p className="pointer-events-none absolute inset-x-0 bottom-0 bg-[#a9a69f]/85 px-3 py-1.5 text-center text-sm font-semibold text-balance">
           {selected
-            ? "Drag the picture to move it. Pull the gold dot to make it bigger."
-            : "Drag the shirt to turn it"}
+            ? t(
+                "Drag the picture to move it. Pull the gold dot to make it bigger.",
+              )
+            : t("Drag the shirt to turn it")}
         </p>
       </div>
 
       <div className="space-y-7 px-5 pt-5 md:px-10 lg:px-7 lg:pt-7">
         <div className="space-y-1">
           <h1 className="text-[26px] leading-[1.02] font-black font-stretch-expanded tracking-[-0.03em] uppercase lg:text-[32px]">
-            {editedId ? "Change your shirt" : "Make your own shirt"}
+            {editedId ? t("Change your shirt") : t("Make your own shirt")}
           </h1>
           <div className="flex min-h-11 items-center justify-between gap-4 text-sm">
             <p role="status" className="text-muted">
               {autosave.status === "failed"
-                ? "This browser can't keep your design. Put it in the cart before you leave."
+                ? t(
+                    "This browser can't keep your design. Put it in the cart before you leave.",
+                  )
                 : isEmpty
-                  ? "Add words or a picture."
-                  : "Saved on this device."}
+                  ? t("Add words or a picture.")
+                  : t("Saved on this device.")}
             </p>
             {!editedId && !isEmpty && (
               <button
@@ -87,7 +93,7 @@ export function CreatePage({ start, editedId }: CreatePageProps) {
                 className="flex min-h-11 shrink-0 items-center gap-1.5 font-semibold underline hover:text-gold"
               >
                 <RotateCcw size={16} aria-hidden="true" />
-                Start again
+                {t("Start again")}
               </button>
             )}
           </div>
@@ -95,9 +101,10 @@ export function CreatePage({ start, editedId }: CreatePageProps) {
 
         <PictureTools design={design} />
         <ChoiceButtons
-          label="Shirt color"
+          label={t("Shirt color")}
           options={["black", "white"]}
           chosen={look.color}
+          format={t}
           onChoose={setColor}
         />
         <div ref={sizeRef} className="scroll-mt-[48svh] lg:scroll-mt-8">

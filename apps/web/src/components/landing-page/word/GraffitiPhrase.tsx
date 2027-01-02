@@ -1,5 +1,6 @@
 import type { Ref } from "react";
 import darkPlaque from "../../../assets/landing-page/dark-plaque.webp";
+import { useT } from "../../../lib/language";
 
 const phrases = [
   "LOUD",
@@ -32,7 +33,8 @@ type GraffitiPhraseProps = {
 };
 
 export function GraffitiPhrase({ ref, number, onClick }: GraffitiPhraseProps) {
-  const phrase = findPhrase(number);
+  const t = useT();
+  const phrase = t(findPhrase(number));
   const graffitiStyle = graffitiStyles[number % graffitiStyles.length];
   const tilt = number % 2 ? "[--pop-from:-9deg]" : "[--pop-from:9deg]";
 
@@ -41,7 +43,7 @@ export function GraffitiPhrase({ ref, number, onClick }: GraffitiPhraseProps) {
       ref={ref}
       type="button"
       onClick={onClick}
-      aria-label={`${phrase}. Tap for another one`}
+      aria-label={`${phrase}. ${t("Tap for another one")}`}
       className="always-dark group relative flex h-[54cqw] w-full items-center justify-center md:h-[min(37cqw,470px)]"
     >
       <img

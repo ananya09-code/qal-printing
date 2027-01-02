@@ -1,7 +1,9 @@
 import { Link } from "@tanstack/react-router";
 import { Image } from "lucide-react";
+import { useT } from "../../../lib/language";
 
 export function UploadCard() {
+  const t = useT();
   return (
     <Link
       to="/create"
@@ -9,9 +11,9 @@ export function UploadCard() {
     >
       <Image size={44} className="shrink-0" />
       <span>
-        Got your own art?
+        {t("Got your own art?")}
         <br />
-        Upload it
+        {t("Upload it")}
       </span>
     </Link>
   );

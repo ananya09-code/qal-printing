@@ -15,7 +15,7 @@ export function PhoneField(props: PhoneFieldProps) {
       autoComplete="tel"
       placeholder={t("09 or 07, then 8 digits")}
       pattern="(\+?251|0)?[ \-]*[79]([ \-]*[0-9]){8}"
-      title="Use an Ethiopian mobile number: 09 or 07, then 8 digits."
+      title={t("Use an Ethiopian mobile number: 09 or 07, then 8 digits.")}
       required
       {...props}
     />

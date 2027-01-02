@@ -9,7 +9,7 @@ import {
   HasAccountError,
   signUp,
 } from "../../lib/account";
-import { useT } from "../../lib/language";
+import { useT, useErrorText } from "../../lib/language";
 import { noPlace } from "../../lib/places";
 import { rememberTypedPhone } from "../../lib/typedPhone";
 import { DetailsFields } from "../account/DetailsFields";
@@ -30,6 +30,7 @@ type SignUpFormProps = {
 };
 
 export function SignUpForm(props: SignUpFormProps) {
+  const errorText = useErrorText();
   const { buttonText, onDone, onHasAccount } = props;
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
@@ -108,7 +109,7 @@ export function SignUpForm(props: SignUpFormProps) {
       />
       {signUpMutation.isError && (
         <ErrorText>
-          {t(signUpMutation.error.message)}{" "}
+          {errorText(signUpMutation.error)}{" "}
           {signUpMutation.error instanceof HasAccountError && (
             <Link
               to="/sign-in"

@@ -4,10 +4,18 @@ import { buttonStyles } from "../../buttonStyles";
 import type { Print } from "../designHistory";
 import type { Design } from "../useDesign";
 import { WordsForm } from "./WordsForm";
+import { useT } from "../../../lib/language";
 
 // Changes the letters or color of words that are on the shirt already. They stay
 // in the same place.
-export function ChangeWords({ design, print }: { design: Design; print: Print }) {
+export function ChangeWords({
+  design,
+  print,
+}: {
+  design: Design;
+  print: Print;
+}) {
+  const t = useT();
   const [isOpen, setIsOpen] = useState(false);
   if (!print.words) return null;
 
@@ -15,7 +23,7 @@ export function ChangeWords({ design, print }: { design: Design; print: Print })
     return (
       <WordsForm
         start={print.words}
-        buttonText="Change it"
+        buttonText={t("Change it")}
         onDone={(picture, words) => {
           design.changePrint(design.look.side, print.id, { picture, words });
           setIsOpen(false);
@@ -31,7 +39,7 @@ export function ChangeWords({ design, print }: { design: Design; print: Print })
       className={`${buttonStyles.outline} min-h-11 w-full gap-2 px-4`}
     >
       <Type size={20} aria-hidden="true" />
-      Change the words
+      {t("Change the words")}
     </button>
   );
 }

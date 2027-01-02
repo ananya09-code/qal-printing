@@ -7,12 +7,14 @@ import {
   type ShirtDetails,
   updateShirt,
 } from "../../../../lib/adminShirts";
-import { formatPrice } from "../../../../lib/formatPrice";
+import { useFormatPrice } from "../../../../lib/formatPrice";
 import { shirtImage } from "../../../../lib/shirtImage";
 import { buttonStyles } from "../../../buttonStyles";
 import { ErrorText } from "../../../ErrorText";
 import { Photo } from "../../../Photo";
 import { SizeStock } from "./SizeStock";
+import { useT, useErrorText } from "../../../../lib/language";
+import { useShirtCategory, useShirtName } from "../../../../lib/shirtText";
 
 const tagStyle =
   "inline-flex min-h-7 items-center rounded bg-charcoal px-2.5 text-sm font-bold whitespace-nowrap";
@@ -22,7 +24,12 @@ const buttonStyle = `${buttonStyles.outline} min-h-11 px-4 text-[15px]`;
 type ShirtRowProps = { shirt: AdminShirt; moveButtons: ReactNode };
 
 export function ShirtRow({ shirt, moveButtons }: ShirtRowProps) {
+  const shirtName = useShirtName();
+  const errorText = useErrorText();
+  const formatPrice = useFormatPrice();
+  const t = useT();
   const { image, background } = shirtImage(shirt);
+  const shirtCategory = useShirtCategory();
   const queryClient = useQueryClient();
 
   const change = useMutation({
@@ -46,18 +53,21 @@ export function ShirtRow({ shirt, moveButtons }: ShirtRowProps) {
           />
           <span className="min-w-0 space-y-1">
             <b className="block wrap-anywhere group-hover:underline">
-              {shirt.name}
+              {shirtName(shirt)}
             </b>
             <span className="block text-sm text-muted">
-              {formatPrice(shirt.priceEtb)}, {shirt.colors.join(" and ")}
-              {shirt.category && `, ${shirt.category}`}
+              {formatPrice(shirt.priceEtb)}
+              {t(",")} {shirt.colors.map((color) => t(color)).join(t(" and "))}
+              {shirt.category && `${t(",")} ${shirtCategory(shirt)}`}
             </span>
             {(!shirt.isInStock || !shirt.isVisible) && (
               <span className="flex flex-wrap gap-2">
                 {!shirt.isInStock && (
-                  <span className={tagStyle}>Out of stock</span>
+                  <span className={tagStyle}>{t("Out of stock")}</span>
                 )}
-                {!shirt.isVisible && <span className={tagStyle}>Hidden</span>}
+                {!shirt.isVisible && (
+                  <span className={tagStyle}>{t("Hidden")}</span>
+                )}
               </span>
             )}
           </span>
@@ -77,7 +87,7 @@ export function ShirtRow({ shirt, moveButtons }: ShirtRowProps) {
           onClick={() => change.mutate({ isInStock: !shirt.isInStock })}
           className={buttonStyle}
         >
-          {shirt.isInStock ? "All sold out" : "Back in stock"}
+          {shirt.isInStock ? t("All sold out") : t("Back in stock")}
         </button>
         <button
           type="button"
@@ -85,17 +95,17 @@ export function ShirtRow({ shirt, moveButtons }: ShirtRowProps) {
           onClick={() => change.mutate({ isVisible: !shirt.isVisible })}
           className={buttonStyle}
         >
-          {shirt.isVisible ? "Hide" : "Show"}
+          {shirt.isVisible ? t("Hide") : t("Show")}
         </button>
         <Link
           to="/admin/shirts/$slug/edit"
           params={{ slug: shirt.slug }}
           className={buttonStyle}
         >
-          Edit
+          {t("Edit")}
         </Link>
       </div>
-      {change.isError && <ErrorText>{change.error.message}</ErrorText>}
+      {change.isError && <ErrorText>{errorText(change.error)}</ErrorText>}
     </li>
   );
 }

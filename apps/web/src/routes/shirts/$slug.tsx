@@ -3,14 +3,21 @@ import { createFileRoute } from "@tanstack/react-router";
 import { LoadingShirt } from "../../components/loading/LoadingShirt";
 import { MessagePage } from "../../components/MessagePage";
 import { ShirtPage } from "../../components/shirt/ShirtPage";
-import { useT } from "../../lib/language";
+import { translate, useT } from "../../lib/language";
 import { pageTitle } from "../../lib/pageTitle";
 import { shirtQuery } from "../../lib/shirts";
+import { shirtNameIn } from "../../lib/shirtText";
 
 export const Route = createFileRoute("/shirts/$slug")({
   loader: ({ context, params }) =>
     context.queryClient.ensureQueryData(shirtQuery(params.slug)),
-  head: ({ loaderData }) => pageTitle(`${loaderData?.name ?? "Our"} shirt`),
+  head: ({ loaderData: shirt }) =>
+    shirt
+      ? pageTitle(
+          `${shirt.name} shirt`,
+          translate("am", "{name} shirt", { name: shirtNameIn("am", shirt) }),
+        )
+      : pageTitle("Shop"),
   pendingComponent: LoadingShirt,
   notFoundComponent: ShirtNotFound,
   component: Shirt,

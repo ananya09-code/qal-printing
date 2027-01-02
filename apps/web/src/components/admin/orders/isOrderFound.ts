@@ -1,5 +1,5 @@
 import type { AdminOrder } from "../../../lib/adminOrders";
-import { formatOrderNumber } from "../../../lib/orders";
+import type { Translate } from "../../../lib/language";
 
 // Phones are saved as +251911…, but the owner may type 0911… with spaces.
 const isPhoneFound = (phone: string, text: string) => {
@@ -7,13 +7,24 @@ const isPhoneFound = (phone: string, text: string) => {
   return /^\d+$/.test(digits) && phone.includes(digits);
 };
 
-export function isOrderFound(order: AdminOrder, searchText: string) {
+// The number and the place are found in English and in the owner's language.
+export function isOrderFound(
+  order: AdminOrder,
+  searchText: string,
+  t: Translate,
+) {
   const text = searchText.trim().toLowerCase();
   const { orderNumber, customerName, subCity, landmark, phone } = order;
 
   return (
-    [formatOrderNumber(orderNumber), customerName, subCity, landmark].some(
-      (detail) => detail?.toLowerCase().includes(text),
-    ) || isPhoneFound(phone, text)
+    [
+      `QAL-${orderNumber}`,
+      t("QAL-{number}", { number: orderNumber }),
+      customerName,
+      subCity,
+      t(subCity),
+      landmark,
+    ].some((detail) => detail?.toLowerCase().includes(text)) ||
+    isPhoneFound(phone, text)
   );
 }
